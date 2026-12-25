@@ -1,0 +1,20 @@
+{
+  "name": "@syntax/plugin-sdk",
+  "version": "0.1.0",
+  "description": "Small, contract-pinned JavaScript SDK for SYNTAX plugins",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}
