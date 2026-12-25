@@ -65,7 +65,8 @@ test("storage methods validate keys and JSON values before transport", async () 
   const h = harness();
   h.start();
   await assert.rejects(h.client.getStorage("../escape"), error => error.code === "INVALID_PARAMS");
-  const tooDeep = { a: { b: { c: { d: { e: { f: { g: { h: { i: { j: { k: { l: { m: { n: { o: { p: { q: true } } } } } } } } } } } } } } };
+  let tooDeep = true;
+  for (let index = 0; index < 17; index += 1) tooDeep = { nested: tooDeep };
   await assert.rejects(h.client.putStorage("valid.key", tooDeep), error => error.code === "INVALID_PARAMS");
   assert.equal(h.sent.length, 0);
 });
