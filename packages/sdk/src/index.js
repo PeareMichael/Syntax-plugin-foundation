@@ -1,13 +1,16 @@
 const PROTOCOL = "syntax.plugin/1";
 const MAX_PENDING = 16;
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
+const SEMVER_PATTERN = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const ERROR_CODES = new Set([
   "INVALID_MESSAGE", "UNSUPPORTED_PROTOCOL", "UNKNOWN_METHOD", "INVALID_PARAMS",
   "PERMISSION_DENIED", "PLUGIN_DISABLED", "SESSION_CLOSED", "REQUEST_TIMEOUT",
   "RESOURCE_LIMIT", "STORAGE_QUOTA_EXCEEDED", "SCHEMA_MISMATCH",
   "HOST_UNAVAILABLE", "INTERNAL_ERROR"
 ]);
-
+const CAPABILITIES = new Set([
+  "ui.panel.present", "storage.private", "health.summary.read", "diagnostics.report.present"
+]);
 const METHOD_CAPABILITY = Object.freeze({
   "ui.panel.present": "ui.panel.present",
   "storage.get": "storage.private",
@@ -16,6 +19,12 @@ const METHOD_CAPABILITY = Object.freeze({
   "health.summary.read": "health.summary.read",
   "diagnostics.report.present": "diagnostics.report.present"
 });
+const LIFECYCLE_EVENTS = new Set([
+  "lifecycle.start", "lifecycle.stop", "lifecycle.permission_changed",
+  "lifecycle.host_state_changed", "lifecycle.update_pending"
+]);
+const HEALTH_SUBSYSTEMS = new Set(["browser", "update", "plugin_runtime", "plugin_storage", "network"]);
+const HEALTH_STATES = new Set(["ok", "degraded", "unavailable", "unknown"]);
 
 export const SYNTAX_PROTOCOL_VERSION = PROTOCOL;
 
@@ -31,54 +40,132 @@ function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function exactKeys(value, expected) {
+  if (!isRecord(value)) return false;
+  const actual = Object.keys(value).sort();
+  const wanted = [...expected].sort();
+  return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+}
+
+function validSemver(value) {
+  return typeof value === "string" && SEMVER_PATTERN.test(value);
+}
+
 function safeError(error) {
-  if (isRecord(error) && ERROR_CODES.has(error.code)) {
-    return new SyntaxPluginError(error.code, error.message);
+  if (isRecord(error) && exactKeys(error, ["code", "message"]) &&
+      typeof error.message === "string" && error.message.length >= 1 && error.message.length <= 240) {
+    if (ERROR_CODES.has(error.code)) return new SyntaxPluginError(error.code, error.message);
+    return new SyntaxPluginError("INTERNAL_ERROR", "The host returned an unrecognised error code.");
   }
-  return new SyntaxPluginError("INTERNAL_ERROR", "The host returned an unrecognised error.");
+  return new SyntaxPluginError("INVALID_MESSAGE", "The host returned a malformed error response.");
+}
+
+function validJsonValue(value, depth = 1) {
+  if (depth > 16) return false;
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (Array.isArray(value)) return value.length <= 256 && value.every(item => validJsonValue(item, depth + 1));
+  if (isRecord(value)) {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    const keys = Object.keys(value);
+    if (keys.length > 256) return false;
+    return keys.every(key => {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      return descriptor && Object.hasOwn(descriptor, "value") && validJsonValue(descriptor.value, depth + 1);
+    });
+  }
+  return false;
+}
+
+function validHealthSummary(result) {
+  if (!exactKeys(result, ["schemaVersion", "checkedAt", "overallStatus", "subsystems"])) return false;
+  if (result.schemaVersion !== 1 || typeof result.checkedAt !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(result.checkedAt) ||
+      !Number.isFinite(Date.parse(result.checkedAt)) || !HEALTH_STATES.has(result.overallStatus)) return false;
+  if (!Array.isArray(result.subsystems) || result.subsystems.length < 1 || result.subsystems.length > 5) return false;
+  const seen = new Set();
+  return result.subsystems.every(item => {
+    if (!exactKeys(item, ["id", "status"]) || !HEALTH_SUBSYSTEMS.has(item.id) ||
+        !HEALTH_STATES.has(item.status) || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }
 
 function validResult(method, result) {
   if (!isRecord(result)) return false;
   switch (method) {
     case "ui.panel.present":
-      return typeof result.panelId === "string" && result.panelId.length > 0 &&
-        result.presentation === "accepted" && Object.keys(result).length === 2;
+      return exactKeys(result, ["panelId", "presentation"]) &&
+        typeof result.panelId === "string" && /^[A-Za-z0-9._-]{1,64}$/.test(result.panelId) &&
+        result.presentation === "accepted";
     case "storage.get":
-      return (result.found === false && Object.keys(result).length === 1) ||
-        (result.found === true && Object.hasOwn(result, "value") && Object.keys(result).length === 2);
+      return (exactKeys(result, ["found"]) && result.found === false) ||
+        (exactKeys(result, ["found", "value"]) && result.found === true && validJsonValue(result.value));
     case "storage.put":
-      return result.stored === true && Object.keys(result).length === 1;
+      return exactKeys(result, ["stored"]) && result.stored === true;
     case "storage.delete":
-      return typeof result.deleted === "boolean" && Object.keys(result).length === 1;
-    case "diagnostics.report.present":
-      return typeof result.reportId === "string" && result.reportId.length > 0 &&
-        result.presentation === "accepted" && Object.keys(result).length === 2;
+      return exactKeys(result, ["deleted"]) && typeof result.deleted === "boolean";
     case "health.summary.read":
-      return result.schemaVersion === 1 && typeof result.checkedAt === "string" &&
-        ["ok", "degraded", "unavailable", "unknown"].includes(result.overallStatus) &&
-        Array.isArray(result.subsystems);
+      return validHealthSummary(result);
+    case "diagnostics.report.present":
+      return exactKeys(result, ["reportId", "presentation"]) &&
+        typeof result.reportId === "string" && ID_PATTERN.test(result.reportId) &&
+        result.presentation === "accepted";
+    default:
+      return false;
+  }
+}
+
+function validLifecycleEvent(message) {
+  if (!exactKeys(message, ["protocol", "type", "event", "params"]) ||
+      message.protocol !== PROTOCOL || message.type !== "event" ||
+      !LIFECYCLE_EVENTS.has(message.event) || !isRecord(message.params)) return false;
+
+  const params = message.params;
+  switch (message.event) {
+    case "lifecycle.start": {
+      if (!exactKeys(params, ["hostApiVersion", "pluginVersion", "grantedCapabilities", "sessionContext"]) ||
+          !validSemver(params.hostApiVersion) || !validSemver(params.pluginVersion) ||
+          typeof params.sessionContext !== "string" || params.sessionContext.length < 16 ||
+          params.sessionContext.length > 256 || !Array.isArray(params.grantedCapabilities) ||
+          params.grantedCapabilities.length > 16) return false;
+      const seen = new Set();
+      return params.grantedCapabilities.every(item => {
+        if (!exactKeys(item, ["id", "version"]) || !CAPABILITIES.has(item.id) ||
+            !Number.isInteger(item.version) || item.version < 1 || seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+    }
+    case "lifecycle.stop":
+      return exactKeys(params, ["reason"]) &&
+        ["user_disabled", "permission_revoked", "host_shutdown", "update", "uninstall", "runtime_failure", "resource_limit"].includes(params.reason);
+    case "lifecycle.permission_changed":
+      return exactKeys(params, ["capabilityId", "version", "granted"]) &&
+        CAPABILITIES.has(params.capabilityId) && Number.isInteger(params.version) &&
+        params.version >= 1 && typeof params.granted === "boolean";
+    case "lifecycle.host_state_changed":
+      return exactKeys(params, ["state"]) && ["ready", "degraded", "offline", "recovering"].includes(params.state);
+    case "lifecycle.update_pending":
+      return exactKeys(params, ["targetVersion"]) && validSemver(params.targetVersion);
     default:
       return false;
   }
 }
 
 function validateStorageValue(value, depth = 1) {
-  if (depth > 16) throw new SyntaxPluginError("INVALID_PARAMS", "Storage value exceeds 16 nesting levels.");
-  if (value === null || typeof value === "string" || typeof value === "boolean") return;
-  if (typeof value === "number" && Number.isFinite(value)) return;
-  if (Array.isArray(value)) {
-    if (value.length > 256) throw new SyntaxPluginError("INVALID_PARAMS", "Storage array exceeds 256 items.");
-    for (const item of value) validateStorageValue(item, depth + 1);
-    return;
+  if (!validJsonValue(value, depth)) {
+    throw new SyntaxPluginError("INVALID_PARAMS", "Storage value must be strict JSON within the v1 nesting and member limits.");
   }
-  if (isRecord(value)) {
-    const keys = Object.keys(value);
-    if (keys.length > 256) throw new SyntaxPluginError("INVALID_PARAMS", "Storage object exceeds 256 properties.");
-    for (const key of keys) validateStorageValue(value[key], depth + 1);
-    return;
-  }
-  throw new SyntaxPluginError("INVALID_PARAMS", "Storage values must be strict JSON values.");
+}
+
+function validResponseEnvelope(message) {
+  if (!isRecord(message) || message.protocol !== PROTOCOL || message.type !== "response" ||
+      typeof message.id !== "string" || !ID_PATTERN.test(message.id) || typeof message.ok !== "boolean") return false;
+  if (message.ok) return exactKeys(message, ["protocol", "type", "id", "ok", "result"]);
+  return exactKeys(message, ["protocol", "type", "id", "ok", "error"]);
 }
 
 export function createPluginClient(transport, options = {}) {
@@ -95,9 +182,10 @@ export function createPluginClient(transport, options = {}) {
   const grants = new Map();
   const lifecycleListeners = new Set();
   let active = false;
+  let ended = false;
   let disposed = false;
 
-  const reportViolation = (reason) => {
+  const reportViolation = reason => {
     try { options.onProtocolViolation?.(reason); } catch { /* diagnostics must not break dispatch */ }
   };
 
@@ -110,18 +198,22 @@ export function createPluginClient(transport, options = {}) {
     }
   };
 
-  const receive = (message) => {
+  const receive = message => {
     if (!isRecord(message) || message.protocol !== PROTOCOL) {
       reportViolation("invalid-envelope");
       return;
     }
 
     if (message.type === "response") {
-      if (typeof message.id !== "string") {
-        reportViolation("response-without-id");
+      const item = typeof message.id === "string" ? pending.get(message.id) : undefined;
+      if (!validResponseEnvelope(message)) {
+        if (item) {
+          pending.delete(message.id);
+          item.reject(new SyntaxPluginError("INVALID_MESSAGE", "The host response envelope is malformed."));
+        }
+        reportViolation("malformed-response");
         return;
       }
-      const item = pending.get(message.id);
       if (!item) {
         reportViolation("unknown-or-late-response");
         return;
@@ -129,7 +221,7 @@ export function createPluginClient(transport, options = {}) {
       pending.delete(message.id);
       if (message.ok === false) {
         item.reject(safeError(message.error));
-      } else if (message.ok === true && validResult(item.method, message.result)) {
+      } else if (validResult(item.method, message.result)) {
         item.resolve(message.result);
       } else {
         item.reject(new SyntaxPluginError("INVALID_MESSAGE", "The host response did not match the requested method."));
@@ -138,40 +230,37 @@ export function createPluginClient(transport, options = {}) {
       return;
     }
 
-    if (message.type !== "event" || typeof message.event !== "string" || !isRecord(message.params)) {
-      reportViolation("unknown-message-type");
+    if (message.type !== "event" || !validLifecycleEvent(message)) {
+      reportViolation("malformed-or-unknown-lifecycle-event");
       return;
     }
 
     if (message.event === "lifecycle.start") {
-      const caps = message.params.grantedCapabilities;
-      if (!Array.isArray(caps) || typeof message.params.sessionContext !== "string") {
-        reportViolation("invalid-lifecycle-start");
+      if (active || ended || disposed) {
+        reportViolation("unexpected-lifecycle-start");
         return;
       }
       grants.clear();
-      for (const item of caps) {
-        if (isRecord(item) && typeof item.id === "string" && Number.isInteger(item.version)) {
-          grants.set(item.id, item.version);
-        }
-      }
+      for (const item of message.params.grantedCapabilities) grants.set(item.id, item.version);
       active = true;
-    } else if (message.event === "lifecycle.stop") {
-      active = false;
-      grants.clear();
-      rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin session has stopped."));
-    } else if (message.event === "lifecycle.permission_changed") {
-      const { capabilityId, version, granted } = message.params;
-      if (typeof capabilityId === "string" && Number.isInteger(version) && typeof granted === "boolean") {
+    } else {
+      if (!active || ended || disposed) {
+        reportViolation("lifecycle-event-outside-active-session");
+        return;
+      }
+      if (message.event === "lifecycle.stop") {
+        active = false;
+        ended = true;
+        grants.clear();
+        rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin session has stopped."));
+      } else if (message.event === "lifecycle.permission_changed") {
+        const { capabilityId, version, granted } = message.params;
         if (granted) grants.set(capabilityId, version);
         else {
           grants.delete(capabilityId);
           rejectPending(item => item.capability === capabilityId,
             new SyntaxPluginError("PERMISSION_DENIED", "The required capability was revoked."));
         }
-      } else {
-        reportViolation("invalid-permission-change");
-        return;
       }
     }
 
@@ -188,7 +277,7 @@ export function createPluginClient(transport, options = {}) {
   }
 
   const request = (method, params) => {
-    if (disposed || !active) return Promise.reject(new SyntaxPluginError("SESSION_CLOSED", "The plugin session is not active."));
+    if (disposed || ended || !active) return Promise.reject(new SyntaxPluginError("SESSION_CLOSED", "The plugin session is not active."));
     const capability = METHOD_CAPABILITY[method];
     if (!capability) return Promise.reject(new SyntaxPluginError("UNKNOWN_METHOD", "The method is not supported by protocol v1."));
     if (!grants.has(capability)) return Promise.reject(new SyntaxPluginError("PERMISSION_DENIED", "The plugin has not been granted the required capability."));
@@ -264,12 +353,13 @@ export function createPluginClient(transport, options = {}) {
       if (disposed) return;
       disposed = true;
       active = false;
+      ended = true;
       grants.clear();
       rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin client has been disposed."));
       if (typeof unsubscribe === "function") unsubscribe();
       lifecycleListeners.clear();
     },
-    get isActive() { return active && !disposed; },
+    get isActive() { return active && !disposed && !ended; },
     get outstandingRequestCount() { return pending.size; }
   };
 
