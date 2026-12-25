@@ -48,7 +48,7 @@ export interface PanelResult {
   panelId: string;
   presentation: "accepted";
 }
-export interface StorageGetResult {
+export type StorageGetResult = {
   found: false;
 } | {
   found: true;
