@@ -112,3 +112,14 @@ A further SDK-only review found that a transport-provided unsubscribe callback c
 - Current test blob: `2f7f663e2df65dcedcda1bffa56272bfa52296ef`
 
 This is a local SDK cleanup guarantee only. It does not prove the underlying host transport actually detached its callback when its unsubscribe implementation throws. The exact test commit was verified by GitHub Actions run [51837424724](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837424724), completed successfully. `npm run verify:goal1` passed; SDK type-check passed; all 68 repository tests passed, 0 failed, 0 skipped; the new disposal-cleanup regression is explicitly `ok 33`; starter and package smoke tests passed. The run still explicitly reports `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`. This is not Android host integration.
+
+
+## 8. Panel input Promise-contract hardening — 25 December 2026
+
+A further public-API edge case was confirmed: destructuring a missing or `null` argument in `presentPanel()` threw synchronously, even though the SDK method returns a Promise for validation failures. The method now validates that its input is a record before reading fields and returns a rejected Promise with `INVALID_PARAMS` for missing or `null` input. No transport message or pending request is created.
+
+- Implementation commit: `0fe56c98dd382d0ac6074d6e9f48887ca2bf7696`
+- Regression-test commit: `4eec08c6dbd7d3bfd94198aa1ed6e914071ecbd4`
+- GitHub Actions run [51837574146](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837574146) completed successfully against the exact regression-test commit.
+- Full `npm run verify:goal1` passed; SDK type-check passed; 69 tests passed, 0 failed, 0 skipped. The new test is explicitly `ok 34`; starter and package smoke tests passed.
+- The same workflow still reports `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`. This is SDK/package-side CI only.
