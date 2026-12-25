@@ -228,6 +228,8 @@ export function createPluginClient(transport, options = {}) {
     return "r-" + sequence.toString(36).padStart(6, "0");
   });
   const pending = new Map();
+  // Protocol v1 request IDs are unique for the entire session, not merely while pending.
+  const usedRequestIds = new Set();
   const grants = new Map();
   const lifecycleListeners = new Set();
   let active = false;
@@ -341,9 +343,10 @@ export function createPluginClient(transport, options = {}) {
     } catch {
       return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID factory failed."));
     }
-    if (typeof id !== "string" || !ID_PATTERN.test(id) || pending.has(id)) {
+    if (typeof id !== "string" || !ID_PATTERN.test(id) || usedRequestIds.has(id)) {
       return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID is invalid or already outstanding."));
     }
+    usedRequestIds.add(id);
     const message = { protocol: PROTOCOL, type: "request", id, method, params };
 
     return new Promise((resolve, reject) => {
