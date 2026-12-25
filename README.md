@@ -54,3 +54,12 @@ npm test
 ```
 
 These commands validate local source and contract shape only. They do not create a signed package, establish publisher trust, install a plugin or prove execution inside the SYNTAX Android host. The host-owned entrypoint/transport adapter remains a separate integration boundary.
+
+Create and inspect a local test-only package:
+
+```sh
+node tools/syntax-plugin.mjs package ./my-syntax-plugin --out ./my-syntax-plugin-test.zip --test-only-placeholder-signature
+node tools/syntax-plugin.mjs inspect ./my-syntax-plugin-test.zip
+```
+
+**Important:** the placeholder signature is 64 zero bytes, not a real signature. The inspector explicitly reports the package as untrusted and not host-installable. No signing keys, publisher trust or Android installation are involved. See [Package Build & Inspection](docs/PACKAGING_AND_INSPECTION.md).
