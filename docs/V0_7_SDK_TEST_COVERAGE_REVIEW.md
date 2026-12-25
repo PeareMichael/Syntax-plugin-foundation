@@ -1,0 +1,79 @@
+# V0.7 — SDK Test Coverage Review
+
+**Review date:** 2026-12-25
+**Baseline preserved:** V0.6 source commit `4918b54dc024c48250e81c5383cb6094b2c3faa4` on `release/v0.6-candidate`
+**Working branch:** `device-2/v0.7-host-integration-prep`
+**Test change commit:** `7759230d5a3aa714b3c093136f1e5a8f4398f202`
+**Scope:** Device 2 SDK unit tests only. No protocol, runtime implementation, transport contract, host code, signing, trust, install or release changes.
+
+## 1. Existing test coverage reviewed
+
+The existing SDK test suite already covers:
+
+- Session must start before requests; exact protocol-v1 request envelope and response correlation.
+- Missing capabilities; capability grant and revocation, including rejection of pending calls.
+- Storage key/value validation, depth and serialized-byte limits, response validation.
+- Method/result mismatch, malformed response envelope, host error-code mapping.
+- Lifecycle stop, disposal, invalid lifecycle messages and no restart after stop.
+- Diagnostics response limited to opaque report reference.
+- Pending-request cap of 16 and request-ID validation/uniqueness.
+- Health-summary schema, timestamp, subsystem state and duplicate identifier validation.
+- Safe diagnostic redaction against secret text, stack traces and forged error-shaped objects.
+- Lifecycle listener ordering and unsubscribe behaviour.
+
+The suite uses an in-memory fake transport. These tests validate SDK behaviour only; they do not validate Device 1 host enforcement, routing isolation, Android permissions, package trust or real runtime lifecycle.
+
+## 2. Additional safe tests added
+
+Six SDK-only regression tests were appended to `packages/sdk/test/sdk.test.js`:
+
+| Test | Gap addressed | Expected SDK behaviour |
+|---|---|---|
+| SSDK-01 | Synchronous `transport.send` throw | Reject with `HOST_UNAVAILABLE`, hide transport detail and release pending slot. |
+| SSDK-02 | Asynchronous `transport.send` rejection | Reject with `HOST_UNAVAILABLE` and release pending slot. |
+| SSDK-03 | Unknown and late response IDs | Report protocol violation without resolving another outstanding request. |
+| SSDK-04 | Lifecycle listener throws | Continue notifying later listeners and report bounded listener error. |
+| SSDK-05 | `transport.subscribe` setup throws | Fail client construction with bounded `TypeError`. |
+| SSDK-06 | Events/start after lifecycle stop | Do not reactivate or mutate ended session; report protocol violations. |
+
+These tests do not introduce new wire messages or alter the transport interface. They test existing implementation branches and preserve the V0.6 behaviour contract.
+
+## 3. Known gaps intentionally not changed
+
+| Gap | Why not addressed in this test-only change |
+|---|---|
+| Request timeout/deadline | `REQUEST_TIMEOUT` is declared but ownership, cancellation and late-response semantics are not agreed. Requires Device 1/joint contract decision. |
+| Host-side capability enforcement | Must be tested against real host request handling; SDK tests cannot prove it. |
+| Session isolation and transport routing | Requires a real host with at least two sessions. |
+| Host quotas and message limits | No authoritative host limits/API are supplied. |
+| Host diagnostics consent/redaction | Requires Device 1 host implementation and privacy policy. |
+| Host cancellation/termination on dispose | Local SDK disposal does not prove host work termination. |
+| Package trust and install | Requires actual host trust/admission and approved test-install route. |
+
+## 4. Verification status
+
+- [x] Existing SDK test source inspected.
+- [x] Six additional focused regression tests added.
+- [x] Test change committed to the V0.7 working branch.
+- [x] V0.6 release branch and tested source commit left untouched.
+- [ ] New test suite executed after this change.
+- [ ] Full repository verification executed after this change.
+- [ ] Device 1 host-backed tests executed.
+
+**Important:** The new tests are committed but are NOT reported as passing. A fresh test run is required. Do not infer that the previous 59-test V0.6 result includes these six new cases.
+
+## 5. Next verification
+
+Run the repository's existing commands against this exact branch/commit, without changing workflows or dependencies:
+
+```sh
+npm run typecheck:sdk
+npm run test:sdk
+npm run smoke:starter
+npm run smoke:package
+npm run verify:handoff
+```
+
+Then record raw results and immutable commit identifiers. If any new test fails, fix only the SDK test or a clearly demonstrated SDK regression; do not alter the host contract to make tests pass.
+
+**Conclusion:** Six additional SDK-only edge cases have been added safely. V0.6 remains immutable. V0.7 remains host-integration blocked, and this review does not claim test execution or host acceptance.
