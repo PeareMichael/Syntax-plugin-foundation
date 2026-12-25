@@ -26,57 +26,78 @@ Create options:
 Validation is local only. It does not install, sign or trust a plugin.`);
 }
 
-function option(args, key, fallback) {
-  const index = args.indexOf(key);
-  return index < 0 ? fallback : args[index + 1];
+function parseOptions(args, allowed) {
+  const values = new Map();
+  for (let index = 0; index < args.length; index += 1) {
+    const key = args[index];
+    if (!allowed.has(key)) throw new Error("Unknown option: " + key);
+    if (values.has(key)) throw new Error("Option may only be supplied once: " + key);
+    const value = args[index + 1];
+    if (typeof value !== "string" || value.length === 0 || value.startsWith("--")) {
+      throw new Error("Missing value for option: " + key);
+    }
+    values.set(key, value);
+    index += 1;
+  }
+  return (key, fallback) => values.has(key) ? values.get(key) : fallback;
 }
 
 async function create(args) {
-  const id = option(args, "--id", "org.example.syntax.sample");
-  const name = option(args, "--name", "Sample Plugin");
-  const publisherId = option(args, "--publisher-id", "org.example.publisher");
-  const publisherName = option(args, "--publisher-name", "Example Publisher");
-  const output = path.resolve(option(args, "--out", "./my-syntax-plugin"));
+  const option = parseOptions(args, new Set(["--id", "--name", "--publisher-id", "--publisher-name", "--out"]));
+  const id = option("--id", "org.example.syntax.sample");
+  const name = option("--name", "Sample Plugin");
+  const publisherId = option("--publisher-id", "org.example.publisher");
+  const publisherName = option("--publisher-name", "Example Publisher");
+  const output = path.resolve(option("--out", "./my-syntax-plugin"));
 
-  if (!ID.test(id) || !ID.test(publisherId)) throw new Error("Plugin and publisher IDs must be reverse-domain identifiers.");
-  if (!name || name.length > 80 || !publisherName || publisherName.length > 80) throw new Error("Display names must contain 1–80 characters.");
+  if (!ID.test(id) || id.length > 253 || !ID.test(publisherId) || publisherId.length > 253) {
+    throw new Error("Plugin and publisher IDs must be reverse-domain identifiers no longer than 253 characters.");
+  }
+  if (!name.trim() || name.length > 80 || !publisherName.trim() || publisherName.length > 80) {
+    throw new Error("Display names must contain 1–80 non-whitespace characters.");
+  }
   if (output === ROOT || output === path.dirname(ROOT)) throw new Error("Refusing to use a repository-level output directory.");
 
   await mkdir(output, { recursive: false });
-  const source = await readFile(path.join(ROOT, "templates/minimal/plugin/main.js"));
-  const payloadDir = path.join(output, "plugin");
-  await mkdir(payloadDir);
-  await writeFile(path.join(payloadDir, "main.js"), source, { flag: "wx" });
+  try {
+    const source = await readFile(path.join(ROOT, "templates/minimal/plugin/main.js"));
+    const payloadDir = path.join(output, "plugin");
+    await mkdir(payloadDir);
+    await writeFile(path.join(payloadDir, "main.js"), source, { flag: "wx" });
 
-  const manifest = {
-    manifestVersion: 1,
-    id,
-    version: "0.1.0",
-    name,
-    description: "A minimal SYNTAX plugin starter.",
-    publisher: { id: publisherId, displayName: publisherName },
-    entry: "plugin/main.js",
-    runtime: { name: "syntax-js-sandbox", version: "1" },
-    hostApi: { minimum: "1.0.0", maximumExclusive: "2.0.0" },
-    requestedCapabilities: [{
-      id: "ui.panel.present",
-      version: 1,
-      reason: "Display a bounded host-rendered information panel."
-    }],
-    dependencies: [],
-    files: [{
-      path: "plugin/main.js",
-      size: source.byteLength,
-      sha256: createHash("sha256").update(source).digest("hex")
-    }],
-    dataSchemaVersion: 1
-  };
+    const manifest = {
+      manifestVersion: 1,
+      id,
+      version: "0.1.0",
+      name,
+      description: "A minimal SYNTAX plugin starter.",
+      publisher: { id: publisherId, displayName: publisherName },
+      entry: "plugin/main.js",
+      runtime: { name: "syntax-js-sandbox", version: "1" },
+      hostApi: { minimum: "1.0.0", maximumExclusive: "2.0.0" },
+      requestedCapabilities: [{
+        id: "ui.panel.present",
+        version: 1,
+        reason: "Display a bounded host-rendered information panel."
+      }],
+      dependencies: [],
+      files: [{
+        path: "plugin/main.js",
+        size: source.byteLength,
+        sha256: createHash("sha256").update(source).digest("hex")
+      }],
+      dataSchemaVersion: 1
+    };
 
-  await writeFile(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
-  const readme = await readFile(path.join(ROOT, "templates/minimal/README.md"), "utf8");
-  await writeFile(path.join(output, "README.md"), readme, { flag: "wx" });
-  console.log("Created local starter: " + output);
-  console.log("Status: unsigned development source; no package, signature, publisher trust or host installation created.");
+    await writeFile(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
+    const readme = await readFile(path.join(ROOT, "templates/minimal/README.md"), "utf8");
+    await writeFile(path.join(output, "README.md"), readme, { flag: "wx" });
+    console.log("Created local starter: " + output);
+    console.log("Status: unsigned development source; no package, signature, publisher trust or host installation created.");
+  } catch (error) {
+    await rm(output, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 function validate(project) {
