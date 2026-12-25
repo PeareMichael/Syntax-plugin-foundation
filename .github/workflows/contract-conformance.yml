@@ -6,6 +6,16 @@ on:
       - contract/0.2.0-draft-snapshot
       - "work/**"
       - "device-2/**"
+    paths:
+      - "contracts/**"
+      - "schemas/**"
+      - "docs/contracts/**"
+      - "tools/validate_contracts.py"
+      - "tools/validate_contracts-ajv.mjs"
+      - "tools/generate_hostile_zip_corpus.py"
+      - "tools/validate_generated_packages.py"
+      - "tools/zip-parser-probe/**"
+      - ".github/workflows/contract-conformance.yml"
   workflow_dispatch:
 
 permissions:
