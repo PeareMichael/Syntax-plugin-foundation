@@ -5,6 +5,7 @@ on:
     branches:
       - contract/0.2.0-draft-snapshot
       - "work/**"
+      - "device-2/**"
   workflow_dispatch:
 
 permissions:
