@@ -20,6 +20,7 @@ on:
       - "templates/**"
       - "tools/syntax-plugin.mjs"
       - "tools/validate_manifest.py"
+      - "tools/package_plugin.py"
       - "tools/smoke-starter.mjs"
       - "tools/test/**"
       - "package.json"
