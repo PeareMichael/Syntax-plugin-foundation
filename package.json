@@ -5,7 +5,8 @@
   "scripts": {
     "test:sdk": "node --test packages/sdk/test/*.test.js tools/test/*.test.js",
     "smoke:starter": "node tools/smoke-starter.mjs",
-    "test": "npm run test:sdk && npm run smoke:starter"
+    "test": "npm run test:sdk && npm run smoke:starter && npm run smoke:package",
+    "smoke:package": "node tools/smoke-package.mjs"
   },
   "workspaces": [
     "packages/sdk"
