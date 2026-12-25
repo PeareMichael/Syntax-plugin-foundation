@@ -96,7 +96,7 @@ All capabilities are default-deny. The manifest declares requests only. The SDK 
 Expose stable error codes from the contract:
 `INVALID_MESSAGE`, `UNSUPPORTED_PROTOCOL`, `UNKNOWN_METHOD`, `INVALID_PARAMS`, `PERMISSION_DENIED`, `PLUGIN_DISABLED`, `SESSION_CLOSED`, `REQUEST_TIMEOUT`, `RESOURCE_LIMIT`, `STORAGE_QUOTA_EXCEEDED`, `SCHEMA_MISMATCH`, `HOST_UNAVAILABLE`, `INTERNAL_ERROR`.
 
-Errors preserve the stable code and a bounded safe message. The SDK must not emit stack traces, secrets, storage values or arbitrary host exception text in structured diagnostics.
+Errors preserve the stable code and a bounded safe message. The SDK exports `toSafeDiagnostic(error)`, which returns a recognised error code plus a fixed allowlisted message; unknown errors map to `INTERNAL_ERROR`. It never returns stack traces, secrets, storage values, report data or arbitrary host exception text. The current protocol has no general-purpose plugin logging method, so this helper does not send logs or telemetry.
 
 ## 8. Manifest and authoring tools
 
