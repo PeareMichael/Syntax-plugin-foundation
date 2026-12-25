@@ -18,6 +18,7 @@ test("local handoff verifier confirms immutable contract and fixture identity wi
   assert.equal(report.fixtureSetBlobSha, "6cd090451842b570551f11acedbfa0e1605712de");
   assert.equal(report.fixtureSetVersion, "0.2.0-draft");
   assert.equal(report.hostileZipCaseCount, 44);
+  assert.equal(report.localCycleRecords, 5);
   assert.equal(report.remoteDevice1State, "NOT_QUERIED");
   assert.equal(report.hostTestStatus, "BLOCKED");
   assert.deepEqual(report.errors, []);
