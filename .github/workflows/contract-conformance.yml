@@ -22,6 +22,7 @@ on:
       - "tools/validate_manifest.py"
       - "tools/package_plugin.py"
       - "tools/compatibility_report.py"
+      - "tools/verify_handoff.py"
       - "tools/smoke-starter.mjs"
       - "tools/smoke-package.mjs"
       - "tools/test/**"
@@ -71,5 +72,5 @@ jobs:
           mvn -f tools/zip-parser-probe/pom.xml -q compile org.codehaus.mojo:exec-maven-plugin:3.5.1:java -Dexec.mainClass=org.syntax.probe.ZipStructureProbe -Dexec.args=". ${{ runner.temp }}/syntax-hostile-zip-corpus"
       - name: Validate deferred package and streaming cases
         run: python tools/validate_generated_packages.py . "${{ runner.temp }}/syntax-hostile-zip-corpus"
-      - name: Run SDK unit tests and starter smoke test
-        run: npm test
+      - name: Run complete Goal 1 verification suite
+        run: npm run verify:goal1
