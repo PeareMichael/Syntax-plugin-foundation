@@ -452,3 +452,25 @@ test("lifecycle events received after stop cannot reactivate or mutate the ended
   await assert.rejects(h.client.presentPanel({ title: "A", body: "B" }), error => error.code === "SESSION_CLOSED");
   assert.deepEqual(violations, ["lifecycle-event-outside-active-session", "unexpected-lifecycle-start"]);
 });
+
+test("request ID factory exceptions reject the request without escaping synchronously", async () => {
+  const h = harness({ requestIdFactory() { throw new Error("private ID generator detail"); } });
+  h.start();
+  const pending = h.client.presentPanel({ title: "A", body: "B" });
+  await assert.rejects(pending, error =>
+    error.code === "INVALID_MESSAGE" && !error.message.includes("private ID generator detail"));
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.equal(h.sent.length, 0);
+  h.client.dispose();
+});
+
+test("transport subscription must return an unsubscribe function", () => {
+  const listeners = new Set();
+  const transport = {
+    send() {},
+    subscribe(listener) { listeners.add(listener); return undefined; }
+  };
+  assert.throws(() => createPluginClient(transport), error =>
+    error instanceof TypeError && error.message === "transport subscription failed: transport subscription must return an unsubscribe function.");
+});
+
