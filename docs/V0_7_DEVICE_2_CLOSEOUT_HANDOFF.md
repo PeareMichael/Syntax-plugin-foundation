@@ -98,4 +98,19 @@ The implementation commits are f05b7eb64741a2e776897c9364817cb5f69e0385 and e3d3
 
 GitHub Actions run 51837063820 completed successfully: full verify:goal1 passed, including SDK type-check, 67 tests (0 failures, 0 skipped), starter smoke, package smoke, contract conformance and strict ZIP checks. This evidence remains SDK/package-side only. The workflow output explicitly retains HOST_TEST_STATUS=BLOCKED and HOST_INSTALLABLE=false.
 
-The V0.6 source blob was checked against the V0.7 SDK source and remains identical; V0.6 remains preserved at release/v0.6-candidate, source commit 4918b54dc024c48250e81c5383cb6094b2c3faa4. The V0.7 host adapter, host-backed tests, real install/lifecycle acceptance and REQUEST_TIMEOUT ownership remain blocked/unresolved pending Device 1's real host implementation and approved test route. No V0.8 scope or branch has been created.
+The V0.6 and V0.7 SDK source blobs were directly compared and are different, as expected: V0.6 is `c6e4c65636a51276ec390b9cc3fa15798a0218ac`; V0.7 was `14fc14e46cfcd512b2909f70c9756b6b2b0c8996` before the latest disposal hardening. V0.6 remains preserved at `release/v0.6-candidate`, source commit `4918b54dc024c48250e81c5383cb6094b2c3faa4`. The V0.7 host adapter, host-backed tests, real install/lifecycle acceptance and REQUEST_TIMEOUT ownership remain blocked/unresolved pending Device 1's real host implementation and approved test route. No V0.8 scope or branch has been created.
+
+
+## 9. Final SDK-only review and evidence correction — 25 December 2026
+
+A direct comparison of the live GitHub file blobs found and corrected an inaccurate sentence in §8 and in the earlier Device 1 Issue #11 progress comment: the V0.7 SDK source is **not** identical to the V0.6 source. V0.6 remains untouched at `release/v0.6-candidate` (`4918b54dc024c48250e81c5383cb6094b2c3faa4`); V0.7 contains its documented implementation changes on `device-2/v0.7-host-integration-prep`.
+
+A further host-independent SDK gap was fixed: `dispose()` now contains exceptions thrown by a transport unsubscribe callback, emits only the bounded violation label `transport-unsubscribe-error`, and clears lifecycle listeners. The SDK does not claim that the transport detached successfully if its own cleanup callback throws.
+
+- Implementation commit: `a638420dbb6deaf7d7887fb3061ef1566694e0c2`
+- Regression-test commit / branch head before documentation updates: `d343efaea3d01b48c72cc5089ebec8c06b88eab2`
+- Source blob: `d5f4673ecef7c608517f0b9832480edc665e7ba4`
+- Test blob: `2f7f663e2df65dcedcda1bffa56272bfa52296ef`
+- CI for this exact new test commit: not yet observed; this regression test is not counted as passed.
+
+The latest Device 1 recheck still finds no real Android plugin host/bridge or approved host test route. Issue #11 remains open. The latest inspected Device 1 consolidation branch head is `bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`, and it does not constitute a host implementation handoff. V0.7 adapter and host integration remain blocked; `REQUEST_TIMEOUT` ownership remains unresolved. No V0.8 scope, branch, protocol changes, host assumptions, signing, install, merge or release action was created.
