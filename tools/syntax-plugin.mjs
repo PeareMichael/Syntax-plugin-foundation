@@ -19,7 +19,8 @@ Commands:
   node tools/syntax-plugin.mjs inspect <zip-file>
 
 Create options:
-  --id <reverse-domain-plugin-id>       default: org.example.syntax.sample
+  --template <minimal|foundation-demo>  default: minimal
+  --id <reverse-domain-plugin-id>       default: template-specific
   --name <display-name>                 default: Sample Plugin
   --publisher-id <reverse-domain-id>    default: org.example.publisher
   --publisher-name <display-name>       default: Example Publisher
@@ -45,12 +46,27 @@ function parseOptions(args, allowed) {
 }
 
 async function create(args) {
-  const option = parseOptions(args, new Set(["--id", "--name", "--publisher-id", "--publisher-name", "--out"]));
-  const id = option("--id", "org.example.syntax.sample");
-  const name = option("--name", "Sample Plugin");
+  const option = parseOptions(args, new Set(["--template", "--id", "--name", "--publisher-id", "--publisher-name", "--out"]));
+  const template = option("--template", "minimal");
+  if (!["minimal", "foundation-demo"].includes(template)) throw new Error("Template must be minimal or foundation-demo.");
+  const defaults = template === "foundation-demo"
+    ? { id: "org.example.syntax.foundation-demo", name: "Foundation Demo", description: "A generic local SDK and lifecycle demonstration." }
+    : { id: "org.example.syntax.sample", name: "Sample Plugin", description: "A minimal SYNTAX plugin starter." };
+  const id = option("--id", defaults.id);
+  const name = option("--name", defaults.name);
   const publisherId = option("--publisher-id", "org.example.publisher");
   const publisherName = option("--publisher-name", "Example Publisher");
   const output = path.resolve(option("--out", "./my-syntax-plugin"));
+  const templateRoot = path.join(ROOT, "templates", template);
+  const capabilities = template === "foundation-demo"
+    ? [
+        { id: "ui.panel.present", version: 1, reason: "Present a bounded host-rendered test result panel." },
+        { id: "storage.private", version: 1, reason: "Write, read and delete one ephemeral private test record." },
+        { id: "health.summary.read", version: 1, reason: "Read the coarse host health summary for the local demo." }
+      ]
+    : [
+        { id: "ui.panel.present", version: 1, reason: "Display a bounded host-rendered information panel." }
+      ];
 
   if (!ID.test(id) || id.length > 253 || !ID.test(publisherId) || publisherId.length > 253) {
     throw new Error("Plugin and publisher IDs must be reverse-domain identifiers no longer than 253 characters.");
@@ -62,7 +78,7 @@ async function create(args) {
 
   await mkdir(output, { recursive: false });
   try {
-    const source = await readFile(path.join(ROOT, "templates/minimal/plugin/main.js"));
+    const source = await readFile(path.join(templateRoot, "plugin/main.js"));
     const payloadDir = path.join(output, "plugin");
     await mkdir(payloadDir);
     await writeFile(path.join(payloadDir, "main.js"), source, { flag: "wx" });
@@ -72,16 +88,12 @@ async function create(args) {
       id,
       version: "0.1.0",
       name,
-      description: "A minimal SYNTAX plugin starter.",
+      description: defaults.description,
       publisher: { id: publisherId, displayName: publisherName },
       entry: "plugin/main.js",
       runtime: { name: "syntax-js-sandbox", version: "1" },
       hostApi: { minimum: "1.0.0", maximumExclusive: "2.0.0" },
-      requestedCapabilities: [{
-        id: "ui.panel.present",
-        version: 1,
-        reason: "Display a bounded host-rendered information panel."
-      }],
+      requestedCapabilities: capabilities,
       dependencies: [],
       files: [{
         path: "plugin/main.js",
@@ -92,9 +104,9 @@ async function create(args) {
     };
 
     await writeFile(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
-    const readme = await readFile(path.join(ROOT, "templates/minimal/README.md"), "utf8");
+    const readme = await readFile(path.join(templateRoot, "README.md"), "utf8");
     await writeFile(path.join(output, "README.md"), readme, { flag: "wx" });
-    console.log("Created local starter: " + output);
+    console.log("Created local starter (" + template + "): " + output);
     console.log("Status: unsigned development source; no package, signature, publisher trust or host installation created.");
   } catch (error) {
     await rm(output, { recursive: true, force: true });
