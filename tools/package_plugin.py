@@ -97,7 +97,7 @@ def provenance_fields() -> dict:
     fixture_path = ROOT / "contracts/fixtures/fixture-set.json"
     fixture_raw = fixture_path.read_bytes()
     fixture = parse_strict_bytes(fixture_raw, "fixture-set.json")
-    git_blob = hashlib.sha1(b"blob " + str(len(fixture_raw)).encode("ascii") + b"\\x00" + fixture_raw).hexdigest()
+    git_blob = hashlib.sha1(b"blob " + str(len(fixture_raw)).encode("ascii") + b"\x00" + fixture_raw).hexdigest()
     source_commit = os.environ.get("GITHUB_SHA")
     if not source_commit:
         try:
