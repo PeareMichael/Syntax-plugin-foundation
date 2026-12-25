@@ -115,3 +115,16 @@ Do not convert any row to PASS based on fake transport, unit tests, local packag
 ## 6. Next action
 
 Device 2 continues independent SDK, generic example, compatibility-report and local test work. Device 1 can use this handoff to provide the concrete host bridge and test-install path when its consolidation/runtime gates are ready.
+
+
+## 7. Latest Device 1 repository recheck — 25 December 2026
+
+The current Device 1 branch inventory was rechecked after Device 2's five-cycle work:
+- `goal-minus-1/project-consolidation`: `bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`.
+- `goal-minus-0.5/engineering-readiness`: `87c6fd64bc4cfbcb168b0616bf24bee1ad9c624e`.
+- `contract/diagnostics-report-v1`: `dd4ce2fcf0653f252877c851a413a2057de51377`.
+- `main`: `56492efe1e150f915cd202d71f76d6836ec3c99b`.
+
+The diagnostics contract branch still labels `syntax.plugin-host 0.2.0-draft` as draft and the runtime as `proposed-unverified`. Main still contains the older `0.1.0-draft` contract. The Goal -1 audit at `docs/GOAL_MINUS_1_PLUGIN_CONTRACT_AUDIT_2026-12-25.md` explicitly classifies the work as a draft contract/reference harness and states there is no production plugin host/runtime, broker, installer, updater or end-to-end test-install path. Its latest reconciled reference-validation run [51701715893](https://github.com/PeareMichael/Syntax/actions/runs/51701715893) does not prove production runtime or Android host behaviour.
+
+No newer Device 1 branch supplies the missing concrete entrypoint, transport bridge, plugin installer or host lifecycle test path. The blocker remains current. Device 2's local handoff verifier intentionally does not query remote Device 1 state; this section records the separate repository recheck.
