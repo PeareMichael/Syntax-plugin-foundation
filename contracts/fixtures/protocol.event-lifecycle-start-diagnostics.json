@@ -1,0 +1,16 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "event",
+  "event": "lifecycle.start",
+  "params": {
+    "hostApiVersion": "1.1.0",
+    "pluginVersion": "1.0.0",
+    "grantedCapabilities": [
+      {
+        "id": "diagnostics.report.present",
+        "version": 1
+      }
+    ],
+    "sessionContext": "session-context-diagnostics-1"
+  }
+}
