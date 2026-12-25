@@ -1,0 +1,10 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "event",
+  "event": "lifecycle.permission_changed",
+  "params": {
+    "capabilityId": "diagnostics.report.present",
+    "version": 1,
+    "granted": true
+  }
+}
