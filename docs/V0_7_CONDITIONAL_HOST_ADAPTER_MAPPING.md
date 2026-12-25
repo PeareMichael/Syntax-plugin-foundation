@@ -19,7 +19,7 @@ The current SDK declaration is in `packages/sdk/src/index.d.ts` (blob `8b7a493e0
 - SDK methods cover panel presentation, health summary, private storage get/put/delete and diagnostics-report presentation.
 - Lifecycle event names currently recognised: start, stop, permission changed, host state changed and update pending.
 
-The implementation is in `packages/sdk/src/index.js` (blob `c6e4c65636a51276ec390b9cc3fa15798a0218ac`). The SDK enforces a maximum of 16 outstanding requests, request ID shape, response correlation, local capability gating, strict result shapes, lifecycle state and pending-request rejection on stop/revocation. These are SDK-side checks; the host must independently enforce its own authority and policy.
+The implementation is in `packages/sdk/src/index.js` (current V0.7 blob `e3ad4c9601635bb26dc4ff28ec725cf1903018f6`; this is distinct from the preserved V0.6 source blob). The SDK enforces a maximum of 16 outstanding requests, request ID shape, response correlation, local capability gating, strict result shapes, lifecycle state and pending-request rejection on stop/revocation. These are SDK-side checks; the host must independently enforce its own authority and policy.
 
 ## 2. Host mapping worksheet
 
@@ -86,3 +86,12 @@ After Device 1 supplies evidence:
 7. Run existing V0.6 verification and new host-backed tests on the exact resulting commit.
 
 **No adapter is implemented by this worksheet.** No host API, installer, trust model, runtime or capability UI is invented or approved here.
+
+
+## 6. Type-level response envelope hardening — 25 December 2026
+
+A host-independent review found that the public TypeScript `PluginResponse` interface used `ok: boolean` with optional `result` and `error` fields. That declaration allowed contradictory states (success plus error, or failure plus result) even though the runtime response validator accepts exactly one matching branch. The declaration is now a discriminated union (`ok: true` requires `result`; `ok: false` requires `error`) and the SDK type-consumer fixture contains positive and negative compile-time cases. This does not change the runtime wire contract or define a Device 1 host API.
+
+- Declaration commit: `5286d032d5125b267328310e9f75cdae20c83b35`
+- Type-consumer fixture commits: `bbb20cf25f982e5bbf49f063f254d1bb5c129a0d`, then diagnostic-directive alignment `8e7cfed51023790eb8f497158cf6458e5ef70bc2`
+- CI for the exact latest fixture commit is pending; do not count the type-level cases as verified until a run checks the latest branch head.
