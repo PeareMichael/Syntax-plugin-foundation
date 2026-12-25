@@ -474,3 +474,39 @@ test("transport subscription must return an unsubscribe function", () => {
     error instanceof TypeError && error.message === "transport subscription failed: transport subscription must return an unsubscribe function.");
 });
 
+
+
+test("dispose contains transport unsubscribe failures and still clears lifecycle listeners", () => {
+  const violations = [];
+  const seen = [];
+  const listeners = new Set();
+  const transport = {
+    send() {},
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => { throw new Error("private cleanup detail"); };
+    }
+  };
+  const client = createPluginClient(transport, {
+    onProtocolViolation: reason => violations.push(reason)
+  });
+  const receive = [...listeners][0];
+  receive({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  client.onLifecycle(event => seen.push(event.event));
+  assert.doesNotThrow(() => client.dispose());
+  client.dispose();
+  receive({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.host_state_changed",
+    params: { state: "degraded" }
+  });
+  assert.deepEqual(seen, []);
+  assert.deepEqual(violations, ["transport-unsubscribe-error", "lifecycle-event-outside-active-session"]);
+  assert.equal(client.isActive, false);
+});
