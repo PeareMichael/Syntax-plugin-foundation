@@ -78,6 +78,32 @@ function validJsonValue(value, depth = 1) {
   return false;
 }
 
+function utf8ByteLength(value) {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff &&
+             index + 1 < value.length &&
+             value.charCodeAt(index + 1) >= 0xdc00 && value.charCodeAt(index + 1) <= 0xdfff) {
+      bytes += 4;
+      index += 1;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
+function validStorageValue(value) {
+  if (!validJsonValue(value)) return false;
+  try {
+    const serialized = JSON.stringify(value);
+    return typeof serialized === "string" && utf8ByteLength(serialized) <= 16 * 1024;
+  } catch {
+    return false;
+  }
+}
+
 function validHealthSummary(result) {
   if (!exactKeys(result, ["schemaVersion", "checkedAt", "overallStatus", "subsystems"])) return false;
   if (result.schemaVersion !== 1 || typeof result.checkedAt !== "string" ||
@@ -102,7 +128,7 @@ function validResult(method, result) {
         result.presentation === "accepted";
     case "storage.get":
       return (exactKeys(result, ["found"]) && result.found === false) ||
-        (exactKeys(result, ["found", "value"]) && result.found === true && validJsonValue(result.value));
+        (exactKeys(result, ["found", "value"]) && result.found === true && validStorageValue(result.value));
     case "storage.put":
       return exactKeys(result, ["stored"]) && result.stored === true;
     case "storage.delete":
@@ -156,7 +182,7 @@ function validLifecycleEvent(message) {
 }
 
 function validateStorageValue(value, depth = 1) {
-  if (!validJsonValue(value, depth)) {
+  if (!validJsonValue(value, depth) || !validStorageValue(value)) {
     throw new SyntaxPluginError("INVALID_PARAMS", "Storage value must be strict JSON within the v1 nesting and member limits.");
   }
 }
