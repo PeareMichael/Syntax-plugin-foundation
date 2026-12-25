@@ -1,0 +1,9 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "request",
+  "id": "r-diagnostics-0001",
+  "method": "diagnostics.report.present",
+  "params": {
+    "detailLevel": "detailed"
+  }
+}
