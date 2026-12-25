@@ -84,8 +84,8 @@ Update this matrix only with exact commits, immutable contract/fixture pins, pac
 
 | Field | Value |
 |---|---|
-| Tested source commit | `c15180040f932e2a6a00ef3ed3b2894c73c16fe4` |
-| Full verification run | [51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100) — SUCCESS |
+| Tested source commit | `4918b54dc024c48250e81c5383cb6094b2c3faa4` |
+| Full verification run | [51717618818](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717618818) — SUCCESS |
 | One-command gate | `npm run verify:goal1` — PASS |
 | Local handoff verifier | `PASS_LOCAL_HANDOFF` |
 | SDK/CLI/package/example/handoff tests | 59 passed, 0 failed |
@@ -95,7 +95,7 @@ Update this matrix only with exact commits, immutable contract/fixture pins, pac
 | Foundation demo package SHA-256 | `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` |
 | Contract source pin | `293baa3555d3292b93427fbc203b01d3415c805f` |
 | Fixture-set Git blob | `6cd090451842b570551f11acedbfa0e1605712de` |
-| Local five-cycle records | Present and cross-checked |
+| Local five-cycle records | 5 present and cross-checked |
 | Remote Device 1 state from local verifier | NOT_QUERIED |
 | Real SYNTAX host install/lifecycle | **BLOCKED — Device 1 dependency** |
 
