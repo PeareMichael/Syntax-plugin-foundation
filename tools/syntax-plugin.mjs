@@ -79,6 +79,9 @@ async function create(args) {
 
   await mkdir(output, { recursive: false });
   try {
+    if (process.env.SYNTAX_TEST_FAIL_AFTER_CREATE === "1") {
+      throw new Error("test-only injected failure after starter directory creation");
+    }
     const source = await readFile(path.join(templateRoot, "plugin/main.js"));
     const payloadDir = path.join(output, "plugin");
     await mkdir(payloadDir);
