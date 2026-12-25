@@ -10,14 +10,14 @@ Provide one small, reusable JavaScript-facing SDK for plugins targeting the pinn
 
 ## 2. Language and packaging decision
 
-- Author the public SDK in TypeScript and emit standard ECMAScript modules.
-- Target the JavaScript language features supported by the pinned runtime contract, not Node-specific APIs.
-- Use Node.js 22 only for local developer tooling, build scripts and tests.
+- Author the public SDK runtime in dependency-free standard JavaScript ES modules and ship a matching TypeScript declaration file (`.d.ts`).
+- Target standard ECMAScript features and avoid Node-specific APIs in the runtime SDK.
+- Use Node.js 22 only for the local developer CLI and tests; no SDK transpilation step is required.
 - Keep SDK runtime code free of Node built-ins, filesystem access, network access, native bindings and ambient browser APIs.
 - Keep validation/build dependencies out of plugin runtime packages. The plugin receives only the SDK runtime modules it imports.
 - Pin all direct build/test dependencies. Add a committed lockfile before declaring developer-toolchain reproducibility complete.
 
-Rationale: the contract explicitly names `syntax-js-sandbox` version 1, the existing CI already exercises Node 22, and typed source helps plugin authors without binding the runtime SDK to Node.
+Rationale: the contract explicitly names `syntax-js-sandbox` version 1, the existing CI already exercises Node 22, and declarations provide a typed authoring surface while keeping the runtime module small and independent of Node.
 
 ## 3. Package layout
 
