@@ -523,3 +523,22 @@ test("panel API rejects missing and null input asynchronously without transport 
   assert.equal(h.client.outstandingRequestCount, 0);
   h.client.dispose();
 });
+
+
+test("request IDs are never reused after a request settles within the same session", async () => {
+  const h = harness({ requestIdFactory: () => "same-session-id" });
+  h.start();
+
+  const first = h.client.presentPanel({ title: "First", body: "First request" });
+  assert.equal(h.sent.length, 1);
+  h.respond(h.sent[0].id, { panelId: "panel-1", presentation: "accepted" });
+  await first;
+
+  await assert.rejects(
+    h.client.presentPanel({ title: "Second", body: "Must not reuse the ID" }),
+    error => error.code === "INVALID_MESSAGE"
+  );
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.client.outstandingRequestCount, 0);
+  h.client.dispose();
+});
