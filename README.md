@@ -16,7 +16,7 @@ The practical target is create → validate → package → install for testing 
 
 ## Current verified status — V0.6 candidate
 
-**All five local improve-and-test cycles are complete. Goal 1 itself remains INCOMPLETE** because Device 1 has not yet supplied the real host test-install/runtime/admission path. The latest full local gate passed: [CI run 51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100), 59 tests passed, 0 failed, plus strict TypeScript, contract/fixture, package and handoff checks.
+**All five local improve-and-test cycles are complete. Goal 1 itself remains INCOMPLETE** because Device 1 has not yet supplied the real host test-install/runtime/admission path. The latest full local gate passed: [CI run 51717618818](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100), 59 tests passed, 0 failed, plus strict TypeScript, contract/fixture, package and handoff checks.
 
 - [Cycle 5 / V0.6 closeout](docs/cycles/CYCLE_5_V0_6_CLOSEOUT.md)
 - [Compatibility matrix](docs/COMPATIBILITY_MATRIX.md)
