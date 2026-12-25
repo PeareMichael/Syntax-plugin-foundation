@@ -357,3 +357,98 @@ test("a stopped client cannot be restarted with another lifecycle.start event", 
   assert.equal(h.client.isActive, false);
   assert.deepEqual(violations, ["unexpected-lifecycle-start"]);
 });
+
+
+test("synchronous transport send failures reject once and release the pending slot", async () => {
+  const sent = [];
+  const listeners = new Set();
+  const transport = {
+    send(message) { sent.push(message); throw new Error("private transport detail"); },
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+  };
+  const client = createPluginClient(transport);
+  for (const listener of [...listeners]) listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  await assert.rejects(client.presentPanel({ title: "A", body: "B" }),
+    error => error.code === "HOST_UNAVAILABLE" && !error.message.includes("private transport detail"));
+  assert.equal(client.outstandingRequestCount, 0);
+  client.dispose();
+});
+
+test("asynchronous transport send rejection releases pending capacity", async () => {
+  const listeners = new Set();
+  const transport = {
+    send() { return Promise.reject(new Error("private transport detail")); },
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+  };
+  const client = createPluginClient(transport);
+  for (const listener of [...listeners]) listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  await assert.rejects(client.presentPanel({ title: "A", body: "B" }), error => error.code === "HOST_UNAVAILABLE");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(client.outstandingRequestCount, 0);
+  client.dispose();
+});
+
+test("unknown and late responses are reported without resolving another request", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  h.emit({ protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: "unknown-id", ok: true,
+    result: { panelId: "unrelated", presentation: "accepted" } });
+  const pending = h.client.presentPanel({ title: "A", body: "B" });
+  h.emit({ protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: "old-request", ok: true,
+    result: { panelId: "late", presentation: "accepted" } });
+  assert.equal(h.client.outstandingRequestCount, 1);
+  h.respond(h.sent[0].id, { panelId: "current", presentation: "accepted" });
+  assert.equal((await pending).panelId, "current");
+  assert.deepEqual(violations, ["unknown-or-late-response", "unknown-or-late-response"]);
+});
+
+test("a throwing lifecycle listener does not prevent later listeners from receiving events", () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  const seen = [];
+  h.client.onLifecycle(() => { throw new Error("listener private detail"); });
+  h.client.onLifecycle(event => seen.push(event.event));
+  h.emit({ protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.host_state_changed",
+    params: { state: "degraded" } });
+  assert.deepEqual(seen, ["lifecycle.host_state_changed"]);
+  assert.deepEqual(violations, ["lifecycle-listener-error"]);
+});
+
+test("subscription setup failure is surfaced as a bounded TypeError", () => {
+  const transport = {
+    send() {},
+    subscribe() { throw new Error("private subscription detail"); }
+  };
+  assert.throws(() => createPluginClient(transport), error =>
+    error instanceof TypeError && error.message.startsWith("transport subscription failed:"));
+});
+
+test("lifecycle events received after stop cannot reactivate or mutate the ended session", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  h.emit({ protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.stop",
+    params: { reason: "host_shutdown" } });
+  h.emit({ protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.permission_changed",
+    params: { capabilityId: "ui.panel.present", version: 1, granted: true } });
+  h.start();
+  assert.equal(h.client.isActive, false);
+  await assert.rejects(h.client.presentPanel({ title: "A", body: "B" }), error => error.code === "SESSION_CLOSED");
+  assert.deepEqual(violations, ["lifecycle-event-outside-active-session", "unexpected-lifecycle-start"]);
+});
