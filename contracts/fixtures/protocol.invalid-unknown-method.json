@@ -1,0 +1,7 @@
+{
+  "protocol":"syntax.plugin/1",
+  "type":"request",
+  "id":"r-invalid-01",
+  "method":"browser.read.cookies",
+  "params":{}
+}
