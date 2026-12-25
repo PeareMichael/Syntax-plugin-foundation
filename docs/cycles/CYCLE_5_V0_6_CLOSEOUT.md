@@ -81,9 +81,9 @@ No production signing key was created, read or used. No publisher was enrolled. 
 
 ## 5. Goal 1 completion assessment
 
-<text>**Local framework and five-cycle criteria: complete with evidence.**</text>
+**Local framework and five-cycle criteria: complete with evidence.**
 
-<text>**Real SYNTAX host installation criterion: not complete.**</text>
+**Real SYNTAX host installation criterion: not complete.**
 
 The latest reviewed Device 1 branches remain:
 - Goal -1 consolidation: `PeareMichael/Syntax@bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`.
