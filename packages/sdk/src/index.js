@@ -413,7 +413,9 @@ export function createPluginClient(transport, options = {}) {
       ended = true;
       grants.clear();
       rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin client has been disposed."));
-      if (typeof unsubscribe === "function") unsubscribe();
+      if (typeof unsubscribe === "function") {
+        try { unsubscribe(); } catch { reportViolation("transport-unsubscribe-error"); }
+      }
       lifecycleListeners.clear();
     },
     get isActive() { return active && !disposed && !ended; },
