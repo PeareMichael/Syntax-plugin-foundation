@@ -1,0 +1,799 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PeareMichael/Syntax/blob/main/schemas/plugin-protocol.schema.json",
+  "title": "SYNTAX Plugin Protocol v1",
+  "description": "Draft syntax.plugin/1 message envelope. Session identity and capability authorization are enforced out-of-band by the host broker.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/successResponse"
+    },
+    {
+      "$ref": "#/$defs/errorResponse"
+    },
+    {
+      "$ref": "#/$defs/event"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_MESSAGE",
+            "UNSUPPORTED_PROTOCOL",
+            "UNKNOWN_METHOD",
+            "INVALID_PARAMS",
+            "PERMISSION_DENIED",
+            "PLUGIN_DISABLED",
+            "SESSION_CLOSED",
+            "REQUEST_TIMEOUT",
+            "RESOURCE_LIMIT",
+            "STORAGE_QUOTA_EXCEEDED",
+            "SCHEMA_MISMATCH",
+            "HOST_UNAVAILABLE",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
+    },
+    "panelParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "body",
+        "severity",
+        "actions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "type",
+        "id",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "syntax.plugin/1"
+        },
+        "type": {
+          "const": "request"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "method": {
+          "enum": [
+            "ui.panel.present",
+            "storage.get",
+            "storage.put",
+            "storage.delete",
+            "health.summary.read",
+            "diagnostics.report.present"
+          ]
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "ui.panel.present"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/panelParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "storage.get"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "$ref": "#/$defs/storageKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "storage.put"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "properties": {
+                  "key": {
+                    "$ref": "#/$defs/storageKey"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/jsonValue"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "storage.delete"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "$ref": "#/$defs/storageKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "health.summary.read"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "diagnostics.report.present"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detailLevel"
+                ],
+                "properties": {
+                  "detailLevel": {
+                    "enum": [
+                      "overview",
+                      "detailed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "successResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "type",
+        "id",
+        "ok",
+        "result"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "syntax.plugin/1"
+        },
+        "type": {
+          "const": "response"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "#/$defs/successResult"
+        }
+      }
+    },
+    "errorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "type",
+        "id",
+        "ok",
+        "error"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "syntax.plugin/1"
+        },
+        "type": {
+          "const": "response"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocol",
+            "type",
+            "event",
+            "params"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "syntax.plugin/1"
+            },
+            "type": {
+              "const": "event"
+            },
+            "event": {
+              "const": "lifecycle.start"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hostApiVersion",
+                "pluginVersion",
+                "grantedCapabilities",
+                "sessionContext"
+              ],
+              "properties": {
+                "hostApiVersion": {
+                  "$ref": "#/$defs/semver"
+                },
+                "pluginVersion": {
+                  "$ref": "#/$defs/semver"
+                },
+                "grantedCapabilities": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "version"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 96,
+                        "enum": [
+                          "ui.panel.present",
+                          "storage.private",
+                          "health.summary.read",
+                          "diagnostics.report.present"
+                        ]
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "sessionContext": {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 256,
+                  "description": "Host-generated non-authorizing correlation nonce. Never a bearer credential or permission token."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocol",
+            "type",
+            "event",
+            "params"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "syntax.plugin/1"
+            },
+            "type": {
+              "const": "event"
+            },
+            "event": {
+              "const": "lifecycle.stop"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "user_disabled",
+                    "permission_revoked",
+                    "host_shutdown",
+                    "update",
+                    "uninstall",
+                    "runtime_failure",
+                    "resource_limit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocol",
+            "type",
+            "event",
+            "params"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "syntax.plugin/1"
+            },
+            "type": {
+              "const": "event"
+            },
+            "event": {
+              "const": "lifecycle.permission_changed"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "version",
+                "granted"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "type": "string",
+                  "maxLength": 96,
+                  "enum": [
+                    "ui.panel.present",
+                    "storage.private",
+                    "health.summary.read",
+                    "diagnostics.report.present"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "granted": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocol",
+            "type",
+            "event",
+            "params"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "syntax.plugin/1"
+            },
+            "type": {
+              "const": "event"
+            },
+            "event": {
+              "const": "lifecycle.host_state_changed"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ready",
+                    "degraded",
+                    "offline",
+                    "recovering"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocol",
+            "type",
+            "event",
+            "params"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "syntax.plugin/1"
+            },
+            "type": {
+              "const": "event"
+            },
+            "event": {
+              "const": "lifecycle.update_pending"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "targetVersion"
+              ],
+              "properties": {
+                "targetVersion": {
+                  "$ref": "#/$defs/semver"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "storageKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "jsonValue": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "maxLength": 16384
+        },
+        {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/jsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "$ref": "#/$defs/jsonValue"
+          }
+        }
+      ]
+    },
+    "healthSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "checkedAt",
+        "overallStatus",
+        "subsystems"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "overallStatus": {
+          "enum": [
+            "ok",
+            "degraded",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "subsystems": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "browser",
+                  "update",
+                  "plugin_runtime",
+                  "plugin_storage",
+                  "network"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "degraded",
+                  "unavailable",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "panelResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panelId",
+        "presentation"
+      ],
+      "properties": {
+        "panelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "presentation": {
+          "const": "accepted"
+        }
+      }
+    },
+    "storageGetResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "found"
+          ],
+          "properties": {
+            "found": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "found",
+            "value"
+          ],
+          "properties": {
+            "found": {
+              "const": true
+            },
+            "value": {
+              "$ref": "#/$defs/jsonValue"
+            }
+          }
+        }
+      ]
+    },
+    "storagePutResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stored"
+      ],
+      "properties": {
+        "stored": {
+          "const": true
+        }
+      }
+    },
+    "storageDeleteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deleted"
+      ],
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "healthSummaryResult": {
+      "$ref": "#/$defs/healthSummary"
+    },
+    "successResult": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/panelResult"
+        },
+        {
+          "$ref": "#/$defs/storageGetResult"
+        },
+        {
+          "$ref": "#/$defs/storagePutResult"
+        },
+        {
+          "$ref": "#/$defs/storageDeleteResult"
+        },
+        {
+          "$ref": "#/$defs/healthSummaryResult"
+        },
+        {
+          "$ref": "#/$defs/diagnosticsReportResult"
+        }
+      ]
+    },
+    "diagnosticsReportResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportId",
+        "presentation"
+      ],
+      "properties": {
+        "reportId": {
+          "$ref": "#/$defs/id"
+        },
+        "presentation": {
+          "const": "accepted"
+        }
+      }
+    }
+  }
+}
