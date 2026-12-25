@@ -7,7 +7,9 @@
     "smoke:starter": "node tools/smoke-starter.mjs",
     "test": "npm run typecheck:sdk && npm run test:sdk && npm run smoke:starter && npm run smoke:package",
     "smoke:package": "node tools/smoke-package.mjs",
-    "typecheck:sdk": "tsc --noEmit -p tsconfig.sdk.json"
+    "typecheck:sdk": "tsc --noEmit -p tsconfig.sdk.json",
+    "verify:handoff": "python3 tools/verify_handoff.py",
+    "verify:goal1": "npm run verify:handoff && npm test"
   },
   "workspaces": [
     "packages/sdk"
