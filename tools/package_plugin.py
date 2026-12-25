@@ -246,10 +246,12 @@ def validate_eocd(package: Path) -> None:
     disk, central_disk, disk_entries, total_entries, central_size, central_offset, comment_length = struct.unpack_from("<HHHHIIH", raw, offset + 4)
     if comment_length != 0:
         fail("ZIP archive comments are not permitted")
-    if disk != 0 or central_disk != 0 or disk_entries != total_entries:
+    if disk != 0 or central_disk != 0:
         fail("multi-disk ZIP archives are not permitted")
     if total_entries == 0xffff or central_size == 0xffffffff or central_offset == 0xffffffff:
         fail("ZIP64 archives are not permitted")
+    if disk_entries != total_entries:
+        fail("multi-disk or inconsistent ZIP entry counts are not permitted")
     if central_offset + central_size != offset:
         fail("central directory bounds or trailing-data check failed")
     if offset >= 20 and raw[offset - 20:offset - 16] == b"PK\x06\x07":
