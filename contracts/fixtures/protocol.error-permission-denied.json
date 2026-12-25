@@ -1,0 +1,10 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "response",
+  "id": "r-000001",
+  "ok": false,
+  "error": {
+    "code": "PERMISSION_DENIED",
+    "message": "The required capability is not granted."
+  }
+}
