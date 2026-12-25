@@ -78,3 +78,25 @@ Latest reviewed Device 1 references:
 A passing local package/SDK suite proves only Device 2's pinned-contract and local-tool behaviour. It does not prove Android host compatibility, runtime isolation, publisher authenticity, user-grant enforcement by the host or real plugin installation. The generic Foundation Demo is not one of Device 1's canonical reference plugins. Its fake-transport test remains explicitly simulated.
 
 Update this matrix only with exact commits, immutable contract/fixture pins, package digests and real host evidence. Never replace a blocked result with a simulated pass.
+
+
+## V0.6 Goal 1 final local verification snapshot
+
+| Field | Value |
+|---|---|
+| Tested source commit | `c15180040f932e2a6a00ef3ed3b2894c73c16fe4` |
+| Full verification run | [51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100) — SUCCESS |
+| One-command gate | `npm run verify:goal1` — PASS |
+| Local handoff verifier | `PASS_LOCAL_HANDOFF` |
+| SDK/CLI/package/example/handoff tests | 59 passed, 0 failed |
+| Strict TypeScript consumer | PASS |
+| Cross-process package reproducibility | PASS |
+| Starter/package partial-output cleanup | PASS |
+| Foundation demo package SHA-256 | `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` |
+| Contract source pin | `293baa3555d3292b93427fbc203b01d3415c805f` |
+| Fixture-set Git blob | `6cd090451842b570551f11acedbfa0e1605712de` |
+| Local five-cycle records | Present and cross-checked |
+| Remote Device 1 state from local verifier | NOT_QUERIED |
+| Real SYNTAX host install/lifecycle | **BLOCKED — Device 1 dependency** |
+
+The full five-cycle local verification is complete. Goal 1 itself remains **INCOMPLETE** until the exact test package can be properly trusted/admitted and passes install, start, interaction, diagnostics, stop and removal through the actual SYNTAX host. The package digest above remains for the explicitly untrusted test-placeholder archive; it must not be installed.
