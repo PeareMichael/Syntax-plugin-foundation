@@ -162,3 +162,33 @@ test("whitespace-only display names are rejected before creating output", async 
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("generic foundation demo template declares only its three intended v1 capabilities", async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-foundation-demo-template-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const project = path.join(temp, "foundation-demo");
+  const created = spawnSync(process.execPath, [CLI, "create", "--template", "foundation-demo", "--out", project], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(created.status, 0, created.stderr || created.stdout);
+  const manifest = await readManifest(project);
+  assert.equal(manifest.id, "org.example.syntax.foundation-demo");
+  assert.deepEqual(manifest.requestedCapabilities.map(item => item.id), [
+    "ui.panel.present", "storage.private", "health.summary.read"
+  ]);
+  const result = validate(project);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /RESULT: PASS/);
+});
+
+test("CLI rejects unknown template names before creating output", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-template-invalid-"));
+  try {
+    const project = path.join(temp, "unknown");
+    const result = spawnSync(process.execPath, [CLI, "create", "--template", "canonical-self-test", "--out", project], { cwd: ROOT, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Template must be minimal or foundation-demo/);
+    await assert.rejects(access(project));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
