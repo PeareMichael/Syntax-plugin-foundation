@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 1,
+  "id": "org.example.syntax.sample",
+  "version": "1.0.0",
+  "name": "Sample Plugin",
+  "description": "Minimal contract fixture only; not a published plugin.",
+  "publisher": {
+    "id": "org.example.publisher",
+    "displayName": "Example Publisher"
+  },
+  "entry": "plugin/main.js",
+  "runtime": {
+    "name": "syntax-js-sandbox",
+    "version": "1"
+  },
+  "hostApi": {
+    "minimum": "1.0.0",
+    "maximumExclusive": "2.0.0"
+  },
+  "requestedCapabilities": [
+    {
+      "id": "ui.panel.present",
+      "version": 1,
+      "reason": "Show a bounded sample information panel."
+    },
+    {
+      "id": "ui.panel.present",
+      "version": 1,
+      "reason": "Duplicate ID with a different reason."
+    }
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "plugin/main.js",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "dataSchemaVersion": 1
+}
