@@ -332,7 +332,12 @@ export function createPluginClient(transport, options = {}) {
     if (!grants.has(capability)) return Promise.reject(new SyntaxPluginError("PERMISSION_DENIED", "The plugin has not been granted the required capability."));
     if (pending.size >= MAX_PENDING) return Promise.reject(new SyntaxPluginError("RESOURCE_LIMIT", "The maximum number of outstanding requests has been reached."));
 
-    const id = requestIdFactory();
+    let id;
+    try {
+      id = requestIdFactory();
+    } catch {
+      return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID factory failed."));
+    }
     if (typeof id !== "string" || !ID_PATTERN.test(id) || pending.has(id)) {
       return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID is invalid or already outstanding."));
     }
