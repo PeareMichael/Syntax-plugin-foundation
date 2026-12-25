@@ -285,3 +285,19 @@ test("local compatibility report cannot assert a real host pass", async t => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /cannot assert a host pass/);
 });
+
+
+test("package builder removes a partial archive after an injected post-create failure", async t => {
+  const { temp, project } = await fixture(t);
+  const output = path.join(temp, "partial.zip");
+  const result = spawnSync(process.execPath, [
+    CLI, "package", project, "--out", output, "--test-only-placeholder-signature"
+  ], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: { ...process.env, SYNTAX_TEST_FAIL_AFTER_PACKAGE_OPEN: "1" }
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /test-only injected failure after package file creation/);
+  await assert.rejects(access(output));
+});
