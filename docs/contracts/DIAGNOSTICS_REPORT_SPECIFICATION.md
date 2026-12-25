@@ -1,0 +1,149 @@
+# SYNTAX Universal Diagnostics Report Specification
+
+**Contract:** `syntax.plugin-host 0.2.0-draft`  
+**Host API:** `1.1.0`  
+**Capability:** `diagnostics.report.present` v1  
+**Status:** Draft; pending owner acceptance, threat/privacy review and device implementation proof.
+
+## 1. Purpose and boundary
+
+Universal Diagnostics is an independently installable plugin that provides an entry point to a host-generated native diagnostics report. The plugin is untrusted and is not a browser administrator.
+
+The plugin may send:
+
+```json
+{
+  "protocol": "syntax.plugin/1",
+  "type": "request",
+  "id": "diag-0001",
+  "method": "diagnostics.report.present",
+  "params": { "detailLevel": "detailed" }
+}
+```
+
+The host returns only:
+
+```json
+{
+  "protocol": "syntax.plugin/1",
+  "type": "response",
+  "id": "diag-0001",
+  "ok": true,
+  "result": { "reportId": "report-000001", "presentation": "accepted" }
+}
+```
+
+**The report data is never returned to plugin code.** The host obtains the state from its own authoritative services, applies this allowlist, and renders native SYNTAX UI. The plugin cannot supply report fields, arbitrary text, HTML, links, styles, native views or actions.
+
+## 2. Permission and invocation
+
+- Capability ID/version: `diagnostics.report.present` v1.
+- Default grant: **false**.
+- Consent wording must explain that the host report may show browser/engine status, Android API compatibility, update status, installed plugin state, capability grant states and recent bounded error categories.
+- No report appears unless the user explicitly launches the plugin in the foreground.
+- The broker permits at most one report request per explicit launch. No background, scheduled, repeated or automatic report generation.
+- Capability is checked at dispatch time. Revocation blocks future calls.
+- The report is read-only. It cannot repair or mutate browser data, plugin state, permissions, settings or packages.
+
+## 3. Overview report
+
+The overview contains only host-generated fields:
+
+| Section | Allowed fields |
+|---|---|
+| Overall | overall status: ok/degraded/unavailable/unknown; report generated time |
+| Browser | installed app version; engine family (WebView/GeckoView/unknown); engine availability status |
+| Compatibility | device Android API level; host API version; compatibility status (compatible/limited/unsupported/unknown) |
+| Updates | current app version; update state (current/available/check_failed/not_checked/unavailable); last check time; verification state (verified/failed/not_applicable/unknown) |
+| Plugin runtime | runtime support state; runtime health state; installed/enabled/disabled/failed plugin counts |
+| Permissions | aggregate counts of granted/denied/revoked/not-requested capability records |
+| Errors | aggregate recent error count and severity/status category |
+
+No field is fabricated. If unavailable, the host shows `unknown` or `unavailable` and explains that the device/provider does not expose it.
+
+## 4. Detailed report
+
+The detailed report adds bounded operational detail:
+
+### 4.1 Browser and compatibility
+- App version and declared host API version.
+- Engine family and engine version, if available.
+- Android API level and declared support result.
+- Browser subsystem status and last renderer-recovery outcome category.
+
+### 4.2 Update system
+- Current installed version.
+- Last check category and timestamp.
+- Available version only after release metadata has passed the host's verification checks.
+- Package verification outcome category: verified, checksum mismatch, identity mismatch, certificate mismatch, unsupported version or unknown.
+- No release URL, download URL, access token, certificate bytes or key material.
+
+### 4.3 Plugin platform
+For each installed plugin, bounded records may include:
+- immutable plugin ID, display name and version;
+- state: installed-disabled, enabled, starting, active, failed, update-pending or recovery-required;
+- compatibility state and publisher trust category: trusted, unknown, revoked, invalid or unavailable;
+- requested capability ID/version and grant state: granted, denied, revoked or not-requested;
+- most recent host lifecycle outcome category.
+
+No plugin source, storage values, private data, signing keys, publisher key identifiers or raw publisher statements are exposed.
+
+### 4.4 Recent errors
+- Maximum 20 recent aggregated records.
+- Fixed subsystem enum and fixed host-owned diagnostic code.
+- Occurrence count and coarse/UTC timestamp.
+- No arbitrary message, URL, origin, file path, account, device identifier, stack trace, raw exception, log line or payload.
+
+The error-code registry is host-owned and versioned. Unknown internal errors map to `UNKNOWN`.
+
+## 5. Explicit privacy exclusions
+
+The report MUST NOT contain:
+- visited URLs, origins, search queries, page text, tab titles, browsing history or private-session state;
+- cookies, passwords, tokens, credentials, form data or clipboard contents;
+- download file names, filesystem paths, content URIs or file contents;
+- account identifiers, email addresses, precise location, contacts, hardware serials or advertising identifiers;
+- precise network endpoints, request/response bodies or connection secrets;
+- plugin storage contents, source code or arbitrary plugin logs;
+- raw exception text, stack traces, memory dumps, signing keys, private keys or signature bytes.
+
+The report is generated on demand. No diagnostic telemetry or periodic collection is introduced by this capability.
+
+## 6. Native report UI, Copy and Export
+
+- The host renders the report in native SYNTAX UI, not inside an arbitrary web page or plugin-provided view.
+- Overview and detailed sections are clearly separated; the user can collapse/expand detail.
+- **Copy** is a host-owned button. Clipboard writing occurs only after the user taps it.
+- **Export** is a host-owned button that opens Android's system document picker. The user chooses the destination and confirms the save.
+- The plugin cannot read the clipboard, choose a path, write files, silently export or receive the copied/exported report.
+- Exported content contains the same privacy-filtered report and a generated timestamp. It excludes hidden internal diagnostics and secrets.
+
+## 7. Failure and revocation behaviour
+
+- If the capability is not requested/granted, return `PERMISSION_DENIED`.
+- If the app is backgrounded or the request is not linked to an explicit foreground launch, reject it.
+- If a report cannot be generated, return a bounded structured error; do not return partial sensitive state.
+- Rate-limit duplicate requests and reject stale session IDs.
+- A report-generation failure must not crash the browser or plugin runtime.
+- Revocation blocks subsequent report requests. It does not trigger repair or any data mutation.
+
+## 8. Acceptance tests
+
+- [ ] Capability defaults to denied and is shown with exact consent wording.
+- [ ] Request is rejected without grant, outside foreground, outside user-initiated launch, or after revocation.
+- [ ] One request per explicit launch is enforced.
+- [ ] Plugin receives only report ID and accepted status; no report fields or contents.
+- [ ] Overview and detailed views show only allowlisted fields.
+- [ ] Missing values are marked unknown/unavailable rather than guessed.
+- [ ] No URLs, page content, history, cookies, credentials, private-session data, download names, paths, account identifiers, hardware IDs, endpoints, raw logs, stack traces or key material appear in report or export.
+- [ ] Copy changes clipboard only after a user tap.
+- [ ] Export uses Android document picker and writes only after user confirmation.
+- [ ] Report is read-only and cannot repair or alter state.
+- [ ] Revocation, process death and report-generation failure are handled safely.
+- [ ] Screen-reader, text scaling and accessibility checks pass on a physical device.
+
+## 9. Versioning and non-acceptance
+
+This is an additive draft extension. Host API is bumped to `1.1.0`; protocol major remains `syntax.plugin/1` with the new method; capability catalogue becomes `1.1.0-draft`; host contract and fixture set become `0.2.0-draft`.
+
+This document does not authorize signing, key creation, publisher enrolment, release publication, deployment, repair, spending or destructive operations. No diagnostic plugin or report UI is implemented by this specification.
