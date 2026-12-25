@@ -29,3 +29,28 @@ This repository is a contract consumer and plugin-side workstream. The initial h
 Device 2 owns the universal plugin framework, SDK models/helpers, starter template, example plugin source, package tooling, diagnostics, contract conformance tests and compatibility evidence. The browser host, host permissions, trust decisions, installation authority and execution lifecycle remain in `PeareMichael/Syntax`.
 
 No plugin code is trusted merely because it is stored in this repository.
+
+## Local authoring quick start
+
+The first Device 2 SDK/tooling slice is under development on the dedicated `device-2/*` branches.
+
+Install the pinned Python validation dependencies:
+
+```sh
+python3 -m pip install -r requirements-dev.txt
+```
+
+Create and validate a local starter project:
+
+```sh
+node tools/syntax-plugin.mjs create --out ./my-syntax-plugin
+node tools/syntax-plugin.mjs validate ./my-syntax-plugin
+```
+
+Run the SDK tests and starter smoke test:
+
+```sh
+npm test
+```
+
+These commands validate local source and contract shape only. They do not create a signed package, establish publisher trust, install a plugin or prove execution inside the SYNTAX Android host. The host-owned entrypoint/transport adapter remains a separate integration boundary.
