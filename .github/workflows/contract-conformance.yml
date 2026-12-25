@@ -26,6 +26,7 @@ on:
       - "tools/smoke-package.mjs"
       - "tools/test/**"
       - "package.json"
+      - "tsconfig.sdk.json"
       - "requirements-dev.txt"
   workflow_dispatch:
 
@@ -56,7 +57,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install independent Ajv validator
-        run: npm install --no-save --ignore-scripts --no-audit --no-fund ajv@8.17.1 ajv-formats@3.0.1 canonicalize@5.1.0
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund ajv@8.17.1 ajv-formats@3.0.1 canonicalize@5.1.0 typescript@5.8.3
       - name: Run independent Ajv Draft 2020-12 conformance and fixtures
         run: node tools/validate_contracts-ajv.mjs .
         env:
