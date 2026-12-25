@@ -44,6 +44,11 @@ export interface PluginLifecycleEvent {
   params: Record<string, unknown>;
 }
 
+export interface SafeDiagnostic {
+  code: ProtocolErrorCode;
+  message: string;
+}
+
 export interface PanelResult {
   panelId: string;
   presentation: "accepted";
@@ -69,6 +74,7 @@ export class SyntaxPluginError extends Error {
   code: ProtocolErrorCode;
 }
 export const SYNTAX_PROTOCOL_VERSION: "syntax.plugin/1";
+export function toSafeDiagnostic(error: unknown): SafeDiagnostic;
 
 export interface SyntaxPluginClient {
   presentPanel(input: { title: string; body: string; severity?: PanelSeverity }): Promise<PanelResult>;
