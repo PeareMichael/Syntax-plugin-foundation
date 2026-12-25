@@ -510,3 +510,16 @@ test("dispose contains transport unsubscribe failures and still clears lifecycle
   assert.deepEqual(violations, ["transport-unsubscribe-error", "lifecycle-event-outside-active-session"]);
   assert.equal(client.isActive, false);
 });
+
+
+test("panel API rejects missing and null input asynchronously without transport activity", async () => {
+  const h = harness();
+  h.start();
+  const missing = h.client.presentPanel();
+  const explicitNull = h.client.presentPanel(null);
+  await assert.rejects(missing, error => error.code === "INVALID_PARAMS");
+  await assert.rejects(explicitNull, error => error.code === "INVALID_PARAMS");
+  assert.equal(h.sent.length, 0);
+  assert.equal(h.client.outstandingRequestCount, 0);
+  h.client.dispose();
+});
