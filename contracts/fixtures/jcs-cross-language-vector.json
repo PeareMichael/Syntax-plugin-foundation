@@ -1,0 +1,15 @@
+{
+  "z": "last",
+  "a": "first",
+  "unicode": "café",
+  "emoji": "💠",
+  "control": "\u000f\n",
+  "smallNumber": 1e-6,
+  "largeNumber": 1e+21,
+  "negativeZero": -0,
+  "nested": {
+    "z": 2,
+    "a": 1
+  },
+  "array": [null, true, false, 1, 1.5]
+}
