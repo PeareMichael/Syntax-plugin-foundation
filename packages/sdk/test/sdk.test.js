@@ -152,3 +152,119 @@ test("dispose unsubscribes and rejects outstanding requests", async () => {
   await assert.rejects(pending, error => error.code === "SESSION_CLOSED");
   assert.equal(h.client.isActive, false);
 });
+
+
+test("storage get, put and delete success responses are method-correlated", async () => {
+  const h = harness();
+  h.start();
+  const get = h.client.getStorage("theme");
+  assert.equal(h.sent[0].method, "storage.get");
+  h.respond(h.sent[0].id, { found: true, value: { mode: "dark" } });
+  assert.deepEqual(await get, { found: true, value: { mode: "dark" } });
+
+  const put = h.client.putStorage("theme", { mode: "light" });
+  assert.equal(h.sent[1].method, "storage.put");
+  h.respond(h.sent[1].id, { stored: true });
+  assert.deepEqual(await put, { stored: true });
+
+  const remove = h.client.deleteStorage("theme");
+  assert.equal(h.sent[2].method, "storage.delete");
+  h.respond(h.sent[2].id, { deleted: true });
+  assert.deepEqual(await remove, { deleted: true });
+});
+
+test("health summary validates exact shape, timestamp, states and unique subsystem IDs", async () => {
+  const h = harness();
+  h.start();
+  const pending = h.client.getHealthSummary();
+  const result = {
+    schemaVersion: 1,
+    checkedAt: "2026-12-25T03:00:00Z",
+    overallStatus: "ok",
+    subsystems: [
+      { id: "browser", status: "ok" },
+      { id: "plugin_runtime", status: "unknown" }
+    ]
+  };
+  h.respond(h.sent[0].id, result);
+  assert.deepEqual(await pending, result);
+});
+
+test("health summary rejects duplicate IDs, invalid UTC timestamps and extra fields", async () => {
+  for (const mutate of [
+    value => { value.subsystems.push({ id: "browser", status: "degraded" }); },
+    value => { value.checkedAt = "2026-12-25T03:00:00+01:00"; },
+    value => { value.privateData = "must-not-pass"; }
+  ]) {
+    const h = harness();
+    h.start();
+    const pending = h.client.getHealthSummary();
+    const result = {
+      schemaVersion: 1,
+      checkedAt: "2026-12-25T03:00:00Z",
+      overallStatus: "ok",
+      subsystems: [{ id: "browser", status: "ok" }]
+    };
+    mutate(result);
+    h.respond(h.sent[0].id, result);
+    await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+  }
+});
+
+test("malformed and unknown lifecycle events are rejected without activating the client", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: { hostApiVersion: "1.1.0", pluginVersion: "1.0.0", grantedCapabilities: [], sessionContext: "short" }
+  });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.unknown",
+    params: {}
+  });
+  assert.equal(h.client.isActive, false);
+  assert.deepEqual(violations, [
+    "malformed-or-unknown-lifecycle-event",
+    "malformed-or-unknown-lifecycle-event"
+  ]);
+});
+
+test("permission grant change updates the local capability view", async () => {
+  const h = harness();
+  h.start([]);
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.permission_changed",
+    params: { capabilityId: "ui.panel.present", version: 1, granted: true }
+  });
+  const pending = h.client.presentPanel({ title: "Granted", body: "Now allowed" });
+  h.respond(h.sent[0].id, { panelId: "p-granted", presentation: "accepted" });
+  assert.equal((await pending).presentation, "accepted");
+});
+
+test("malformed response envelopes reject matching requests", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Hello", body: "World" });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id,
+    ok: true, result: { panelId: "panel-1", presentation: "accepted" }, extra: true
+  });
+  await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+  assert.deepEqual(violations, ["malformed-response"]);
+});
+
+test("request ID factory must return unique protocol-safe IDs", async () => {
+  const invalid = harness({ requestIdFactory: () => "bad id" });
+  invalid.start();
+  await assert.rejects(invalid.client.presentPanel({ title: "A", body: "B" }), error => error.code === "INVALID_MESSAGE");
+  assert.equal(invalid.sent.length, 0);
+
+  let same = "same-id";
+  const duplicate = harness({ requestIdFactory: () => same });
+  duplicate.start();
+  const first = duplicate.client.presentPanel({ title: "A", body: "B" });
+  await assert.rejects(duplicate.client.presentPanel({ title: "C", body: "D" }), error => error.code === "INVALID_MESSAGE");
+  duplicate.respond(duplicate.sent[0].id, { panelId: "p", presentation: "accepted" });
+  await first;
+});
