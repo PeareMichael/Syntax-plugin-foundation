@@ -23,6 +23,7 @@ on:
       - "tools/package_plugin.py"
       - "tools/compatibility_report.py"
       - "tools/smoke-starter.mjs"
+      - "tools/smoke-package.mjs"
       - "tools/test/**"
       - "package.json"
       - "requirements-dev.txt"
