@@ -301,3 +301,20 @@ test("package builder removes a partial archive after an injected post-create fa
   assert.match(result.stderr, /test-only injected failure after package file creation/);
   await assert.rejects(access(output));
 });
+
+
+test("package bytes remain identical across separate processes and working directories", async t => {
+  const { temp, project } = await fixture(t);
+  const first = path.join(temp, "from-repo.zip");
+  const second = path.join(temp, "from-temp-cwd.zip");
+  const a = packageProject(project, first);
+  const b = spawnSync(process.execPath, [
+    CLI, "package", project, "--out", second, "--test-only-placeholder-signature"
+  ], { cwd: temp, encoding: "utf8" });
+  assert.equal(a.status, 0, a.stderr || a.stdout);
+  assert.equal(b.status, 0, b.stderr || b.stdout);
+  const firstReport = JSON.parse(a.stdout);
+  const secondReport = JSON.parse(b.stdout);
+  assert.equal(firstReport.packageSha256, secondReport.packageSha256);
+  assert.deepEqual(await readFile(first), await readFile(second));
+});
