@@ -241,7 +241,7 @@ def validate_eocd(package: Path) -> None:
     if len(raw) < 22:
         fail("truncated ZIP end-of-central-directory record")
     offset = len(raw) - 22
-    if raw[offset:offset + 4] != b"PK\\x05\\x06":
+    if raw[offset:offset + 4] != b"PK\x05\x06":
         fail("trailing data or truncated ZIP end-of-central-directory record")
     disk, central_disk, disk_entries, total_entries, central_size, central_offset, comment_length = struct.unpack_from("<HHHHIIH", raw, offset + 4)
     if comment_length != 0:
@@ -252,7 +252,7 @@ def validate_eocd(package: Path) -> None:
         fail("ZIP64 archives are not permitted")
     if central_offset + central_size != offset:
         fail("central directory bounds or trailing-data check failed")
-    if offset >= 20 and raw[offset - 20:offset - 16] == b"PK\\x06\\x07":
+    if offset >= 20 and raw[offset - 20:offset - 16] == b"PK\x06\x07":
         fail("ZIP64 locator is not permitted")
 
 
