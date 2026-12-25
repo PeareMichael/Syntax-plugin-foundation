@@ -123,3 +123,30 @@ A final SDK API review found that `presentPanel()` synchronously threw when call
 - CI run: [51837574146](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837574146), successful against the exact regression-test commit.
 - Full `verify:goal1` passed; 69 tests passed, 0 failed, 0 skipped; test `ok 34`; SDK type-check, starter and package smoke passed.
 - Host test remains BLOCKED and host installable remains false. No host integration claim is made.
+
+
+## 10. Latest Device 1 host and contract recheck — 25 December 2026
+
+Rechecked Device 1 Issue #11, all seven current comments, the latest implementation branch head and source tree, recent commits, and the Device 2 contract/SDK snapshot.
+
+### Device 1 evidence
+
+- Issue: https://github.com/PeareMichael/Syntax/issues/11 — still open; the latest comment is Device 2's previous status update. No new Device 1 host-evidence handoff has been posted.
+- Device 1 implementation branch: `implementation/android-browser-foundation`.
+- Latest branch head: `e7834a04a0488cca7c2dda4d5d564871684e3a20`, commit `docs(updater): record version 2 update candidate`.
+- Compared with the last pinned release source `6f553b846e3c58d745350cc3b5b932d7b792d4a6`, the branch's changed source files are browser/updater/release configuration and browser tests. The plugin-related change is a status document, not runtime code.
+- Read-back of current `MainActivity.java` (blob `748f84ee730f30c8648a02591f20b4e079acf461`) finds no `PluginHost`, `PluginTransport`, `PluginRuntime`, `PluginManager`, `PluginBroker`, JavaScript plugin bridge or plugin entrypoint.
+- Current `AndroidManifest.xml` (blob `0d5ce89b70e177175dd8defd547e66732b8553e9`) declares the browser activity and updater FileProvider only; no plugin runtime component/service/provider is registered.
+- Current `app/build.gradle` (blob `59e798bd518949305d6c1fa226b60406bf25f9d0`) has AndroidX Core and test dependencies but no AndroidX JavaScriptSandbox/runtime dependency.
+- The current Device 1 status document (blob `de26a70983f83e8fb2451a143a859f0496fcb5c7`) explicitly says DESIGN / CONTRACT RECONCILIATION and no production plugin manager/runtime. Its reviewed-head field is stale (`9992ce08b83fcef5e25634d68d5fbcdb9018c65b)); this recheck therefore used the newer live branch head and current source files above.
+
+### Contract mismatch to resolve before adapter work
+
+- Device 2 V0.7 `contracts/host-contract.json` is contract `0.2.0-draft`, host API `1.1.0`, capability catalogue `1.1.0-draft`, fixture set `0.2.0-draft` (blob `c51570073d5c203ca487093b20516d99e6742e97`).
+- Device 1 current implementation branch `contracts/host-contract.json` is contract `0.1.0-draft`, host API `1.0.0`, capability catalogue `1.0.0-draft`, fixture set `0.1.0-draft` (blob `7bd84c02b187a9d630e8c868b68c4be8d67f4e85`).
+- Device 2's 0.2.0 snapshot includes the additive default-deny `diagnostics.report.present` capability and protocol request/result shapes. Device 1's current 0.1.0 catalogue/protocol does not include it.
+- This is a concrete contract-version mismatch, not a runtime API. Do not silently copy either contract, downgrade Device 2, or build an adapter until Device 1 explicitly reconciles and publishes an immutable compatible contract pin.
+
+### Decision
+
+No real Android plugin host API or approved host test route is available. V0.7 adapter and host-backed tests remain BLOCKED. `REQUEST_TIMEOUT` ownership, deadline/cancellation and late-response semantics remain unresolved. Continue only host-independent SDK/package analysis and clearly labelled fake-transport tests for demonstrated defects. Preserve V0.6 and V0.7 baselines. No speculative host API, V0.8 scope/branch, protocol change, signing, installation, merge or release action was created.
