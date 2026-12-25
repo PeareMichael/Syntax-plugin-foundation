@@ -19,7 +19,7 @@ This is plugin-side code and local test evidence only. The fake transport is not
 
 ## 2. Explicit blocker
 
-<badge color="warning">BLOCKED — Device 1 dependency</badge>
+**BLOCKED — Device 1 dependency**
 
 The latest reviewed Device 1 Goal -1 branch is `PeareMichael/Syntax@bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`; the reviewed Goal -0.5 readiness branch is `PeareMichael/Syntax@87c6fd64bc4cfbcb168b0616bf24bee1ad9c624e`.
 
