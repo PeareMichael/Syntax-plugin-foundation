@@ -114,3 +114,12 @@ A further host-independent SDK gap was fixed: `dispose()` now contains exception
 - CI for exact test commit `d343efaea3d01b48c72cc5089ebec8c06b88eab2`: [run 51837424724](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837424724), completed successfully. `verify:goal1` passed; 68 tests passed, 0 failed, 0 skipped; the new cleanup test is explicitly `ok 33`; starter/package smoke passed. Host test status remains BLOCKED and host installable remains false.
 
 The latest Device 1 recheck still finds no real Android plugin host/bridge or approved host test route. Issue #11 remains open. The latest inspected Device 1 consolidation branch head is `bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`, and it does not constitute a host implementation handoff. Device 1's `implementation/android-browser-foundation` branch has since advanced to `e7834a04a0488cca7c2dda4d5d564871684e3a20`; its diff is limited to updater documentation describing a version-2 update candidate, not plugin-host code. Device 1's Issue #11 update explicitly confirms the actual plugin host/runtime, bridge, broker, capability enforcement, package admission and host test harness are still absent. V0.7 adapter and host integration remain blocked; `REQUEST_TIMEOUT` ownership remains unresolved. No V0.8 scope, branch, protocol changes, host assumptions, signing, install, merge or release action was created.
+
+
+A final SDK API review found that `presentPanel()` synchronously threw when called with missing or `null` input because its parameter was destructured before validation. It now returns a bounded `INVALID_PARAMS` Promise rejection for either case, without sending a request or allocating a pending slot.
+
+- Implementation commit: `0fe56c98dd382d0ac6074d6e9f48887ca2bf7696`
+- Regression-test commit: `4eec08c6dbd7d3bfd94198aa1ed6e914071ecbd4`
+- CI run: [51837574146](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837574146), successful against the exact regression-test commit.
+- Full `verify:goal1` passed; 69 tests passed, 0 failed, 0 skipped; test `ok 34`; SDK type-check, starter and package smoke passed.
+- Host test remains BLOCKED and host installable remains false. No host integration claim is made.
