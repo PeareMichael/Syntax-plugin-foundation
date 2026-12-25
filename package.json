@@ -1,0 +1,10 @@
+{
+  "name": "syntax-plugin-foundation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:sdk": "node --test packages/sdk/test/*.test.js",
+    "smoke:starter": "node tools/smoke-starter.mjs",
+    "test": "npm run test:sdk && npm run smoke:starter"
+  }
+}
