@@ -14,6 +14,8 @@ Read [docs/GOAL_1_FIVE_CYCLE_PLAN.md](docs/GOAL_1_FIVE_CYCLE_PLAN.md) for the ac
 
 The practical target is create → validate → package → install for testing → run → diagnose → stop/remove. Real installation and execution inside SYNTAX depend on the host test-install path owned by Device 1.
 
+**Operating mode:** routine technical and sequencing decisions are automated within the approved Goal 1 scope. The user is interrupted only for essential missing input, genuine blockers, or explicit approval gates. The plan requires small usable versions, continuous testing, evidence-led priorities, independent two-device progress and verified evidence before each cycle closes.
+
 The canonical two-device coordination plan is maintained in [PeareMichael/Syntax](https://github.com/PeareMichael/Syntax/blob/coordination/two-device-development-system/docs/coordination/TWO_DEVICE_DEVELOPMENT_SYSTEM.md). That host-repository document is authoritative for both devices.
 
 ## Contract handoff
