@@ -21,6 +21,7 @@ on:
       - "tools/syntax-plugin.mjs"
       - "tools/validate_manifest.py"
       - "tools/smoke-starter.mjs"
+      - "tools/test/**"
       - "package.json"
       - "requirements-dev.txt"
   workflow_dispatch:
