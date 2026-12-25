@@ -78,7 +78,8 @@ def main() -> int:
         "docs/cycles/CYCLE_1_V0_2_CLOSEOUT_AND_CYCLE_2_RECOMMENDATIONS.md": ["VERIFIED COMPLETE", "C2-R1"],
         "docs/cycles/CYCLE_2_V0_3_CLOSEOUT_AND_CYCLE_3_RECOMMENDATIONS.md": ["VERIFIED COMPLETE", "C3-R1"],
         "docs/cycles/CYCLE_3_V0_4_CLOSEOUT_AND_CYCLE_4_RECOMMENDATIONS.md": ["BLOCKED", "C4-R1"],
-        "docs/cycles/CYCLE_4_V0_5_CLOSEOUT_AND_CYCLE_5_RECOMMENDATIONS.md": ["VERIFIED COMPLETE", "C5-R1"]
+        "docs/cycles/CYCLE_4_V0_5_CLOSEOUT_AND_CYCLE_5_RECOMMENDATIONS.md": ["VERIFIED COMPLETE", "C5-R1"],
+        "docs/cycles/CYCLE_5_V0_6_CLOSEOUT.md": ["Cycle 5", "GOAL 1 STATUS: INCOMPLETE", "BLOCKED ON DEVICE 1"]
     }
     for relative, tokens in required_docs.items():
         path = ROOT / relative
@@ -99,7 +100,7 @@ def main() -> int:
         "fixtureSetVersion": fixtures.get("version"),
         "fixtureSetBlobSha": actual_blob,
         "hostileZipCaseCount": len(case_ids),
-        "localCycleRecords": 4,
+        "localCycleRecords": 5,
         "remoteDevice1State": "NOT_QUERIED",
         "hostTestStatus": "BLOCKED",
         "errors": errors
