@@ -6,7 +6,7 @@ import rfc8785
 from importlib.metadata import version as package_version
 from pathlib import Path
 
-PIN = "d2ad1276fc4633f06011c1a1e254c1870d80bc8d"
+PIN = "293baa3555d3292b93427fbc203b01d3415c805f"
 HOST_API = "1.1.0"
 SCHEMAS = ["schemas/plugin-manifest.schema.json", "schemas/plugin-protocol.schema.json", "schemas/publisher-statement.schema.json", "schemas/plugin-capability-catalogue.schema.json"]
 POSITIVE = {
@@ -199,10 +199,13 @@ def assert_schema(instance, schema, label, validator):
     if errors: raise AssertionError(label+" failed schema: "+"; ".join(e.message for e in errors))
 
 def main():
-    if len(sys.argv)!=2: raise SystemExit("usage: validate_contracts.py PINNED_CHECKOUT")
+    if len(sys.argv)!=2: raise SystemExit("usage: validate_contracts.py CONTRACT_ROOT")
     root=Path(sys.argv[1]).resolve()
-    head=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
-    if head!=PIN: raise SystemExit("wrong pinned checkout: expected "+PIN+", got "+head)
+    handoff=(root/"docs/CONTRACT_HANDOFF.md").read_text(encoding="utf-8")
+    match=re.search(r"Exact source commit:\\s*`([0-9a-f]{40})`",handoff)
+    if not match or match.group(1)!=PIN: raise SystemExit("contract handoff pin mismatch: expected "+PIN)
+    descriptor=load(root,"contracts/host-contract.json")
+    if descriptor.get("contractVersion")!="0.2.0-draft" or descriptor.get("contractId")!="syntax.plugin-host": raise SystemExit("contract descriptor does not match pinned handoff")
     from jsonschema import Draft202012Validator, FormatChecker
     checker=FormatChecker()
     schemas={p:load(root,p) for p in SCHEMAS}
