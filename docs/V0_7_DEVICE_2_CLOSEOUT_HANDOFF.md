@@ -86,3 +86,16 @@ This section supersedes the stale statement in §1 that Issue #11 had no comment
 **Decision unchanged:** no accepted Android plugin entrypoint/bootstrap, concrete host bridge/transport, host-owned capability/session/lifecycle implementation, trust/admission and test-install route, host-backed harness, or real device lifecycle evidence has been supplied. V0.7 host-specific adapter implementation and host tests therefore remain blocked. The existing SDK fake-transport tests are not host integration evidence.
 
 No Device 1 files were changed. V0.6 remains immutable at `4918b54dc024c48250e81c5383cb6094b2c3faa4`. No speculative V0.8 scope or branch was created, and no protocol, production SDK behaviour, signing, trust, install, merge, publication or release action was taken.
+
+## 8. Follow-up SDK-only hardening — 25 December 2026
+
+After the Device 1 handoff was received and acknowledged, Device 2 continued only host-independent SDK/package work. Two demonstrated boundary gaps were fixed:
+
+- A throwing request-ID factory now produces a bounded Promise rejection with INVALID_MESSAGE instead of escaping synchronously.
+- Transport construction now rejects a subscribe implementation that does not return an unsubscribe function.
+
+The implementation commits are f05b7eb64741a2e776897c9364817cb5f69e0385 and e3d33178970de2027b41e61a027bcb952e12ba71. Regression tests are committed at 1a73077113f2493fc433618d927bceb0e0dc3bab.
+
+GitHub Actions run 51837063820 completed successfully: full verify:goal1 passed, including SDK type-check, 67 tests (0 failures, 0 skipped), starter smoke, package smoke, contract conformance and strict ZIP checks. This evidence remains SDK/package-side only. The workflow output explicitly retains HOST_TEST_STATUS=BLOCKED and HOST_INSTALLABLE=false.
+
+The V0.6 source blob was checked against the V0.7 SDK source and remains identical; V0.6 remains preserved at release/v0.6-candidate, source commit 4918b54dc024c48250e81c5383cb6094b2c3faa4. The V0.7 host adapter, host-backed tests, real install/lifecycle acceptance and REQUEST_TIMEOUT ownership remain blocked/unresolved pending Device 1's real host implementation and approved test route. No V0.8 scope or branch has been created.
