@@ -1,0 +1,253 @@
+{
+  "fixtureSet": "syntax.plugin-contract/0.2.0-draft",
+  "cases": [
+    {
+      "id": "absolute-path",
+      "mutation": "ZIP entry begins with /",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "drive-path",
+      "mutation": "ZIP entry begins with a drive prefix such as C:",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "dot-dot",
+      "mutation": "ZIP entry contains a .. path segment",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "backslash",
+      "mutation": "ZIP entry uses backslash separators",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "nul-path",
+      "mutation": "ZIP entry contains NUL",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "duplicate-path",
+      "mutation": "Two entries have the same canonical path",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "DUPLICATE_PATH"
+    },
+    {
+      "id": "casefold-collision",
+      "mutation": "Two paths collide after case folding",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "PATH_CASE_COLLISION"
+    },
+    {
+      "id": "unicode-normalization-collision",
+      "mutation": "Two canonically equivalent non-ASCII paths are rejected by the v1 ASCII-only rule before NFC collision processing",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "NON_ASCII_PATH"
+    },
+    {
+      "id": "symlink-entry",
+      "mutation": "ZIP contains a symbolic link entry",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "SPECIAL_FILE"
+    },
+    {
+      "id": "special-file",
+      "mutation": "ZIP contains a device, FIFO or other special file",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "SPECIAL_FILE"
+    },
+    {
+      "id": "encrypted-entry",
+      "mutation": "ZIP entry is encrypted",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "ENCRYPTED_ENTRY"
+    },
+    {
+      "id": "unsupported-compression",
+      "mutation": "ZIP uses an unsupported compression method",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSUPPORTED_COMPRESSION"
+    },
+    {
+      "id": "local-central-mismatch",
+      "mutation": "Local header and central directory disagree",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "LOCAL_CENTRAL_NAME_MISMATCH"
+    },
+    {
+      "id": "overlapping-ranges",
+      "mutation": "ZIP entry data ranges overlap",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "LIBRARY_REJECTED"
+    },
+    {
+      "id": "duplicate-manifest",
+      "mutation": "Archive contains multiple manifest candidates",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "DUPLICATE_PATH"
+    },
+    {
+      "id": "undeclared-file",
+      "mutation": "Archive includes a file absent from manifest inventory",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "missing-file",
+      "mutation": "Manifest declares an absent payload file",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "tampered-payload",
+      "mutation": "Payload bytes do not match declared SHA-256",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "oversized-entry",
+      "mutation": "Expanded entry exceeds configured limit",
+      "expected": "reject_during_streaming_extraction"
+    },
+    {
+      "id": "expansion-bomb",
+      "mutation": "Expanded archive exceeds total or ratio limit",
+      "expected": "reject_during_streaming_extraction"
+    },
+    {
+      "id": "untrusted-publisher",
+      "mutation": "Test verifier stub treats the placeholder signature as valid; publisher trust state is unknown",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "revoked-key",
+      "mutation": "Test verifier stub treats the placeholder signature as valid; publisher trust state is revoked",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "api-incompatible",
+      "mutation": "Host API version is outside declared range",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "unknown-capability",
+      "mutation": "Manifest requests unknown capability",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "zip64-eocd",
+      "mutation": "ZIP64 EOCD record or locator is present",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "ZIP64_NOT_ALLOWED"
+    },
+    {
+      "id": "multi-disk",
+      "mutation": "Non-zero disk number or split-volume marker is present",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "MULTI_DISK"
+    },
+    {
+      "id": "truncated-eocd",
+      "mutation": "EOCD is missing or truncated",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "TRUNCATED_OR_TRAILING_DATA"
+    },
+    {
+      "id": "central-directory-out-of-bounds",
+      "mutation": "Central directory offset or size exceeds archive bounds",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "CENTRAL_DIRECTORY_BOUNDS"
+    },
+    {
+      "id": "duplicate-local-offset",
+      "mutation": "Two central records reference the same local header",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "LOCAL_CENTRAL_NAME_MISMATCH"
+    },
+    {
+      "id": "crc-mismatch",
+      "mutation": "Streamed payload CRC-32 differs from declared CRC",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "invalid-utf8-name",
+      "mutation": "Entry name is not valid UTF-8",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "INVALID_UTF8"
+    },
+    {
+      "id": "unsupported-flags",
+      "mutation": "Unsupported ZIP general-purpose flag is set",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSUPPORTED_FLAGS"
+    },
+    {
+      "id": "trailing-polyglot-data",
+      "mutation": "Unapproved data follows the declared archive end",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "TRUNCATED_OR_TRAILING_DATA"
+    },
+    {
+      "id": "reserved-device-name",
+      "mutation": "Path contains a reserved device-name segment",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "RESERVED_NAME"
+    },
+    {
+      "id": "trailing-dot-space",
+      "mutation": "Path segment ends in a dot or space",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSAFE_PATH"
+    },
+    {
+      "id": "file-directory-collision",
+      "mutation": "A path is both a file and a parent directory",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "FILE_DIRECTORY_COLLISION"
+    },
+    {
+      "id": "entry-point-not-in-inventory",
+      "mutation": "Manifest entry does not exactly match an inventory path",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "inventory-order-ambiguity",
+      "mutation": "Manifest inventory is not sorted by canonical ASCII path bytes",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "data-schema-version-change",
+      "mutation": "Update changes dataSchemaVersion in protocol v1",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "signature-statement-mismatch",
+      "mutation": "Publisher statement does not bind exact manifest and inventory digests",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "signature-length-invalid",
+      "mutation": "Detached Ed25519 signature is not exactly 64 raw bytes",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "publisher-time-not-utc",
+      "mutation": "Publisher statement timestamp is not UTC Z form",
+      "expected": "reject_before_activation"
+    },
+    {
+      "id": "directory-entry",
+      "mutation": "ZIP contains an explicit directory entry; v1 requires regular files only",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "DIRECTORY_ENTRY"
+    },
+    {
+      "id": "data-descriptor-flag",
+      "mutation": "ZIP entry sets the data-descriptor flag; v1 rejects descriptor-based entries",
+      "expected": "reject_before_extraction",
+      "expectedStructuralCode": "UNSUPPORTED_FLAGS"
+    }
+  ]
+}
