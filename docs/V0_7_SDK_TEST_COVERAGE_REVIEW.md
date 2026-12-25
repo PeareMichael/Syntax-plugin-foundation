@@ -123,3 +123,15 @@ A further public-API edge case was confirmed: destructuring a missing or `null` 
 - GitHub Actions run [51837574146](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837574146) completed successfully against the exact regression-test commit.
 - Full `npm run verify:goal1` passed; SDK type-check passed; 69 tests passed, 0 failed, 0 skipped. The new test is explicitly `ok 34`; starter and package smoke tests passed.
 - The same workflow still reports `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`. This is SDK/package-side CI only.
+
+
+## 9. TypeScript response-envelope precision — 25 December 2026
+
+The public `PluginResponse` declaration previously used `ok: boolean` plus optional `result` and `error`, which allowed TypeScript consumers to construct contradictory response envelopes that the runtime validator rejects. It is now a discriminated union: `ok: true` requires `result`; `ok: false` requires `error`. The `type-consumer.ts` fixture includes valid examples and `@ts-expect-error` cases for both contradictory forms.
+
+- Declaration commit: `5286d032d5125b267328310e9f75cdae20c83b35`
+- Type-consumer fixture commits: `bbb20cf25f982e5bbf49f063f254d1bb5c129a0d` and `8e7cfed51023790eb8f497158cf6458e5ef70bc2`
+- Current branch head when recorded: `20847c1113bf66e6d18132fc0266df9fffea4075`
+- CI against the latest branch head: pending. The type-level regression cases are not yet counted as passed.
+
+This is a TypeScript declaration/test-fixture correction only. No runtime wire-format, schema, SDK JavaScript, Device 1 API, or V0.6 change was made.
