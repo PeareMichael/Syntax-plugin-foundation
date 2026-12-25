@@ -128,3 +128,37 @@ test("invalid create identity is rejected before output is created", async () =>
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("CLI rejects unknown, duplicate and valueless options", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-options-"));
+  try {
+    const output = path.join(temp, "out");
+    const cases = [
+      ["--unknown", "value"],
+      ["--id", "org.example.valid", "--id", "org.example.other"],
+      ["--name"]
+    ];
+    for (const args of cases) {
+      const result = spawnSync(process.execPath, [CLI, "create", ...args, "--out", output], { cwd: ROOT, encoding: "utf8" });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /E_CLI:/);
+    }
+    await assert.rejects(access(output));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("whitespace-only display names are rejected before creating output", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-name-"));
+  try {
+    const output = path.join(temp, "out");
+    const result = spawnSync(process.execPath, [CLI, "create", "--name", "   ", "--out", output], { cwd: ROOT, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Display names must contain/);
+    await assert.rejects(access(output));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
