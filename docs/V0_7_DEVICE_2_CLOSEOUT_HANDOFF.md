@@ -111,6 +111,6 @@ A further host-independent SDK gap was fixed: `dispose()` now contains exception
 - Regression-test commit / branch head before documentation updates: `d343efaea3d01b48c72cc5089ebec8c06b88eab2`
 - Source blob: `d5f4673ecef7c608517f0b9832480edc665e7ba4`
 - Test blob: `2f7f663e2df65dcedcda1bffa56272bfa52296ef`
-- CI for this exact new test commit: not yet observed; this regression test is not counted as passed.
+- CI for exact test commit `d343efaea3d01b48c72cc5089ebec8c06b88eab2`: [run 51837424724](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837424724), completed successfully. `verify:goal1` passed; 68 tests passed, 0 failed, 0 skipped; the new cleanup test is explicitly `ok 33`; starter/package smoke passed. Host test status remains BLOCKED and host installable remains false.
 
 The latest Device 1 recheck still finds no real Android plugin host/bridge or approved host test route. Issue #11 remains open. The latest inspected Device 1 consolidation branch head is `bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`, and it does not constitute a host implementation handoff. V0.7 adapter and host integration remain blocked; `REQUEST_TIMEOUT` ownership remains unresolved. No V0.8 scope, branch, protocol changes, host assumptions, signing, install, merge or release action was created.
