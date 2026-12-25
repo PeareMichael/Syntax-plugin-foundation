@@ -30,7 +30,7 @@ function inspect(packagePath) {
 
 function rewriteZip(source, destination, mode) {
   const script = String.raw`
-import sys, zipfile
+import sys, stat, zipfile
 src, dst, mode = sys.argv[1:]
 with zipfile.ZipFile(src, "r") as original, zipfile.ZipFile(dst, "w", allowZip64=False) as changed:
     for info in original.infolist():
@@ -44,8 +44,41 @@ with zipfile.ZipFile(src, "r") as original, zipfile.ZipFile(dst, "w", allowZip64
         changed.writestr("manifest.json", original.read("manifest.json"))
     elif mode == "traversal":
         changed.writestr("plugin/../escape.js", b"unsafe")
+    elif mode == "directory":
+        changed.writestr("plugin/", b"")
+    elif mode == "symlink":
+        link = zipfile.ZipInfo("plugin/link")
+        link.create_system = 3
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        changed.writestr(link, b"target")
+    elif mode == "bomb":
+        changed.writestr("plugin/bomb.bin", b"A" * 1000000, compress_type=zipfile.ZIP_DEFLATED)
+    elif mode == "oversized":
+        changed.writestr("plugin/large.bin", b"B" * (6 * 1024 * 1024), compress_type=zipfile.ZIP_STORED)
 `;
   return spawnSync(process.env.PYTHON ?? "python3", ["-c", script, source, destination, mode], { cwd: ROOT, encoding: "utf8" });
+}
+
+
+async function mutateRawZip(source, destination, mode) {
+  const bytes = Buffer.from(await readFile(source));
+  const end = bytes.length - 22;
+  if (mode === "trailing") {
+    await writeFile(destination, Buffer.concat([bytes, Buffer.from("TRAILING")]));
+    return;
+  }
+  if (mode === "multi-disk") bytes.writeUInt16LE(1, end + 4);
+  else if (mode === "zip64") bytes.writeUInt16LE(0xffff, end + 10);
+  else if (mode === "central-bounds") bytes.writeUInt32LE(0xffffff00, end + 16);
+  else {
+    const signature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+    const central = bytes.indexOf(signature);
+    assert.notEqual(central, -1);
+    if (mode === "data-descriptor") bytes.writeUInt16LE(bytes.readUInt16LE(central + 8) | 0x08, central + 8);
+    else if (mode === "encrypted") bytes.writeUInt16LE(bytes.readUInt16LE(central + 8) | 0x01, central + 8);
+    else if (mode === "unsupported-compression") bytes.writeUInt16LE(99, central + 10);
+  }
+  await writeFile(destination, bytes);
 }
 
 test("package creation is deterministic for identical project source", async t => {
@@ -152,4 +185,62 @@ test("inspector rejects payload tampering against the manifest inventory", async
   const result = inspect(mutated);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /payload size mismatch|payload SHA-256 mismatch/);
+});
+
+
+test("inspector rejects ZIP64, multi-disk, trailing data and invalid central bounds", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const cases = [
+    ["zip64", /ZIP64/],
+    ["multi-disk", /multi-disk/],
+    ["trailing", /trailing data|truncated/],
+    ["central-bounds", /central directory bounds/]
+  ];
+  for (const [mode, expected] of cases) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, expected, mode);
+  }
+});
+
+test("inspector rejects encryption, data descriptors and unsupported compression", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const cases = [
+    ["encrypted", /encrypted/],
+    ["data-descriptor", /data-descriptor/],
+    ["unsupported-compression", /compression/]
+  ];
+  for (const [mode, expected] of cases) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, expected, mode);
+  }
+});
+
+test("inspector rejects directory entries, symlinks and resource-limit violations", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const cases = [
+    ["directory", /directory entries/],
+    ["symlink", /special-file/],
+    ["bomb", /expansion ratio/],
+    ["oversized", /exceeds 5 MiB/]
+  ];
+  for (const [mode, expected] of cases) {
+    const mutated = path.join(temp, mode + ".zip");
+    const rewrite = rewriteZip(source, mutated, mode);
+    assert.equal(rewrite.status, 0, rewrite.stderr || rewrite.stdout);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, expected, mode);
+  }
 });
