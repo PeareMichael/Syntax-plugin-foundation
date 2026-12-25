@@ -364,7 +364,11 @@ export function createPluginClient(transport, options = {}) {
   };
 
   const client = {
-    presentPanel({ title, body, severity = "info" }) {
+    presentPanel(input) {
+      if (!isRecord(input)) {
+        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input must be an object."));
+      }
+      const { title, body, severity = "info" } = input;
       if (typeof title !== "string" || title.length < 1 || title.length > 80 ||
           typeof body !== "string" || body.length > 8192 ||
           !["info", "success", "warning", "error"].includes(severity)) {
