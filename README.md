@@ -6,11 +6,13 @@ Independent Device 2 workstream for the SYNTAX plugin platform.
 
 **Before starting work, read [docs/DEVICE_2_START_HERE.md](docs/DEVICE_2_START_HERE.md).** It contains the Device 2 ownership boundary, exact contract pin, implementation sequence, required evidence and approval boundaries.
 
-## Main development plan
+## Goal 1 — first priority
 
-**The current priority is the rapid universal plugin framework MVP.** Read [docs/PLUGIN_FOUNDATION_BLUEPRINT.md](docs/PLUGIN_FOUNDATION_BLUEPRINT.md) for the first-version strategy, installable test-plugin target, early diagnostics/tests, milestones PF-0 through PF-7, ownership boundaries and acceptance evidence.
+**The active first goal is the universal plugin framework followed by five evidence-led improve-and-test cycles.** The mandatory cycle is test the current version → diagnose → write ranked recommendations → implement selected improvements → test the next version → record exact evidence. Recommendations must be written before work on the next version begins.
 
-The immediate aim is a small end-to-end create → validate → package → install for testing → run → diagnose → stop/remove loop. Real installation and execution inside SYNTAX depend on the host test-install path owned by Device 1.
+Read [docs/GOAL_1_FIVE_CYCLE_PLAN.md](docs/GOAL_1_FIVE_CYCLE_PLAN.md) for the active execution plan and completion criteria. The [rapid MVP blueprint](docs/PLUGIN_FOUNDATION_BLUEPRINT.md) remains the technical scope and architecture reference.
+
+The practical target is create → validate → package → install for testing → run → diagnose → stop/remove. Real installation and execution inside SYNTAX depend on the host test-install path owned by Device 1.
 
 The canonical two-device coordination plan is maintained in [PeareMichael/Syntax](https://github.com/PeareMichael/Syntax/blob/coordination/two-device-development-system/docs/coordination/TWO_DEVICE_DEVELOPMENT_SYSTEM.md). That host-repository document is authoritative for both devices.
 
