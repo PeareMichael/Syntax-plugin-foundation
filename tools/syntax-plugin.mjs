@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
@@ -94,7 +94,7 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (!command || command === "--help" || command === "help") return usage();
   if (command === "create") return create(args);
-  if (command === "validate" && args[0]) return validate(args[0]);
+  if (command === "validate" && args.length === 1) return validate(args[0]);
   usage();
   throw new Error("Unknown or incomplete command.");
 }
