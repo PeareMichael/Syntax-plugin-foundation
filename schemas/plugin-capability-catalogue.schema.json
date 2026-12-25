@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PeareMichael/Syntax/blob/main/schemas/plugin-capability-catalogue.schema.json",
+  "title": "SYNTAX Plugin Capability Catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalogueId",
+    "version",
+    "status",
+    "capabilities",
+    "explicitlyAbsent"
+  ],
+  "properties": {
+    "catalogueId": {
+      "const": "syntax.plugin-capabilities"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.1\\.0-draft$"
+    },
+    "status": {
+      "const": "draft"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "methods",
+          "userFacingMeaning",
+          "defaultGrant"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+            "maxLength": 96
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "methods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "ui.panel.present",
+                "storage.get",
+                "storage.put",
+                "storage.delete",
+                "health.summary.read",
+                "diagnostics.report.present"
+              ]
+            }
+          },
+          "userFacingMeaning": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "defaultGrant": {
+            "const": false
+          }
+        }
+      }
+    },
+    "explicitlyAbsent": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    }
+  }
+}
