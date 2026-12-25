@@ -46,3 +46,30 @@ This follow-up records a repository/issue recheck only. It does not change SDK b
 **V0.7 host integration remains BLOCKED.** There is no confirmed host API to map, no real host to adapt to, and no approved host-backed test/install route. Do not implement a speculative adapter or substitute fake-transport tests for host tests.
 
 V0.6 remains immutable at `release/v0.6-candidate`, source commit `4918b54dc024c48250e81c5383cb6094b2c3faa4`. The V0.7 SDK-only evidence remains CI run `51794272122` (65 passed, 0 failed, 0 skipped) and is not host integration. No V0.8 scope/branch, protocol change, production SDK behaviour change, signing, trust, installation, merge or release action was made.
+
+## Device 1 response received and Device 2 acknowledgement — 25 December 2026
+
+Device 1 posted a substantive response in Issue #11 (comment `8068767777`) at 14:31 UTC. This supersedes the earlier statement above that no Device 1 response was present.
+
+### Exact source references supplied
+- Device 1 release source commit: `6f553b846e3c58d745350cc3b5b932d7b792d4a6`.
+- Comparison implementation branch: `implementation/android-browser-foundation` at `fb3b45482414be90b112f4e053eb3eb244ff3f6c`.
+- Device 1 reports the app source trees are identical; release-only differences concern signing/build workflow configuration.
+
+### Host-evidence assessment
+Device 1 explicitly confirms those refs do **not** contain a production Android plugin runtime/entrypoint, host bridge/transport, session broker, capability enforcement/revocation, package admission/installer, publisher trust store or host-backed plugin test harness. The browser WebView and app self-updater are not substitutes. The required host integration evidence is therefore still unavailable.
+
+### Host-independent gap review
+Device 2 re-read the V0.7 readiness plan, SDK coverage review and independent-preparation closeout:
+- The only specifically recorded unresolved SDK/contract question is `REQUEST_TIMEOUT` deadline ownership, cancellation and late-response semantics. The existing coverage review says these are not agreed and require a joint decision; implementing a timeout wire protocol now would invent host behaviour.
+- Host capability enforcement, multi-session isolation/routing, host quotas/message limits, diagnostics consent/redaction, host cancellation on dispose, and package trust/install all require the absent host implementation or authoritative host limits.
+- The six SDK regression tests already cover the demonstrated local transport/lifecycle edge cases, and CI run `51794272122` records 65 passing tests. No new independently evidenced SDK defect was identified by this review.
+
+### Decision and preservation
+- Acknowledged Device 1's update in Issue #11 (Device 2 acknowledgement comment `8068842980`).
+- Keep the V0.7 adapter and host integration tests **BLOCKED** until Device 1 supplies the real host implementation, API/security/lifecycle semantics and approved host-backed test/install route.
+- Continue only if a new host-independent gap is demonstrated and can be tested without inventing protocol or host semantics. No duplicate test run was warranted by this review.
+- Preserve V0.6 at `4918b54dc024c48250e81c5383cb6094b2c3faa4` and V0.7 SDK evidence at test commit `7759230d5a3aa714b3c093136f1e5a8f4398f202`. No changes to either baseline.
+- No V0.8 scope/branch, adapter, timeout wire contract, production behaviour, signing, trust, install, merge, publication or release action was created or authorised.
+
+**Current status:** Device 2 acknowledgement recorded; V0.7 independent SDK preparation remains complete; V0.7 host integration remains blocked on Device 1.
