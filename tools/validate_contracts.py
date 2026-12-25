@@ -202,7 +202,7 @@ def main():
     if len(sys.argv)!=2: raise SystemExit("usage: validate_contracts.py CONTRACT_ROOT")
     root=Path(sys.argv[1]).resolve()
     handoff=(root/"docs/CONTRACT_HANDOFF.md").read_text(encoding="utf-8")
-    match=re.search(r"Exact source commit:\\s*`([0-9a-f]{40})`",handoff)
+    match=re.search(r"Exact source commit:\s*`([0-9a-f]{40})`",handoff)
     if not match or match.group(1)!=PIN: raise SystemExit("contract handoff pin mismatch: expected "+PIN)
     descriptor=load(root,"contracts/host-contract.json")
     if descriptor.get("contractVersion")!="0.2.0-draft" or descriptor.get("contractId")!="syntax.plugin-host": raise SystemExit("contract descriptor does not match pinned handoff")
