@@ -1,0 +1,65 @@
+{
+  "catalogueId": "syntax.plugin-capabilities",
+  "version": "1.1.0-draft",
+  "status": "draft",
+  "capabilities": [
+    {
+      "id": "ui.panel.present",
+      "version": 1,
+      "methods": [
+        "ui.panel.present"
+      ],
+      "userFacingMeaning": "Allow this plugin to show a bounded host-rendered information panel.",
+      "defaultGrant": false
+    },
+    {
+      "id": "storage.private",
+      "version": 1,
+      "methods": [
+        "storage.get",
+        "storage.put",
+        "storage.delete"
+      ],
+      "userFacingMeaning": "Allow this plugin to store data in its own host-managed namespace.",
+      "defaultGrant": false
+    },
+    {
+      "id": "health.summary.read",
+      "version": 1,
+      "methods": [
+        "health.summary.read"
+      ],
+      "userFacingMeaning": "Allow this plugin to read the documented privacy-filtered browser health summary.",
+      "defaultGrant": false
+    },
+    {
+      "id": "diagnostics.report.present",
+      "version": 1,
+      "methods": [
+        "diagnostics.report.present"
+      ],
+      "userFacingMeaning": "Allow this plugin to ask SYNTAX to display a host-generated privacy-filtered diagnostics report. Report data is not returned to the plugin; copy and export remain user-initiated host actions.",
+      "defaultGrant": false
+    }
+  ],
+  "explicitlyAbsent": [
+    "network",
+    "filesystem",
+    "downloads",
+    "tabs",
+    "history",
+    "cookies",
+    "page-dom",
+    "clipboard",
+    "location",
+    "camera",
+    "microphone",
+    "notifications",
+    "arbitrary-intents",
+    "shell",
+    "native-code",
+    "background-execution",
+    "cross-plugin-messaging",
+    "automatic-repair"
+  ]
+}
