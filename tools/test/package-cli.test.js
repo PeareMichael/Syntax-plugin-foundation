@@ -107,6 +107,14 @@ test("inspector validates the package but never treats placeholder signature as 
   assert.equal(result.publisherTrust, "NOT_EVALUATED");
   assert.equal(result.hostInstallable, false);
   assert.equal(result.inspectionStatus, "PASS_LOCAL_REFERENCE_INSPECTION");
+  assert.equal(result.contractSourceCommit, "293baa3555d3292b93427fbc203b01d3415c805f");
+  assert.equal(result.contractVersion, "0.2.0-draft");
+  assert.equal(result.hostApiVersion, "1.1.0");
+  assert.equal(result.fixtureSetVersion, "0.2.0-draft");
+  assert.equal(result.fixtureSetBlobSha, "6cd090451842b570551f11acedbfa0e1605712de");
+  assert.equal(result.hostTestStatus, "NOT_RUN");
+  assert.equal(result.compatibilityStatus, "DRAFT_LOCAL_ONLY");
+  assert.match(result.sourceCommit, /^[a-f0-9]{40}$/);
 });
 
 test("package creation requires explicit test-only placeholder mode", async t => {
