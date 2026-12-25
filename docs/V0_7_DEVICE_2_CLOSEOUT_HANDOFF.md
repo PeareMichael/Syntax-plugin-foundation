@@ -150,3 +150,17 @@ Rechecked Device 1 Issue #11, all seven current comments, the latest implementat
 ### Decision
 
 No real Android plugin host API or approved host test route is available. V0.7 adapter and host-backed tests remain BLOCKED. `REQUEST_TIMEOUT` ownership, deadline/cancellation and late-response semantics remain unresolved. Continue only host-independent SDK/package analysis and clearly labelled fake-transport tests for demonstrated defects. Preserve V0.6 and V0.7 baselines. No speculative host API, V0.8 scope/branch, protocol change, signing, installation, merge or release action was created.
+
+
+## 10. Latest Device 1 recheck and TypeScript SDK contract follow-up — 25 December 2026
+
+Rechecked `PeareMichael/Syntax` Issue #11, all seven comments, the current `implementation/android-browser-foundation` head, `main`, and recent commits/search results. Issue #11 remains open; its comments contain no new Device 1 host-evidence handoff. `implementation/android-browser-foundation` remains at `e7834a04a0488cca7c2dda4d5d564871684e3a20`, whose diff only updates updater candidate documentation. `main` is at `b85c4d3f9d094dcaca615492ec47da5c2bbb0a7f`, whose diff pins the existing Goal 0 build to a reviewed source commit. Neither adds plugin host/runtime/bridge code. Commit search found the existing draft plugin contract audit commit `65264e71f3957efe37b123cdf929ab14e2119d99`, but no Android plugin runtime/bridge implementation. Therefore no real host API or approved host-backed test route is available; adapter and host integration remain blocked.
+
+A further SDK-only TypeScript contract gap was fixed: `PluginResponse` previously allowed `ok: boolean` with optional `result` and `error`, permitting contradictory compile-time shapes that the runtime rejects. It is now a discriminated union (`ok: true` with result; `ok: false` with error), with positive and negative type-consumer fixture cases.
+
+- Declaration commit: `5286d032d5125b267328310e9f75cdae20c83b35`
+- Type-consumer fixture commits: `bbb20cf25f982e5bbf49f063f254d1bb5c129a0d`, `8e7cfed51023790eb8f497158cf6458e5ef70bc2`
+- CI for latest branch head is pending at the time of this record; do not count these type checks as passed yet.
+- Corrected conditional adapter worksheet now identifies the actual current V0.7 SDK JavaScript blob `e3ad4c9601635bb26dc4ff28ec725cf1903018f6`, not the V0.6 blob.
+
+No runtime protocol/schema, SDK JavaScript, V0.6 baseline, V0.8 scope, signing, install, merge or release action was changed or created.
