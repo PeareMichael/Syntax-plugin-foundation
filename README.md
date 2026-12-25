@@ -86,3 +86,11 @@ npm run typecheck:sdk
 ```
 
 The SDK's `toSafeDiagnostic(error)` helper maps recognised error codes to fixed safe messages. It never returns arbitrary host error text or stack traces, and it does not add a host logging/telemetry API.
+
+Run the complete local Goal 1 verification gate with one command:
+
+```sh
+npm run verify:goal1
+```
+
+This verifies the immutable local contract/fixture handoff, strict SDK TypeScript declarations, SDK/CLI/package/example regression tests, and starter/package/compatibility smoke flows. It does not query Device 1's live repository or claim a real host install.
