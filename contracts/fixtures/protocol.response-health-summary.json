@@ -1,0 +1,33 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "response",
+  "id": "r-health-01",
+  "ok": true,
+  "result": {
+    "schemaVersion": 1,
+    "checkedAt": "2026-12-24T12:00:00Z",
+    "overallStatus": "ok",
+    "subsystems": [
+      {
+        "id": "browser",
+        "status": "ok"
+      },
+      {
+        "id": "update",
+        "status": "unknown"
+      },
+      {
+        "id": "plugin_runtime",
+        "status": "ok"
+      },
+      {
+        "id": "plugin_storage",
+        "status": "ok"
+      },
+      {
+        "id": "network",
+        "status": "degraded"
+      }
+    ]
+  }
+}
