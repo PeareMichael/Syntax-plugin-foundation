@@ -1,0 +1,80 @@
+# SYNTAX Plugin Foundation — Compatibility Matrix
+
+**Snapshot date:** 25 December 2026  
+**Status:** V0.4 candidate local evidence; real host integration blocked.
+
+## Exact Device 2 baseline
+
+| Field | Value |
+|---|---|
+| Repository | `PeareMichael/Syntax-plugin-foundation` |
+| Branch | `device-2/pf-0-baseline-sdk-foundation` |
+| V0.4 tested source commit | `64a465f4005da85f63ad18f30801435febd755fa` |
+| SDK package version | `@syntax/plugin-sdk 0.1.0` |
+| Developer toolchain | Node.js 22; Python 3.12 |
+| Python validation dependencies | `jsonschema==4.26.0`; `rfc8785==0.1.4` |
+| Independent JS validator | Ajv 8.17.1; ajv-formats 3.0.1 |
+| Host contract source | `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f` |
+| Contract | `syntax.plugin-host 0.2.0-draft` |
+| Protocol | `syntax.plugin/1` |
+| Manifest schema | v1; JSON Schema Draft 2020-12 |
+| Package format | `syntax-plugin-zip/1` draft |
+| Host API | `1.1.0` |
+| Capability catalogue | `1.1.0-draft` |
+| Fixture set | `syntax.plugin-contract 0.2.0-draft` |
+| Fixture-set Git blob SHA | `6cd090451842b570551f11acedbfa0e1605712de` |
+
+## V0.4 generic demo package evidence
+
+| Field | Value |
+|---|---|
+| Generic sample ID | `org.example.syntax.foundation-demo` |
+| Sample version | `0.1.0` |
+| Package SHA-256 | `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` |
+| Package format | `syntax-plugin-zip/1` local draft layout |
+| Signature status | `TEST_PLACEHOLDER_NOT_A_SIGNATURE` |
+| Publisher trust | `NOT_EVALUATED` |
+| Host installable | `false` |
+| Compatibility status | `HOST_TEST_BLOCKED` |
+| Host test status | `BLOCKED` |
+| Host blocker | Device 1 host test-install path/runtime/admission gates are not ready. |
+
+The package was generated transiently during CI; the SHA-256 is the recorded identity of that exact test artifact. It is not a signed or host-installable package.
+
+## Test evidence
+
+| Test layer | Exact evidence | Result |
+|---|---|---|
+| Full contract/reference + SDK workflow | [GitHub Actions run 51716699463](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51716699463), commit `64a465f4005da85f63ad18f30801435febd755fa` | PASS |
+| Python schema/semantic/JCS reference | Same run; 82 checks | PASS |
+| Independent Ajv schema conformance | Same run | PASS |
+| Hostile ZIP corpus generation | Same run; 44 indexed cases | PASS |
+| Commons Compress structural reference | Same run; 28 early rejects, 16 deferred | PASS |
+| Package-stage reference tests | Same run; 16 rejects, 2 streaming-stage rejects | PASS |
+| SDK/CLI/package/example tests | Same run; 51 tests, 0 failures | PASS |
+| Starter create → validate smoke | Same run | PASS |
+| Foundation demo create → validate → package → inspect → compatibility report | Same run; digest above | PASS |
+| Real SYNTAX install/start/interact/diagnose/stop/remove | Device 1 test path unavailable | **BLOCKED** |
+
+## Host compatibility status
+
+| Host component | Current status | Evidence / owner |
+|---|---|---|
+| Android browser host | Separate Device 1 workstream | Device 1 repository |
+| Plugin admission/installer | Not implemented in reviewed Device 1 baseline | Device 1 Goal -1 audit |
+| Host-controlled JS runtime | Candidate architecture only; no runtime/device proof | Device 1 |
+| Host broker/transport | No concrete bridge mapping supplied | Device 1 review required |
+| Plugin lifecycle authority | Host-owned; no real host path exercised | Device 1 |
+| User capability grant UI | Host-owned; no real host path exercised | Device 1 |
+| Host diagnostics surface | Host-owned; no real host path exercised | Device 1 |
+| Real test-install route | Not available in reviewed Device 1 baseline | **BLOCKED** |
+
+Latest reviewed Device 1 references:
+- Goal -1 consolidation: `PeareMichael/Syntax@bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`.
+- Goal -0.5 readiness: `PeareMichael/Syntax@87c6fd64bc4cfbcb168b0616bf24bee1ad9c624e`.
+
+## Interpretation
+
+A passing local package/SDK suite proves only Device 2's pinned-contract and local-tool behaviour. It does not prove Android host compatibility, runtime isolation, publisher authenticity, user-grant enforcement by the host or real plugin installation. The generic Foundation Demo is not one of Device 1's canonical reference plugins. Its fake-transport test remains explicitly simulated.
+
+Update this matrix only with exact commits, immutable contract/fixture pins, package digests and real host evidence. Never replace a blocked result with a simulated pass.
