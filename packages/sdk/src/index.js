@@ -321,6 +321,9 @@ export function createPluginClient(transport, options = {}) {
   let unsubscribe;
   try {
     unsubscribe = transport.subscribe(receive);
+    if (typeof unsubscribe !== "function") {
+      throw new TypeError("transport subscription must return an unsubscribe function.");
+    }
   } catch (error) {
     throw new TypeError("transport subscription failed: " + (error instanceof Error ? error.message : "unknown error"));
   }
