@@ -72,6 +72,8 @@ The package was generated transiently during CI; the SHA-256 is the recorded ide
 Latest reviewed Device 1 references:
 - Goal -1 consolidation: `PeareMichael/Syntax@bb657c1219cb5320c99e0e2fd8f8c3d1303d7971`.
 - Goal -0.5 readiness: `PeareMichael/Syntax@87c6fd64bc4cfbcb168b0616bf24bee1ad9c624e`.
+- Contract/diagnostics branch: `PeareMichael/Syntax@dd4ce2fcf0653f252877c851a413a2057de51377` — still `0.2.0-draft`, runtime `proposed-unverified`.
+- Main: `PeareMichael/Syntax@56492efe1e150f915cd202d71f76d6836ec3c99b` — older `0.1.0-draft` contract.
 
 ## Interpretation
 
