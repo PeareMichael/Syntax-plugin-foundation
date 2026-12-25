@@ -71,3 +71,18 @@ The next implementation step is not to invent a host adapter. When Device 1 supp
 Until then, the next version may proceed only with non-breaking, host-independent documentation or test preparation. Do not change production SDK behaviour, protocol or package trust rules merely to create apparent progress.
 
 **Acceptance rule:** Do not label V0.7 fully integrated, installable or released until real host-backed lifecycle evidence passes.
+
+## 7. Follow-up Device 1 recheck — 25 December 2026
+
+This section supersedes the stale statement in §1 that Issue #11 had no comments.
+
+- Device 1 handoff: [Issue #11](https://github.com/PeareMichael/Syntax/issues/11) remains **open**. Its current body still requests the concrete host/runtime evidence listed above.
+- The issue currently has one comment: Device 2's V0.7 independent-preparation closeout (comment ID 8067827714). No Device 1 host implementation response or handback is present.
+- Rechecked the `goal-minus-1` branch search in `PeareMichael/Syntax`: the matching branch remains `goal-minus-1/project-consolidation`. Searches for `plugin host runtime Android bridge entrypoint transport`, `PluginTransport`, `plugin contract audit` and `Android plugin runtime host` returned no matching code-search results.
+- Read the Device 1 audit at `docs/GOAL_MINUS_1_PLUGIN_CONTRACT_AUDIT_2026-12-25.md` from `goal-minus-1/project-consolidation`. It identifies the contract/validation source snapshot as `876ddd560b8ce5bd9b0139c8e763a3b8047b7c68` on `fix/zip-probe-maven-invocation` and explicitly classifies it as draft contract/reference harness material, with no production Android plugin host or runtime.
+- The Device 1 consolidation record still describes Goal -1 as awaiting final owner acceptance and says the separate plugin repository remains untouched in that phase. This is not a Device 1→Device 2 host handoff.
+- The Device 2 recheck report remains at [V0.7 Device 1 Host Evidence Recheck](V0_7_DEVICE_1_RECHECK_2026-12-25.md), blob SHA `6899add099572241bc01bcd0958a11e7d7f80805`.
+
+**Decision unchanged:** no accepted Android plugin entrypoint/bootstrap, concrete host bridge/transport, host-owned capability/session/lifecycle implementation, trust/admission and test-install route, host-backed harness, or real device lifecycle evidence has been supplied. V0.7 host-specific adapter implementation and host tests therefore remain blocked. The existing SDK fake-transport tests are not host integration evidence.
+
+No Device 1 files were changed. V0.6 remains immutable at `4918b54dc024c48250e81c5383cb6094b2c3faa4`. No speculative V0.8 scope or branch was created, and no protocol, production SDK behaviour, signing, trust, install, merge, publication or release action was taken.
