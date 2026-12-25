@@ -1,0 +1,163 @@
+{
+  "source": "RFC 8785 Appendix B, Table 1",
+  "sourceUrl": "https://www.rfc-editor.org/rfc/rfc8785.html#appendix-B",
+  "caseCount": 26,
+  "vectors": [
+    {
+      "id": "appendix-b-01",
+      "ieee754Hex": "0000000000000000",
+      "expected": "0",
+      "comment": "Zero"
+    },
+    {
+      "id": "appendix-b-02",
+      "ieee754Hex": "8000000000000000",
+      "expected": "0",
+      "comment": "Minus zero"
+    },
+    {
+      "id": "appendix-b-03",
+      "ieee754Hex": "0000000000000001",
+      "expected": "5e-324",
+      "comment": "Min positive subnormal"
+    },
+    {
+      "id": "appendix-b-04",
+      "ieee754Hex": "8000000000000001",
+      "expected": "-5e-324",
+      "comment": "Min negative subnormal"
+    },
+    {
+      "id": "appendix-b-05",
+      "ieee754Hex": "7fefffffffffffff",
+      "expected": "1.7976931348623157e+308",
+      "comment": "Max positive finite"
+    },
+    {
+      "id": "appendix-b-06",
+      "ieee754Hex": "ffefffffffffffff",
+      "expected": "-1.7976931348623157e+308",
+      "comment": "Max negative finite"
+    },
+    {
+      "id": "appendix-b-07",
+      "ieee754Hex": "4340000000000000",
+      "expected": "9007199254740992",
+      "comment": "Max positive integer sample"
+    },
+    {
+      "id": "appendix-b-08",
+      "ieee754Hex": "c340000000000000",
+      "expected": "-9007199254740992",
+      "comment": "Max negative integer sample"
+    },
+    {
+      "id": "appendix-b-09",
+      "ieee754Hex": "4430000000000000",
+      "expected": "295147905179352830000",
+      "comment": "Approximate 2^68"
+    },
+    {
+      "id": "appendix-b-10",
+      "ieee754Hex": "7fffffffffffffff",
+      "expected": null,
+      "comment": "NaN must be rejected"
+    },
+    {
+      "id": "appendix-b-11",
+      "ieee754Hex": "7ff0000000000000",
+      "expected": null,
+      "comment": "Positive infinity must be rejected"
+    },
+    {
+      "id": "appendix-b-12",
+      "ieee754Hex": "44b52d02c7e14af5",
+      "expected": "9.999999999999997e+22",
+      "comment": "Rounding boundary"
+    },
+    {
+      "id": "appendix-b-13",
+      "ieee754Hex": "44b52d02c7e14af6",
+      "expected": "1e+23",
+      "comment": "Rounding boundary"
+    },
+    {
+      "id": "appendix-b-14",
+      "ieee754Hex": "44b52d02c7e14af7",
+      "expected": "1.0000000000000001e+23",
+      "comment": "Rounding boundary"
+    },
+    {
+      "id": "appendix-b-15",
+      "ieee754Hex": "444b1ae4d6e2ef4e",
+      "expected": "999999999999999700000",
+      "comment": "Large integer formatting"
+    },
+    {
+      "id": "appendix-b-16",
+      "ieee754Hex": "444b1ae4d6e2ef4f",
+      "expected": "999999999999999900000",
+      "comment": "Large integer formatting"
+    },
+    {
+      "id": "appendix-b-17",
+      "ieee754Hex": "444b1ae4d6e2ef50",
+      "expected": "1e+21",
+      "comment": "Scientific notation threshold"
+    },
+    {
+      "id": "appendix-b-18",
+      "ieee754Hex": "3eb0c6f7a0b5ed8c",
+      "expected": "9.999999999999997e-7",
+      "comment": "Decimal/scientific threshold"
+    },
+    {
+      "id": "appendix-b-19",
+      "ieee754Hex": "3eb0c6f7a0b5ed8d",
+      "expected": "0.000001",
+      "comment": "Decimal/scientific threshold"
+    },
+    {
+      "id": "appendix-b-20",
+      "ieee754Hex": "41b3de4355555553",
+      "expected": "333333333.3333332",
+      "comment": "Adjacent binary64 values"
+    },
+    {
+      "id": "appendix-b-21",
+      "ieee754Hex": "41b3de4355555554",
+      "expected": "333333333.33333325",
+      "comment": "Adjacent binary64 values"
+    },
+    {
+      "id": "appendix-b-22",
+      "ieee754Hex": "41b3de4355555555",
+      "expected": "333333333.3333333",
+      "comment": "Adjacent binary64 values"
+    },
+    {
+      "id": "appendix-b-23",
+      "ieee754Hex": "41b3de4355555556",
+      "expected": "333333333.3333334",
+      "comment": "Adjacent binary64 values"
+    },
+    {
+      "id": "appendix-b-24",
+      "ieee754Hex": "41b3de4355555557",
+      "expected": "333333333.33333343",
+      "comment": "Adjacent binary64 values"
+    },
+    {
+      "id": "appendix-b-25",
+      "ieee754Hex": "becbf647612f3696",
+      "expected": "-0.0000033333333333333333",
+      "comment": "Negative decimal formatting"
+    },
+    {
+      "id": "appendix-b-26",
+      "ieee754Hex": "43143ff3c1cb0959",
+      "expected": "1424953923781206.2",
+      "comment": "Round-to-even case"
+    }
+  ]
+}
