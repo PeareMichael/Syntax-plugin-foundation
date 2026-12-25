@@ -214,6 +214,8 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         with output.open("xb") as stream:
+            if os.environ.get("SYNTAX_TEST_FAIL_AFTER_PACKAGE_OPEN") == "1":
+                fail("test-only injected failure after package file creation")
             with zipfile.ZipFile(stream, mode="w", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
                 archive.comment = b""
                 for name, data in entries:
