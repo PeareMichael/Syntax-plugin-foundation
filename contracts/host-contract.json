@@ -1,0 +1,56 @@
+{
+  "contractId": "syntax.plugin-host",
+  "contractVersion": "0.2.0-draft",
+  "status": "draft",
+  "protocol": {
+    "id": "syntax.plugin",
+    "version": 1,
+    "schema": "schemas/plugin-protocol.schema.json"
+  },
+  "manifest": {
+    "version": 1,
+    "schema": "schemas/plugin-manifest.schema.json"
+  },
+  "package": {
+    "id": "syntax-plugin-zip",
+    "version": 1,
+    "specification": "docs/contracts/PLUGIN_PACKAGE_SPECIFICATION.md"
+  },
+  "runtime": {
+    "id": "syntax-js-sandbox",
+    "version": "1",
+    "status": "proposed-unverified"
+  },
+  "capabilityCatalogue": {
+    "version": "1.1.0-draft",
+    "path": "contracts/plugin-capabilities.json",
+    "schema": "schemas/plugin-capability-catalogue.schema.json"
+  },
+  "publisherStatement": {
+    "schema": "schemas/publisher-statement.schema.json",
+    "signatureAlgorithm": "Ed25519",
+    "status": "proposed-unverified"
+  },
+  "fixtures": {
+    "version": "0.2.0-draft",
+    "directory": "contracts/fixtures",
+    "index": "contracts/fixtures/fixture-set.json"
+  },
+  "authority": "PeareMichael/Syntax",
+  "compatibilityRule": "Host and plugin must pin this descriptor and fixture set by immutable commit; matching version strings alone do not prove compatibility.",
+  "acceptanceGates": [
+    "owner-acceptance",
+    "independent-schema-validation",
+    "threat-review",
+    "publisher-trust-design",
+    "hostile-archive-tests",
+    "android-runtime-device-proof",
+    "data-migration-design",
+    "cross-repository-fixture-tests"
+  ],
+  "hostApi": {
+    "version": "1.1.0",
+    "compatibilityRange": "manifest.hostApi.minimum..maximumExclusive"
+  },
+  "validationPlan": "docs/contracts/CONTRACT_VALIDATION_PLAN.md"
+}
