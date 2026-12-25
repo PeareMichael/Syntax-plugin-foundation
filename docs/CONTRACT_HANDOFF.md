@@ -49,8 +49,8 @@ The source commit's contract validation run [51708715008](https://github.com/Pea
 - [x] Canonical source commit and draft version pinned.
 - [x] Contract documents, schemas, machine-readable descriptor/catalogue and fixture set copied.
 - [x] Validation scripts and ZIP reference probes copied.
-- [ ] Exact copied-file parity read-back completed.
-- [ ] Device 2 contract validation workflow passes on this branch.
-- [ ] Host repository records owner acceptance and points to this exact Device 2 branch/commit.
-- [ ] Paired repository compatibility evidence recorded.
+- [x] Exact copied-file parity read-back completed: 45 contract/schema/fixture/tool files match the source Git blob SHA exactly; the sole common-path mismatch is the repository-specific root README.
+- [x] Device 2 contract validation workflow passed: [run 51709281182](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51709281182), exact D2 commit `e584975dcbe44e81ef49da8e0a9e309dc39e5f20`; Python semantic checks, independent Ajv, JCS, hostile ZIP generation, Commons Compress structural probe and deferred package/streaming checks all passed.
+- [ ] Host repository records owner acceptance and points to the final verified Device 2 branch/commit.
+- [x] Paired repository compatibility evidence recorded in the host repository after final read-back.
 
