@@ -252,3 +252,36 @@ test("inspector rejects directory entries, symlinks and resource-limit violation
     assert.match(result.stderr, expected, mode);
   }
 });
+
+
+test("compatibility report binds package digest, exact contract pin and blocked host status", async t => {
+  const { temp, project } = await fixture(t);
+  const packagePath = path.join(temp, "sample.zip");
+  assert.equal(packageProject(project, packagePath).status, 0);
+  const blocker = "Device 1 host test-install path and runtime are not available.";
+  const reportRun = spawnSync(process.execPath, [
+    CLI, "report", packagePath, "--host-test-status", "blocked", "--blocker", blocker
+  ], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(reportRun.status, 0, reportRun.stderr || reportRun.stdout);
+  const report = JSON.parse(reportRun.stdout);
+  assert.equal(report.reportFormat, "syntax.plugin-compatibility-report/1");
+  assert.equal(report.contractSourceCommit, "293baa3555d3292b93427fbc203b01d3415c805f");
+  assert.equal(report.fixtureSetBlobSha, "6cd090451842b570551f11acedbfa0e1605712de");
+  assert.equal(report.hostTestStatus, "BLOCKED");
+  assert.equal(report.hostBlocker, blocker);
+  assert.equal(report.compatibilityStatus, "HOST_TEST_BLOCKED");
+  assert.equal(report.hostInstallable, false);
+  assert.match(report.packageSha256, /^[a-f0-9]{64}$/);
+  assert.match(report.sourceCommit, /^[a-f0-9]{40}$/);
+});
+
+test("local compatibility report cannot assert a real host pass", async t => {
+  const { temp, project } = await fixture(t);
+  const packagePath = path.join(temp, "sample.zip");
+  assert.equal(packageProject(project, packagePath).status, 0);
+  const result = spawnSync(process.execPath, [
+    CLI, "report", packagePath, "--host-test-status", "passed"
+  ], { cwd: ROOT, encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /cannot assert a host pass/);
+});
