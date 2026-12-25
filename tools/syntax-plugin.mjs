@@ -17,6 +17,7 @@ Commands:
   node tools/syntax-plugin.mjs validate <project-directory>
   node tools/syntax-plugin.mjs package <project-directory> --out <zip-file> --test-only-placeholder-signature
   node tools/syntax-plugin.mjs inspect <zip-file>
+  node tools/syntax-plugin.mjs report <zip-file> --host-test-status blocked --blocker <reason>
 
 Create options:
   --template <minimal|foundation-demo>  default: minimal
@@ -163,6 +164,34 @@ function inspectPackage(args) {
   return runPackageTool(["inspect", path.resolve(args[0])]);
 }
 
+function compatibilityReport(args) {
+  if (args.length < 1) throw new Error("Report command requires a package file.");
+  const packagePath = path.resolve(args[0]);
+  let status = "not-run";
+  let blocker = "";
+  const seen = new Set();
+  for (let index = 1; index < args.length; index += 1) {
+    const key = args[index];
+    if (!["--host-test-status", "--blocker"].includes(key)) throw new Error("Unknown report option: " + key);
+    if (seen.has(key)) throw new Error("Option may only be supplied once: " + key);
+    seen.add(key);
+    const value = args[index + 1];
+    if (typeof value !== "string" || !value || value.startsWith("--")) throw new Error("Missing value for " + key + ".");
+    if (key === "--host-test-status") status = value;
+    else blocker = value;
+    index += 1;
+  }
+  if (!["blocked", "skipped", "not-run"].includes(status)) throw new Error("Host status must be blocked, skipped or not-run; local tooling cannot assert a host pass.");
+  const python = process.env.PYTHON ?? "python3";
+  const reportArgs = [path.join(ROOT, "tools/compatibility_report.py"), packagePath, "--host-test-status", status];
+  if (blocker) reportArgs.push("--blocker", blocker);
+  const result = spawnSync(python, reportArgs, { cwd: ROOT, encoding: "utf8" });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (!command || command === "--help" || command === "help") return usage();
@@ -170,6 +199,7 @@ async function main() {
   if (command === "validate" && args.length === 1) return validate(args[0]);
   if (command === "package" && args.length >= 1) return packageProject(args[0], args.slice(1));
   if (command === "inspect") return inspectPackage(args);
+  if (command === "report") return compatibilityReport(args);
   usage();
   throw new Error("Unknown or incomplete command.");
 }
