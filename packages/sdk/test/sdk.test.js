@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPluginClient, SyntaxPluginError, SYNTAX_PROTOCOL_VERSION } from "../src/index.js";
+import { createPluginClient, SyntaxPluginError, SYNTAX_PROTOCOL_VERSION, toSafeDiagnostic } from "../src/index.js";
 
 function harness(options = {}) {
   const sent = [];
@@ -286,4 +286,74 @@ test("storage get rejects oversized or non-JSON host values", async () => {
   const pending = h.client.getStorage("large");
   h.respond(h.sent[0].id, { found: true, value: "x".repeat(16 * 1024) });
   await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+});
+
+
+test("safe diagnostic mapping never returns arbitrary messages, stack traces or payloads", () => {
+  const secret = "Bearer seeded-secret-DO-NOT-LEAK";
+  const error = new SyntaxPluginError("PERMISSION_DENIED", secret);
+  error.stack = "stack trace " + secret;
+  const diagnostic = toSafeDiagnostic(error);
+  assert.deepEqual(diagnostic, {
+    code: "PERMISSION_DENIED",
+    message: "The required capability is not granted."
+  });
+  assert.equal(JSON.stringify(diagnostic).includes(secret), false);
+
+  const generic = toSafeDiagnostic(new Error(secret));
+  assert.deepEqual(generic, {
+    code: "INTERNAL_ERROR",
+    message: "An internal plugin or host error occurred."
+  });
+  assert.equal(JSON.stringify(generic).includes(secret), false);
+
+  const forged = toSafeDiagnostic({ code: "PERMISSION_DENIED", message: secret });
+  assert.equal(forged.code, "INTERNAL_ERROR");
+  assert.equal(JSON.stringify(forged).includes(secret), false);
+});
+
+test("safe diagnostics map every known protocol code to a fixed non-empty message", () => {
+  const codes = [
+    "INVALID_MESSAGE", "UNSUPPORTED_PROTOCOL", "UNKNOWN_METHOD", "INVALID_PARAMS",
+    "PERMISSION_DENIED", "PLUGIN_DISABLED", "SESSION_CLOSED", "REQUEST_TIMEOUT",
+    "RESOURCE_LIMIT", "STORAGE_QUOTA_EXCEEDED", "SCHEMA_MISMATCH",
+    "HOST_UNAVAILABLE", "INTERNAL_ERROR"
+  ];
+  for (const code of codes) {
+    const result = toSafeDiagnostic(new SyntaxPluginError(code, "untrusted source text"));
+    assert.equal(result.code, code);
+    assert.ok(result.message.length > 0);
+    assert.equal(result.message.includes("untrusted source text"), false);
+  }
+});
+
+test("host-state and update lifecycle events are delivered in order and can be unsubscribed", () => {
+  const h = harness();
+  h.start();
+  const seen = [];
+  const unsubscribe = h.client.onLifecycle(event => seen.push(event.event));
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.host_state_changed",
+    params: { state: "degraded" }
+  });
+  unsubscribe();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.update_pending",
+    params: { targetVersion: "1.2.3" }
+  });
+  assert.deepEqual(seen, ["lifecycle.host_state_changed"]);
+  assert.equal(h.client.isActive, true);
+});
+
+test("a stopped client cannot be restarted with another lifecycle.start event", () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.stop",
+    params: { reason: "host_shutdown" }
+  });
+  h.start();
+  assert.equal(h.client.isActive, false);
+  assert.deepEqual(violations, ["unexpected-lifecycle-start"]);
 });
