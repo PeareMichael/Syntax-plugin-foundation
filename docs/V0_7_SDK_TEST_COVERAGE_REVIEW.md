@@ -97,6 +97,18 @@ A further host-independent review identified two concrete transport-boundary gap
 
 The package smoke output still explicitly reports V0.4_HOST_TEST_STATUS=BLOCKED and V0.4_HOST_INSTALLABLE=false. This is SDK/package verification only, not Android host integration, physical-device validation or installation evidence.
 
-**Baseline check:** the V0.7 packages/sdk/src/index.js blob remains identical to the V0.6 baseline blob (c6e4c65636a51276ec390b9cc3fa15798a0218ac). V0.6 remains untouched at release/v0.6-candidate, source commit 4918b54dc024c48250e81c5383cb6094b2c3faa4.
+**Baseline check (corrected by direct read-back):** V0.7 `packages/sdk/src/index.js` is blob `14fc14e46cfcd512b2909f70c9756b6b2b0c8996` before the latest disposal hardening, and V0.6 `packages/sdk/src/index.js` is blob `c6e4c65636a51276ec390b9cc3fa15798a0218ac`. These blobs are different, as expected because V0.7 contains the two documented SDK fixes. V0.6 remains untouched at `release/v0.6-candidate`, source commit `4918b54dc024c48250e81c5383cb6094b2c3faa4`.
 
 **Remaining gates:** real host adapter and host-backed tests remain blocked on Device 1's concrete host implementation and approved test route. REQUEST_TIMEOUT ownership remains unresolved. No V0.8 scope or branch has been created.
+
+
+## 7. Disposal cleanup failure containment — 25 December 2026
+
+A further SDK-only review found that a transport-provided unsubscribe callback could throw during `dispose()`. That exception escaped a public `void` cleanup method and prevented the SDK from clearing its lifecycle-listener set. The SDK now contains that cleanup exception, reports only the bounded protocol-violation label `transport-unsubscribe-error`, and clears lifecycle listeners regardless. The regression test also confirms disposal remains idempotent and no lifecycle callback is delivered after disposal.
+
+- Implementation commit: `a638420dbb6deaf7d7887fb3061ef1566694e0c2`
+- Regression-test commit: `d343efaea3d01b48c72cc5089ebec8c06b88eab2`
+- Current source blob: `d5f4673ecef7c608517f0b9832480edc665e7ba4`
+- Current test blob: `2f7f663e2df65dcedcda1bffa56272bfa52296ef`
+
+This is a local SDK cleanup guarantee only. It does not prove the underlying host transport actually detached its callback when its unsubscribe implementation throws. The new change is committed, but CI evidence for this exact commit is still pending; do not count the new test as passed until a workflow run reports it.
