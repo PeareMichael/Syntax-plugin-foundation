@@ -1,150 +1,170 @@
-# SYNTAX Plugin Foundation — Product & Development Blueprint
+# SYNTAX Plugin Foundation — Rapid MVP & Universal Framework Blueprint
 
-**Status:** Proposed implementation blueprint for Device 2  
+**Status:** Revised priority blueprint for Device 2  
 **Repository:** `PeareMichael/Syntax-plugin-foundation`  
 **Planning baseline:** 25 December 2026  
-**Contract pin:** `syntax.plugin-host 0.2.0-draft`  
-**Purpose:** Define how the finished plugin foundation should be started, how plugins should move through their lifecycle, what Device 2 must deliver, and the order and estimated duration of the work.
+**Accepted contract:** `syntax.plugin-host 0.2.0-draft`  
+**Primary objective:** Deliver the smallest useful, installable-for-testing universal plugin framework quickly, then improve it through frequent measured versions.
 
-> This is a development plan, not a claim that the features below already exist. The accepted draft contract remains authoritative wherever this document is more general. Any contract ambiguity must be recorded for Device 1; do not invent host behaviour or silently change the contract.
+> This is a staged delivery plan, not a statement that these features already exist. The pinned host contract remains authoritative. Record contract gaps for Device 1; do not invent host behaviour or alter the immutable snapshot.
 
-## 1. Product outcome
+## 1. Priority decision
 
-Build a dependable, developer-friendly plugin foundation for SYNTAX. A developer should be able to create a plugin using a documented SDK, describe it with a valid manifest, package it reproducibly, inspect and test the package, and hand it to the SYNTAX host for controlled admission and execution.
+**The first priority is a reusable framework for creating other SYNTAX plugins.** It is not a large collection of built-in plugins, a polished marketplace, or a complete production platform before the first test.
 
-The finished system should support a clear separation:
+The first working version must demonstrate one complete vertical slice:
 
-- **Device 1 — SYNTAX host:** browser integration, plugin discovery/admission, user consent, trust and permission decisions, runtime isolation, lifecycle authority, host UI and installation/update handoff.
-- **Device 2 — this repository:** plugin SDK and typed developer APIs, manifest-facing models and helpers, package creation/inspection, examples, authoring documentation, contract conformance tests and versioned compatibility evidence.
+1. A developer creates a plugin from the universal starter template.
+2. The developer implements a tiny plugin using the framework's stable starter API.
+3. The framework validates the manifest and plugin structure.
+4. The tool packages it into the accepted `syntax-plugin-zip/1` format.
+5. The package is transferred to a SYNTAX host test-install path.
+6. The host installs it as a test plugin, starts it in the host-controlled environment, and exposes basic status/diagnostics.
+7. The tester can exercise it, inspect useful logs/errors, stop it and remove it.
+8. The same workflow can be repeated after a change, producing a versioned test artifact and compatibility report.
 
-Device 2 must not grow into a second browser host or independently implement host trust, permission grants, installation authority or the production execution sandbox.
+This vertical slice should be delivered before broad feature work. Add capabilities when a real example, test, host requirement or developer need justifies them.
 
-## 2. How plugin startup and use should work
+### What “universal framework” means
 
-This is the intended end-to-end product flow. The host owns the security-sensitive transitions; the Device 2 SDK provides the plugin-side interfaces and tooling needed to participate.
+The framework should provide reusable common foundations so future plugins do not each have to reinvent:
+- Project structure, manifest conventions and version metadata.
+- Contract-aligned SDK interfaces and typed protocol models.
+- Input/output validation and consistent error handling.
+- Capability request declarations (requests are not grants).
+- Logging, diagnostics and test helpers.
+- Build, validate, package, inspect and local test workflows.
+- Example templates, documentation and compatibility checks.
 
-### A. SYNTAX host starts
+Keep the contract-facing core small and stable. Allow plugin-specific features to live in separate modules/adapters so adding one plugin type does not force every plugin to depend on it. Keep the protocol and package format language-neutral; provide SDK bindings/adapters only for runtimes explicitly supported by the host. Do not assume a runtime language or host API that the accepted contract does not define.
 
-1. The Android application starts its browser and host services.
-2. The host's plugin subsystem initialises under host control.
-3. The host reads its configured plugin registry/install locations. It must not execute files merely because they are present.
-4. The host reports plugin availability and status through host-owned UI/API surfaces.
+## 2. Ownership and installability boundary
 
-**Device 2 contribution:** document the plugin-facing expectations and provide models/helpers needed by authors and tooling. Host startup implementation belongs to Device 1.
+- **Device 1 — `PeareMichael/Syntax`:** Android app/browser, host plugin subsystem, test-install/import path, plugin discovery/admission, user-facing install confirmation, trust and permissions, runtime/sandbox, execution lifecycle, host diagnostics surface, stop/remove authority and production update behaviour.
+- **Device 2 — this repository:** universal plugin framework, SDK models/helpers, starter template, example plugin source, manifest/package tooling, test and diagnostic libraries, developer workflow, package artifacts and compatibility evidence.
 
-### B. A plugin is prepared and discovered
+Device 2 must make the plugin package and developer toolchain installable/usable for testing. **Actual installation and execution inside SYNTAX requires Device 1 to provide a compatible host test-install path.** Do not claim that a package is host-installable until that exact host path has been exercised and recorded.
 
-1. A developer creates a plugin project from the documented minimal template.
-2. The developer defines the plugin identity, version, entry point, compatibility declaration and requested capabilities in its manifest, using only fields supported by the pinned schema/contract.
-3. The package tool validates the manifest and project structure.
-4. The package tool creates a deterministic `syntax-plugin-zip/1` package.
-5. The host discovers the package as a candidate; discovery is not approval or execution.
+If the host test-install path is not ready, Device 2 should still deliver a repeatable local package/inspection workflow and a clearly labelled simulator/contract test. That is useful progress, but it is not equivalent to installation on SYNTAX.
 
-**Device 2 contribution:** SDK project layout, manifest models/helpers, validation feedback, deterministic pack/inspect commands and example projects.
+## 3. Intended startup and use flow
 
-### C. Host admission and permission decision
+### A. Host startup — Device 1
 
-1. The host validates the package and manifest against its pinned contract implementation.
-2. The host checks compatibility and package integrity.
-3. The host evaluates publisher/trust policy and requested capabilities.
-4. The user/host policy explicitly decides which capabilities, if any, are granted.
-5. A requested capability is never treated as an automatic grant. The catalogue is default-deny.
-6. Rejected, incompatible or untrusted candidates remain blocked with a useful reason.
+1. SYNTAX starts its browser and host services.
+2. The plugin subsystem initialises under host control and reports readiness/diagnostic state.
+3. The host checks its configured test/installed plugin locations and discovers candidate packages without executing them.
+4. The host validates candidates and presents their state to the user/tester.
+5. Nothing is trusted or run solely because a file exists.
 
-**Ownership:** Device 1 implements admission, trust, permissions and user-facing decisions. Device 2 must not simulate approval in a way that could be mistaken for host enforcement.
+### B. Create and prepare — Device 2
 
-### D. Plugin execution and lifecycle
+1. Developer runs the framework's create command or copies the starter template.
+2. Developer fills in contract-supported identity, version, entry point, compatibility and capability-request fields.
+3. Developer implements plugin-specific behaviour using the common SDK surface.
+4. Local checks validate manifest, project structure, protocol types and required files.
+5. The packager creates a deterministic `syntax-plugin-zip/1` artifact and digest.
+6. The inspector prints package contents, metadata, compatibility and validation results.
 
-After the host has admitted a plugin and established the approved execution context:
+### C. Test installation and execution — shared
 
-1. The host creates and owns the isolated runtime/context.
-2. The plugin starts through its declared entry point using the contract-defined protocol.
-3. The plugin receives only the documented SDK/API surface and explicitly granted capabilities.
-4. Host/plugin messages use typed, validated protocol models. Inputs and outputs are treated as untrusted.
-5. The host tracks lifecycle state, handles failures, and can stop or revoke the plugin.
-6. Plugin storage and resources, if supported by the contract, remain scoped to the plugin identity and host policy.
-7. A crash, invalid message or denied operation must fail safely and must not grant extra authority.
+1. Tester transfers/selects the exact versioned artifact in SYNTAX's test-install path.
+2. Device 1 host validates the package and compatibility again; Device 2 validation is not a substitute for host validation.
+3. Host shows the plugin identity/version and requested capabilities; grants remain explicit and default-deny.
+4. Tester confirms installation in the host UI/test flow.
+5. Host starts the plugin only inside the host-controlled supported runtime and grants only approved capabilities.
+6. Tester runs the sample interaction and observes plugin status, structured logs and errors.
+7. Tester stops and removes the plugin using host controls.
+8. Both devices record exact commits, artifact digest, test run, host version and outcome.
 
-**Device 2 contribution:** typed protocol models, SDK bridge/client abstractions, examples, error handling conventions and tests for contract-compliant messages. The production sandbox, isolation guarantees and lifecycle authority belong to Device 1.
+### D. Iterate
 
-### E. Update and removal
+Each short cycle should be: change one small slice → run fast checks → package → install/test when host path is available → inspect diagnostics → fix → record evidence → produce the next version. Keep artifacts immutable and versioned; never overwrite a previously tested package.
 
-1. A new package is prepared and versioned as a candidate.
-2. Compatibility and integrity are checked before it is offered.
-3. The host controls replacement, user confirmation, rollback/recovery and removal.
-4. The host must not silently elevate capabilities during an update; changed requests require a fresh host decision.
-5. Device 2 publishes reproducible package metadata and compatibility evidence when an artifact is explicitly approved for handoff.
+### E. Trust and production
 
-Signing, publisher enrolment, public distribution and production update policy are later gated work. This blueprint does not authorise those activities.
+Test installation is not publisher trust or production distribution. Signing, publisher enrolment, public release, production update policy and broad security certification are separate later decisions and approval gates. A requested capability is never an automatic grant.
 
-## 3. Finished Plugin Foundation — capability checklist
+## 4. Early diagnostics and tests — build these in from the start
 
-The intended foundation is complete when the applicable items below have implementation and evidence, not merely documentation.
+Diagnostics are part of the first usable framework, not a late polish phase. Keep them small, consistent and actionable.
 
-### Developer experience
-- [ ] Clear SDK package structure and supported version policy.
-- [ ] Typed models for contract-defined manifests, messages, errors and lifecycle-facing interfaces.
-- [ ] Minimal starter template and at least one useful example plugin.
-- [ ] Authoring guide explaining setup, manifest fields, local validation, packaging and troubleshooting.
-- [ ] Clear compatibility matrix tied to exact host contract versions.
+### 4.1 Minimum diagnostics in the first vertical slice
 
-### Package and validation tooling
-- [ ] Manifest validation with actionable error locations/messages.
-- [ ] Semantic checks beyond JSON Schema where required by the contract.
-- [ ] Deterministic package creation for `syntax-plugin-zip/1`.
-- [ ] Package inspection/listing and metadata reporting.
-- [ ] Rejection tests for malformed, ambiguous, oversized, path-traversal and otherwise hostile package inputs, aligned with the contract/reference checks.
-- [ ] Reproducible output metadata and SHA-256 digest reporting.
+- **One structured log format:** timestamp, severity, plugin ID/version, lifecycle phase, event/error code, correlation/request ID and concise message.
+- **Lifecycle events:** discovered, validated, install requested, installed, start requested, started, stop requested, stopped, failed and removed—only where the host actually supports them.
+- **Actionable validation output:** file/field location, stable error code, what failed and a practical correction hint.
+- **Health/status summary:** package identity, compatibility result, current host-reported state and last failure. Clearly distinguish host-reported facts from local tool results.
+- **Timing:** duration for validation, package creation, host admission and startup where measurable.
+- **Diagnostic bundle:** relevant manifest summary, tool/SDK/host versions, contract pin, test results and redacted logs. Never include secrets, credentials or private user data.
+- **Reproducibility:** exact source commit, package version, SHA-256 digest and commands used.
 
-### SDK and protocol
-- [ ] Typed protocol representations mapped to the pinned contract.
-- [ ] Safe serialization/deserialization helpers and negative tests.
-- [ ] Capability request representation that never implies a grant.
-- [ ] Documented error and compatibility behaviour.
-- [ ] No undocumented host APIs or guessed capabilities.
+### 4.2 Test layers and when to add them
 
-### Quality and integration
-- [ ] Automated tests for valid, invalid, boundary and hostile inputs.
-- [ ] CI runs the repository's required contract checks on every relevant change.
-- [ ] Compatibility report names exact host commit, contract version, fixture-set version and digest, Device 2 commit, workflow run and known limitations.
-- [ ] Versioned artifact can be handed to Device 1 without relying on a floating `latest`.
-- [ ] Cross-repository compatibility is demonstrated against a host consumer/test harness when Device 1 provides it.
-- [ ] Documentation clearly distinguishes simulated tests from actual host/runtime/device acceptance.
+| Test layer | Start | Minimum checks |
+|---|---|---|
+| Fast unit tests | PF-0 / first code | Manifest parsing, model validation, error mapping, protocol encode/decode and utility functions. |
+| Contract tests | Already present; preserve | Existing schema, semantic, Ajv, JCS, ZIP/reference and fixture checks remain green against the exact pinned snapshot. |
+| Package tests | First packager slice | Deterministic output, required files, metadata, safe paths, duplicate entries, invalid archive, corrupt/truncated archive and size/boundary handling. |
+| Starter smoke test | First template | Create sample → validate → package → inspect → verify expected metadata and digest. |
+| Protocol tests | First SDK slice | Valid round trips, missing/unknown fields, malformed messages, invalid types, boundary values and unsupported versions. |
+| Diagnostic tests | First diagnostics slice | Stable error codes, useful location/hints, correlation IDs, lifecycle ordering and secret redaction. |
+| Host simulator tests | When minimal harness exists | Admission outcomes, start/stop/error transitions and message exchange. Label these simulated; they do not prove Android isolation. |
+| Real host install test | As soon as Device 1 path exists | Install exact artifact, launch sample, interact, collect logs, stop and uninstall on the actual supported SYNTAX test environment. |
+| Regression suite | Every version | Re-run all prior passing checks and retain results by commit/artifact digest. |
 
-## 4. Goals, sequence and estimated timeline
+### 4.3 Essential negative and failure scenarios
 
-Estimates are working-time ranges for one focused development stream, not calendar promises. They assume the pinned contract and fixtures remain stable, CI access is available, and Device 1 answers contract questions promptly. Work can overlap where dependencies permit.
+Test these early, with safe expected outcomes:
+- Missing, malformed or unsupported manifest fields.
+- Invalid plugin identity/version/entry point.
+- Unsupported host API or protocol version.
+- Requested but unrecognised capabilities; no implicit grant.
+- Missing entry point or required package file.
+- Corrupt, truncated, duplicate-entry or path-traversal archive.
+- Oversized input and boundary-length values.
+- Invalid message, unexpected message type, malformed payload and unknown protocol version.
+- Plugin startup exception, timeout or early exit where the harness can simulate it.
+- Stop during startup, repeated start/stop, and cleanup after failure.
+- Host unavailable, incompatible host, denied install and interrupted transfer.
+- Diagnostic output containing seeded fake secrets; verify they are redacted.
 
-| Goal | Scope and deliverables | Exit / acceptance evidence | Estimate |
-|---|---|---|---|
-| **PF-0 — Repository baseline** | Inspect repo, preserve immutable contract snapshot, establish SDK development branch, record toolchain and current tests. | Clean baseline report; pinned contract and fixture hashes; reproducible local/CI commands. | 0.5–1 day |
-| **PF-1 — SDK/API design** | Map every proposed SDK type and developer-facing function to the accepted contract; record unresolved questions; settle project layout and versioning. | Reviewed design note; no invented host behaviour; contract traceability table. | 1–2 days |
-| **PF-2 — Manifest and protocol foundation** | Implement typed models, manifest parsing/validation helpers, protocol serialization and semantic validation required by the contract. | Positive, negative and boundary tests; existing reference validators remain passing. | 3–5 days |
-| **PF-3 — Package toolchain** | Deterministic package builder, inspector, structural validation and digest/report output. | Repeat builds produce identical package bytes for identical inputs; malformed/hostile package tests pass. | 3–5 days |
-| **PF-4 — SDK usability and examples** | Starter template, minimal example plugin(s), documented SDK entry points, authoring and troubleshooting guide. | A new developer can create, validate, package and inspect the example by following the guide. | 2–4 days |
-| **PF-5 — Quality and CI hardening** | Expand conformance, regression, boundary and hostile-input suites; make CI results easy to interpret. | Required checks pass on a clean branch; failure cases are demonstrated; no contract snapshot drift. | 2–4 days |
-| **PF-6 — Host compatibility integration** | Consume Device 1's JVM-testable host contract consumer/simulator when available; exchange immutable artifacts and exact metadata. | Paired compatibility run against exact commits and digests; limitations explicitly listed. | 2–5 days, dependent on Device 1 |
-| **PF-7 — Foundation release candidate** | Freeze a versioned development artifact, final documentation, compatibility matrix and handoff report. | Reproducible artifact digest; complete evidence; Device 1 acknowledges handoff. This is not public release approval. | 1–2 days |
+Do not build a heavyweight fuzzing/security programme before the first working version. Start with deterministic negative/boundary cases and small property/fuzz tests for parsers and archive handling as soon as those components exist.
 
-**Indicative total:** approximately 2.5–5 focused working weeks for Device 2, plus any wait time for cross-device dependencies. Allow a wider 4–8 calendar-week planning window if development is intermittent or integration questions arise. Re-estimate after PF-0 and PF-1 using actual repository and CI evidence.
+## 5. Rapid, testable release roadmap
 
-## 5. Immediate execution order
+Use short milestones and release a testable artifact at the end of each useful slice. Estimates are focused working-time ranges, not calendar promises. Re-estimate after inspecting the actual repository and host readiness.
 
-The next Device 2 session should proceed in this order:
+| Milestone | Deliverable and test point | Exit evidence | Estimate |
+|---|---|---|---:|
+| **PF-0 — Baseline & fast feedback** | Inventory repo/toolchain/CI; preserve contract snapshot; establish SDK branch; identify quickest build/test loop and host test-install dependency. | Baseline report, exact pins, baseline tests and repeatable commands. | 0.5–1 day |
+| **PF-1 — Universal skeleton (V0.1)** | Minimal framework core, project template, manifest model/validator, one tiny example, basic CLI/tasks to create/validate. | Starter smoke test passes; developer can create and validate an empty/minimal plugin. Tag/version a development snapshot. | 1–2 days |
+| **PF-2 — First package (V0.2)** | Deterministic ZIP packager, inspector, SHA-256 output, clear validation errors and package diagnostics. | Create → validate → package → inspect workflow passes; repeat build is byte-identical; negative archive tests pass. | 1–3 days |
+| **PF-3 — First installable test plugin (V0.3)** | Minimal runnable example and host handoff; Device 1 supplies/implements the test-install path; add install/start/stop/remove smoke procedure. | Exact package installs, starts, performs one simple interaction, reports status/logs, stops and uninstalls on SYNTAX test host. If host path is not ready, report blocked dependency and retain simulator-only evidence—do not call it host-installable. | 2–4 days plus Device 1 dependency |
+| **PF-4 — Diagnostics & developer loop (V0.4)** | Structured logs, stable error codes, lifecycle events, health/status summary, redacted diagnostic bundle and quick regression command. | Inject known failures and verify actionable diagnostics, event ordering and redaction; repeat a full test cycle. | 1–3 days |
+| **PF-5 — Reusable framework expansion (V0.5)** | Stabilise shared SDK APIs, add a second materially different example, modular extension points and compatibility guidance. | Both examples use the same framework; plugin-specific code remains separate; API/contract compatibility tests pass. | 2–4 days |
+| **PF-6 — Compatibility automation (V0.6)** | Device 1 JVM host consumer/simulator and cross-repository artifact/metadata gate. | Paired test against exact host and Device 2 commits, fixture digest and artifact SHA; reports reproducible pass/fail. | 2–5 days, dependent on Device 1 |
+| **PF-7 — Foundation candidate (V0.7)** | Documentation, version policy, known limitations, reproducible release candidate and handoff. | New developer can create, validate, package and test a plugin; CI and host evidence are linked to exact versions. Not public release approval. | 1–2 days |
 
-1. Read this blueprint, `docs/DEVICE_2_START_HERE.md`, `docs/CONTRACT_HANDOFF.md` and the canonical two-device coordination plan.
-2. Confirm the exact current branch/commit and ensure work is not occurring on the immutable contract snapshot.
-3. Create a short-lived SDK development branch from the approved Device 2 baseline.
-4. Complete PF-0: inventory actual files, scripts, dependencies and workflow checks. Do not infer implementation from this plan.
-5. Complete PF-1: write the SDK/API design note and contract traceability table.
-6. Begin PF-2 only after the design maps cleanly to the pinned contract; record any unresolved host questions for Device 1.
-7. Update the progress record with owner, goal, status, branch, commit, contract pin, tests/evidence, blocker and next action.
+**First target:** V0.1–V0.2 should be pursued as quickly as practical, ideally within the first 2–6 focused working days. **The key early proof is V0.3**, a real installable test plugin, whose timing depends on Device 1's host test-install capability. Do not wait for V0.7 to start testing; every milestone should produce something usable.
 
-The plan should be updated when evidence changes the estimates or dependencies. Preserve earlier decisions and explain changes rather than silently rewriting the history.
+## 6. First framework architecture
 
-## 6. Version and compatibility rules
+Keep the initial architecture deliberately small and separable:
 
-The current baseline remains:
+1. **Contract core:** pinned manifest/protocol/package definitions and typed models. No local fork of the contract.
+2. **Framework SDK:** minimal stable interfaces and helpers shared by plugins.
+3. **Developer tooling:** create, validate, package, inspect and diagnostics commands/tasks.
+4. **Plugin template/examples:** a minimal no-frills sample and one test plugin that exercises the host bridge.
+5. **Test kit:** fixtures, test helpers, fake host/contract harness where useful, and repeatable smoke/regression checks.
+6. **Host adapter boundary:** a narrow integration layer for the actual host-supported runtime/API. Do not bind the whole framework to unconfirmed runtime assumptions.
+7. **Diagnostics:** common event/error model and redacted report format.
+
+Avoid implementing plugin marketplace, remote catalogue, automatic updates, complex permissions UI, multiple language runtimes, extensive built-in plugin features or production publisher infrastructure before the first installable test plugin works. Record these as later candidates and add them only when justified.
+
+## 7. Exact baseline and compatibility rules
+
+The current accepted baseline remains:
 
 - Host repository: `PeareMichael/Syntax`
 - Accepted source commit: `293baa3555d3292b93427fbc203b01d3415c805f`
@@ -156,37 +176,57 @@ The current baseline remains:
 - Capability catalogue: `1.1.0-draft`
 - Fixture set: `syntax.plugin-contract 0.2.0-draft`
 
-The contract snapshot branch is immutable. Any proposed change goes to the authority repository for review and validation. Device 2 adopts a new snapshot only after an explicit compatibility review and exact source pin are recorded.
+The snapshot branch `contract/0.2.0-draft-snapshot` is immutable. Work on a separate development branch. Contract changes must be proposed to Device 1 and adopted only after explicit compatibility review and a new exact pin.
 
-Every compatibility claim must identify:
-- Host contract source commit and version.
-- Fixture-set version and Git blob SHA.
-- Device 2 branch and exact commit.
-- Workflow/test commands and run identifiers with pass/fail results.
-- Artifact filename/version and SHA-256, if produced.
-- Known limitations and next integration action.
+Every testable version must record:
+- Milestone/version and source repository, branch and commit.
+- Exact contract source commit/version and fixture-set version/blob SHA.
+- Toolchain and SDK version.
+- Test commands/workflow run IDs and pass/fail summary.
+- Package filename/version, SHA-256 and reproducibility result.
+- Host app/build/version and test environment for real install tests.
+- Install/start/interaction/stop/uninstall result, where actually tested.
+- Diagnostics bundle or relevant redacted logs.
+- Known limitations, blockers, owner and next action.
 
-## 7. Boundaries and approval gates
+Never use floating `latest` for compatibility claims.
 
-This blueprint authorises planning and ordinary reversible development on a separate feature branch. It does not authorise:
-- Editing or rewriting the immutable contract snapshot.
-- Merging to `main` or another protected/shared branch.
-- Creating/signing production packages, creating signing keys, or enrolling publishers.
-- Public releases, publishing, deployment or external distribution.
-- APK builds, Android installation or physical-device acceptance.
-- Claiming production sandbox isolation, trust or security certification based only on SDK tests.
+## 8. Working cadence and decision rules
 
-The host remains responsible for security-sensitive runtime decisions. Keep secrets out of source control and logs; do not ask the user to recreate existing secrets.
+- Work in small vertical slices, not long feature branches that defer integration.
+- Run fast unit/contract checks on every change; run the starter smoke test whenever the framework or package path changes.
+- Produce a testable development version at each milestone, even if it is rough.
+- Keep a simple compatibility matrix: framework version × contract pin × host version × test result.
+- Add a feature only when it supports the universal framework, fixes a demonstrated failure, or is needed by a real plugin/host integration.
+- Prefer one supported runtime and a clean adapter boundary over premature multi-runtime support.
+- Record unknowns as questions for Device 1; do not fill gaps by assumption.
+- Update estimates from actual elapsed work and blockers; these are planning ranges, not commitments.
 
-## 8. Definition of “Plugin Foundation complete”
+## 9. Boundaries and approvals
 
-PF-7 can be marked complete only when:
-1. A developer can follow the documented workflow to create a valid example plugin.
-2. The SDK models and helpers conform to the pinned contract.
-3. The package tool produces and inspects deterministic packages.
-4. Required contract, regression, boundary and hostile-input tests pass.
-5. CI evidence is tied to exact commits and immutable fixture digests.
-6. Device 1 can consume the versioned handoff and its compatibility report.
-7. Remaining host/runtime/device acceptance work is clearly separated and not misrepresented as complete.
+This blueprint supports ordinary reversible development on a separate feature branch and development/test artifacts. It does not itself authorise:
+- Editing the immutable contract snapshot or silently changing the accepted contract.
+- Merging to `main` or another shared/protected branch.
+- Creating signing keys, signing production packages or enrolling trusted publishers.
+- Public release, external distribution, production deployment or production update activation.
+- APK build, Android installation, emulator/device testing or other gated host actions without the required explicit approval.
+- Claiming production sandbox isolation, publisher trust or security certification based on SDK/simulator tests.
 
-**The outcome is a usable, testable, versioned plugin-development foundation that SYNTAX can integrate—not a standalone replacement for the SYNTAX host.**
+The user has already created secrets; do not ask them to recreate or expose them. Keep secrets out of source, logs and diagnostic bundles.
+
+For installable testing, Device 2 should prepare the unsigned/untrusted development package and its evidence. Device 1 must provide the approved host test-install route; any gated APK build or physical installation still requires explicit approval. Test installation must be clearly labelled and must not silently grant capabilities.
+
+## 10. Definition of the first successful version
+
+The first meaningful success is not a huge feature set. It is this demonstrated loop:
+
+- A developer can scaffold a plugin from the universal template.
+- The developer can add a tiny behaviour using the shared SDK.
+- The framework validates it and explains failures.
+- The packager produces a deterministic, inspectable, versioned package.
+- The package can be installed through SYNTAX's designated test route once Device 1 provides it.
+- The plugin can be started, exercised, diagnosed, stopped and removed in that test environment.
+- The same tests can be repeated after a change and compared with the previous version.
+- Exact commits, contract pins, artifact digest and test evidence are recorded.
+
+That is the foundation to build on. Broader APIs and plugin features should grow from real use of this loop, not delay it.
