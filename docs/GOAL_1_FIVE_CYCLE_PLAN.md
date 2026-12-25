@@ -115,3 +115,27 @@ Goal 1 is complete only when:
 - [ ] A compatibility matrix and concise handoff report identify remaining limitations and the next goal.
 
 **Operating rule:** repeat the test → diagnose → recommend → improve → retest → record loop five times. Do not silently skip a cycle, and do not mark Goal 1 complete solely because five version numbers or five CI runs exist.
+
+
+## Automated operating rules
+
+The user delegates routine technical, product, architecture, sequencing and implementation decisions for Goal 1. The Device 2 workflow should therefore proceed autonomously without asking the user to choose between ordinary engineering alternatives.
+
+1. **Keep versions small and usable.** Deliver the smallest coherent improvement that can be exercised. Avoid accumulating unfinished features or broad rewrites.
+2. **Test continuously.** Run the fastest relevant checks during implementation, then the full applicable cycle gate before declaring a version tested. Add regression coverage when fixing a defect.
+3. **Prioritise evidence-backed problems.** Fix correctness, reliability, reproducibility, compatibility and developer-blocking issues before optional features. Do not add features just to make a version appear larger.
+4. **Keep both devices moving independently.** Device 2 continues plugin-side work against the pinned contract while Device 1 develops the host. Track cross-device dependencies explicitly, prepare compatible handoff artifacts, and never overwrite Device 1-owned work or change the immutable contract snapshot.
+5. **Require evidence before progression.** A cycle cannot be closed without its test results, ranked recommendations, implemented changes, next-version test results, comparison and exact provenance. Clearly label blocked, skipped, simulated and real-host tests.
+
+### Decision automation and user interruptions
+
+- Automatically make and record routine technical, design, architecture, prioritisation, sequencing, test-selection and implementation decisions within Goal 1's approved scope.
+- When multiple safe approaches are available, choose the simplest reliable and reversible option that best serves the universal framework; record the rationale and alternatives briefly.
+- Automatically refine cycle recommendations using test evidence and carry-forward results. Do not ask the user to approve ordinary improvements or repeat known preferences.
+- Continue independent work when a dependency owned by Device 1 is unavailable; document the blocker, use clearly labelled local/contract/simulator tests where useful, and revisit the integration test when the host path becomes available.
+- Interrupt the user only when essential information is genuinely missing, a real blocker cannot be resolved within the approved scope, or an action reaches an explicit approval boundary.
+- **Explicit approval remains required** before merging to `main` or another shared/protected branch, production signing or key creation, publisher enrolment, public release/publishing/deployment, APK builds, Android/emulator/physical-device installation or testing, spending/paid commitments, credential/security-sensitive access, or irreversible/external actions.
+- Never expose or recreate existing secrets. Never claim a test, build, installation, release or saved change succeeded without verifiable evidence.
+- The user does not need to provide routine direction while this plan is being executed. The assistant is responsible for making ordinary decisions, recording them, and reporting only meaningful progress, evidence, blockers and approval requests.
+
+**Default mode:** autonomous execution within the approved Goal 1 scope; no routine decision prompts; preserve all explicit approval gates.
