@@ -268,3 +268,22 @@ test("request ID factory must return unique protocol-safe IDs", async () => {
   duplicate.respond(duplicate.sent[0].id, { panelId: "p", presentation: "accepted" });
   await first;
 });
+
+
+test("storage values are limited by serialized UTF-8 bytes", async () => {
+  const h = harness();
+  h.start();
+  await assert.rejects(
+    h.client.putStorage("large", "x".repeat(16 * 1024)),
+    error => error.code === "INVALID_PARAMS"
+  );
+  assert.equal(h.sent.length, 0);
+});
+
+test("storage get rejects oversized or non-JSON host values", async () => {
+  const h = harness();
+  h.start();
+  const pending = h.client.getStorage("large");
+  h.respond(h.sent[0].id, { found: true, value: "x".repeat(16 * 1024) });
+  await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+});
