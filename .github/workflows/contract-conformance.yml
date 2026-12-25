@@ -16,6 +16,13 @@ on:
       - "tools/validate_generated_packages.py"
       - "tools/zip-parser-probe/**"
       - ".github/workflows/contract-conformance.yml"
+      - "packages/sdk/**"
+      - "templates/**"
+      - "tools/syntax-plugin.mjs"
+      - "tools/validate_manifest.py"
+      - "tools/smoke-starter.mjs"
+      - "package.json"
+      - "requirements-dev.txt"
   workflow_dispatch:
 
 permissions:
@@ -59,3 +66,5 @@ jobs:
           mvn -f tools/zip-parser-probe/pom.xml -q compile org.codehaus.mojo:exec-maven-plugin:3.5.1:java -Dexec.mainClass=org.syntax.probe.ZipStructureProbe -Dexec.args=". ${{ runner.temp }}/syntax-hostile-zip-corpus"
       - name: Validate deferred package and streaming cases
         run: python tools/validate_generated_packages.py . "${{ runner.temp }}/syntax-hostile-zip-corpus"
+      - name: Run SDK unit tests and starter smoke test
+        run: npm test
