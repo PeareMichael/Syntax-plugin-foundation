@@ -56,11 +56,11 @@ These tests do not introduce new wire messages or alter the transport interface.
 - [x] Six additional focused regression tests added.
 - [x] Test change committed to the V0.7 working branch.
 - [x] V0.6 release branch and tested source commit left untouched.
-- [ ] New test suite executed after this change.
-- [ ] Full repository verification executed after this change.
-- [ ] Device 1 host-backed tests executed.
+- [x] New test suite executed after this change: GitHub Actions run `51794272122`.
+- [x] Full repository verification executed after this change: the `verify:goal1` sequence completed successfully.
+- [ ] Device 1 host-backed tests executed — still blocked on host implementation and evidence.
 
-**Important:** The new tests are committed but are NOT reported as passing. A fresh test run is required. Do not infer that the previous 59-test V0.6 result includes these six new cases.
+**Verification evidence:** GitHub Actions run `51794272122` checked out exact test commit `7759230d5a3aa714b3c093136f1e5a8f4398f202`. The workflow completed successfully. SDK type-check passed; all 65 repository tests passed with 0 failures (including all six new SDK tests); starter smoke, package smoke, and local handoff verification passed. The run log explicitly shows each new SDK case as `ok`. This does not include real Device 1 host integration.
 
 ## 5. Next verification
 
@@ -74,6 +74,6 @@ npm run smoke:package
 npm run verify:handoff
 ```
 
-Then record raw results and immutable commit identifiers. If any new test fails, fix only the SDK test or a clearly demonstrated SDK regression; do not alter the host contract to make tests pass.
+Verified run: `51794272122` (successful). Exact test source commit: `7759230d5a3aa714b3c093136f1e5a8f4398f202`. Run details: [GitHub Actions run 51794272122](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51794272122). No workflow/dependency changes were made.
 
 **Conclusion:** Six additional SDK-only edge cases have been added safely. V0.6 remains immutable. V0.7 remains host-integration blocked, and this review does not claim test execution or host acceptance.
