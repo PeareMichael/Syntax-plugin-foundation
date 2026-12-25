@@ -52,21 +52,21 @@ const validFailureResponse: PluginResponse = {
   error: { code: "PERMISSION_DENIED", message: "Denied." }
 };
 
-// @ts-expect-error A success response must carry result, not error.
 const invalidSuccessResponse: PluginResponse = {
   protocol: "syntax.plugin/1",
   type: "response",
   id: "type-check-invalid-success",
   ok: true,
+  // @ts-expect-error A success response must carry result, not error.
   error: { code: "INTERNAL_ERROR", message: "Invalid." }
 };
 
-// @ts-expect-error A failure response must carry error, not result.
 const invalidFailureResponse: PluginResponse = {
   protocol: "syntax.plugin/1",
   type: "response",
   id: "type-check-invalid-failure",
   ok: false,
+  // @ts-expect-error A failure response must carry error, not result.
   result: { stored: true }
 };
 
