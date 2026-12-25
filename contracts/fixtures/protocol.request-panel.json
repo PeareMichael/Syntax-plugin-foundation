@@ -1,0 +1,12 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "request",
+  "id": "r-000001",
+  "method": "ui.panel.present",
+  "params": {
+    "title": "Diagnostics",
+    "body": "Sample report.",
+    "severity": "info",
+    "actions": []
+  }
+}
