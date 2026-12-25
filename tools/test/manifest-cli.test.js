@@ -192,3 +192,21 @@ test("CLI rejects unknown template names before creating output", async () => {
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+
+test("starter creation removes partial output after an injected post-create failure", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-cleanup-"));
+  try {
+    const project = path.join(temp, "partial");
+    const result = spawnSync(process.execPath, [CLI, "create", "--out", project], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, SYNTAX_TEST_FAIL_AFTER_CREATE: "1" }
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /test-only injected failure/);
+    await assert.rejects(access(project));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
