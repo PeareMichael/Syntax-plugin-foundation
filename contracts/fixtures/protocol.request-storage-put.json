@@ -1,0 +1,13 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "request",
+  "id": "r-storage-put-01",
+  "method": "storage.put",
+  "params": {
+    "key": "last-check",
+    "value": {
+      "status": "ok",
+      "count": 3
+    }
+  }
+}
