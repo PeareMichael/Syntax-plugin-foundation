@@ -77,3 +77,26 @@ npm run verify:handoff
 Verified run: `51794272122` (successful). Exact test source commit: `7759230d5a3aa714b3c093136f1e5a8f4398f202`. Run details: [GitHub Actions run 51794272122](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51794272122). No workflow/dependency changes were made.
 
 **Conclusion:** Six additional SDK-only edge cases have been added safely. V0.6 remains immutable. V0.7 remains host-integration blocked, and this review does not claim test execution or host acceptance.
+
+
+## 6. Follow-up SDK boundary hardening — 25 December 2026
+
+A further host-independent review identified two concrete transport-boundary gaps. Both were fixed without changing the protocol, transport method signatures, production host assumptions or V0.6 baseline.
+
+| Test | Gap addressed | Change |
+|---|---|---|
+| SSDK-07 | A throwing custom request-ID factory escaped synchronously from an API expected to return a Promise. | Catch factory exceptions and return a bounded INVALID_MESSAGE rejection; no request is sent and no pending slot is allocated. |
+| SSDK-08 | A transport subscription could return a non-function cleanup handle and still be accepted. | Reject construction with a bounded TypeError unless subscribe returns an unsubscribe function. |
+
+**Exact commits:**
+- Request-ID failure containment: f05b7eb64741a2e776897c9364817cb5f69e0385
+- Subscription cleanup-handle validation: e3d33178970de2027b41e61a027bcb952e12ba71
+- Two regression tests: 1a73077113f2493fc433618d927bceb0e0dc3bab
+
+**Verification:** GitHub Actions run [51837063820](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51837063820) completed successfully against test commit 1a73077113f2493fc433618d927bceb0e0dc3bab. The full npm run verify:goal1 sequence passed: SDK type-check passed; 67 tests passed, 0 failed, 0 skipped; starter smoke passed; package smoke passed; contract conformance and strict ZIP structural checks passed. The two new tests are explicitly reported as ok 31 and ok 32.
+
+The package smoke output still explicitly reports V0.4_HOST_TEST_STATUS=BLOCKED and V0.4_HOST_INSTALLABLE=false. This is SDK/package verification only, not Android host integration, physical-device validation or installation evidence.
+
+**Baseline check:** the V0.7 packages/sdk/src/index.js blob remains identical to the V0.6 baseline blob (c6e4c65636a51276ec390b9cc3fa15798a0218ac). V0.6 remains untouched at release/v0.6-candidate, source commit 4918b54dc024c48250e81c5383cb6094b2c3faa4.
+
+**Remaining gates:** real host adapter and host-backed tests remain blocked on Device 1's concrete host implementation and approved test route. REQUEST_TIMEOUT ownership remains unresolved. No V0.8 scope or branch has been created.
