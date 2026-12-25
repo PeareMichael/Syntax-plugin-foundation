@@ -15,6 +15,8 @@ function usage() {
 Commands:
   node tools/syntax-plugin.mjs create [options]
   node tools/syntax-plugin.mjs validate <project-directory>
+  node tools/syntax-plugin.mjs package <project-directory> --out <zip-file> --test-only-placeholder-signature
+  node tools/syntax-plugin.mjs inspect <zip-file>
 
 Create options:
   --id <reverse-domain-plugin-id>       default: org.example.syntax.sample
@@ -23,7 +25,7 @@ Create options:
   --publisher-name <display-name>       default: Example Publisher
   --out <directory>                     default: ./my-syntax-plugin
 
-Validation is local only. It does not install, sign or trust a plugin.`);
+Validation and inspection are local only. Package creation requires an explicit test-only placeholder signature; no signing or trust is performed.`);
 }
 
 function parseOptions(args, allowed) {
@@ -100,6 +102,17 @@ async function create(args) {
   }
 }
 
+function runPackageTool(args) {
+  const python = process.env.PYTHON ?? "python3";
+  const result = spawnSync(python, [path.join(ROOT, "tools/package_plugin.py"), ...args], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;
+}
+
 function validate(project) {
   const python = process.env.PYTHON ?? "python3";
   const result = spawnSync(python, [path.join(ROOT, "tools/validate_manifest.py"), path.resolve(project), "--repo-root", ROOT], {
@@ -111,11 +124,40 @@ function validate(project) {
   process.exitCode = result.status ?? 1;
 }
 
+function packageProject(project, args) {
+  let output;
+  let placeholder = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const key = args[index];
+    if (key === "--test-only-placeholder-signature") {
+      if (placeholder) throw new Error("Option may only be supplied once: " + key);
+      placeholder = true;
+    } else if (key === "--out") {
+      if (output !== undefined) throw new Error("Option may only be supplied once: " + key);
+      output = args[index + 1];
+      if (typeof output !== "string" || !output || output.startsWith("--")) throw new Error("Missing value for --out.");
+      index += 1;
+    } else {
+      throw new Error("Unknown package option: " + key);
+    }
+  }
+  if (!output) throw new Error("Package command requires --out <zip-file>.");
+  if (!placeholder) throw new Error("Package command requires --test-only-placeholder-signature; real signing is not implemented.");
+  return runPackageTool(["build", path.resolve(project), "--out", path.resolve(output), "--test-only-placeholder-signature"]);
+}
+
+function inspectPackage(args) {
+  if (args.length !== 1) throw new Error("Inspect command requires exactly one package file.");
+  return runPackageTool(["inspect", path.resolve(args[0])]);
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (!command || command === "--help" || command === "help") return usage();
   if (command === "create") return create(args);
   if (command === "validate" && args.length === 1) return validate(args[0]);
+  if (command === "package" && args.length >= 1) return packageProject(args[0], args.slice(1));
+  if (command === "inspect") return inspectPackage(args);
   usage();
   throw new Error("Unknown or incomplete command.");
 }
