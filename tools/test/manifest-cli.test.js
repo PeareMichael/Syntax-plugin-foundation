@@ -1,0 +1,130 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, writeFile, unlink, symlink, rm, access } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const CLI = path.join(ROOT, "tools/syntax-plugin.mjs");
+
+async function fixture(t) {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-manifest-test-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const project = path.join(temp, "plugin");
+  const created = spawnSync(process.execPath, [CLI, "create", "--out", project], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(created.status, 0, created.stderr || created.stdout);
+  return { temp, project };
+}
+
+function validate(project) {
+  return spawnSync(process.execPath, [CLI, "validate", project], { cwd: ROOT, encoding: "utf8" });
+}
+
+async function readManifest(project) {
+  return JSON.parse(await readFile(path.join(project, "manifest.json"), "utf8"));
+}
+
+async function writeManifest(project, value) {
+  await writeFile(path.join(project, "manifest.json"), JSON.stringify(value, null, 2) + "\n");
+}
+
+test("valid generated starter passes the local manifest and inventory validator", async t => {
+  const { project } = await fixture(t);
+  const result = validate(project);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /RESULT: PASS/);
+});
+
+test("duplicate JSON keys are rejected by strict manifest parsing", async t => {
+  const { project } = await fixture(t);
+  const manifestPath = path.join(project, "manifest.json");
+  const raw = await readFile(manifestPath, "utf8");
+  await writeFile(manifestPath, raw.replace('"name": "Sample Plugin",', '"name": "Sample Plugin",\n  "name": "Duplicate Name",'));
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_MANIFEST_JSON: duplicate JSON key: name/);
+});
+
+test("unknown manifest fields are rejected by the pinned schema", async t => {
+  const { project } = await fixture(t);
+  const manifest = await readManifest(project);
+  manifest.unexpected = true;
+  await writeManifest(project, manifest);
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_MANIFEST_SCHEMA/);
+});
+
+test("invalid plugin identity is rejected", async t => {
+  const { project } = await fixture(t);
+  const manifest = await readManifest(project);
+  manifest.id = "not-an-id";
+  await writeManifest(project, manifest);
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_MANIFEST_SCHEMA/);
+});
+
+test("missing declared payload is rejected", async t => {
+  const { project } = await fixture(t);
+  await unlink(path.join(project, "plugin/main.js"));
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_INVENTORY_MISSING|E_PAYLOAD_MISSING/);
+});
+
+test("undeclared payload file is rejected", async t => {
+  const { project } = await fixture(t);
+  await writeFile(path.join(project, "plugin/extra.js"), "export const extra = true;\n");
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_INVENTORY_UNDECLARED/);
+});
+
+test("payload size and SHA-256 tampering are rejected", async t => {
+  const { project } = await fixture(t);
+  await writeFile(path.join(project, "plugin/main.js"), "export const changed = true;\n");
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_PAYLOAD_SIZE/);
+  assert.match(result.stderr, /E_PAYLOAD_SHA256/);
+});
+
+test("symlink payload entries are rejected", async t => {
+  const { project, temp } = await fixture(t);
+  const outside = path.join(temp, "outside.js");
+  await writeFile(outside, "export const outside = true;");
+  await symlink(outside, path.join(project, "plugin/linked.js"));
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_PAYLOAD_SYMLINK/);
+});
+
+test("create refuses to overwrite an existing project directory", async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-existing-"));
+  try {
+    const project = path.join(temp, "existing");
+    await mkdir(project);
+    const marker = path.join(project, "keep.txt");
+    await writeFile(marker, "preserve");
+    const result = spawnSync(process.execPath, [CLI, "create", "--out", project], { cwd: ROOT, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.equal(await readFile(marker, "utf8"), "preserve");
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test("invalid create identity is rejected before output is created", async () => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-invalid-"));
+  try {
+    const project = path.join(temp, "invalid");
+    const result = spawnSync(process.execPath, [CLI, "create", "--id", "../escape", "--out", project], { cwd: ROOT, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    await assert.rejects(access(project));
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
