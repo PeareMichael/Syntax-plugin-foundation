@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ID = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){2,}$/;
+
+function usage() {
+  console.log(`SYNTAX Plugin Foundation — local authoring CLI
+
+Commands:
+  node tools/syntax-plugin.mjs create [options]
+  node tools/syntax-plugin.mjs validate <project-directory>
+
+Create options:
+  --id <reverse-domain-plugin-id>       default: org.example.syntax.sample
+  --name <display-name>                 default: Sample Plugin
+  --publisher-id <reverse-domain-id>    default: org.example.publisher
+  --publisher-name <display-name>       default: Example Publisher
+  --out <directory>                     default: ./my-syntax-plugin
+
+Validation is local only. It does not install, sign or trust a plugin.`);
+}
+
+function option(args, key, fallback) {
+  const index = args.indexOf(key);
+  return index < 0 ? fallback : args[index + 1];
+}
+
+async function create(args) {
+  const id = option(args, "--id", "org.example.syntax.sample");
+  const name = option(args, "--name", "Sample Plugin");
+  const publisherId = option(args, "--publisher-id", "org.example.publisher");
+  const publisherName = option(args, "--publisher-name", "Example Publisher");
+  const output = path.resolve(option(args, "--out", "./my-syntax-plugin"));
+
+  if (!ID.test(id) || !ID.test(publisherId)) throw new Error("Plugin and publisher IDs must be reverse-domain identifiers.");
+  if (!name || name.length > 80 || !publisherName || publisherName.length > 80) throw new Error("Display names must contain 1–80 characters.");
+  if (output === ROOT || output === path.dirname(ROOT)) throw new Error("Refusing to use a repository-level output directory.");
+
+  await mkdir(output, { recursive: false });
+  const source = await readFile(path.join(ROOT, "templates/minimal/plugin/main.js"));
+  const payloadDir = path.join(output, "plugin");
+  await mkdir(payloadDir);
+  await writeFile(path.join(payloadDir, "main.js"), source, { flag: "wx" });
+
+  const manifest = {
+    manifestVersion: 1,
+    id,
+    version: "0.1.0",
+    name,
+    description: "A minimal SYNTAX plugin starter.",
+    publisher: { id: publisherId, displayName: publisherName },
+    entry: "plugin/main.js",
+    runtime: { name: "syntax-js-sandbox", version: "1" },
+    hostApi: { minimum: "1.0.0", maximumExclusive: "2.0.0" },
+    requestedCapabilities: [{
+      id: "ui.panel.present",
+      version: 1,
+      reason: "Display a bounded host-rendered information panel."
+    }],
+    dependencies: [],
+    files: [{
+      path: "plugin/main.js",
+      size: source.byteLength,
+      sha256: createHash("sha256").update(source).digest("hex")
+    }],
+    dataSchemaVersion: 1
+  };
+
+  await writeFile(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
+  const readme = await readFile(path.join(ROOT, "templates/minimal/README.md"), "utf8");
+  await writeFile(path.join(output, "README.md"), readme, { flag: "wx" });
+  console.log("Created local starter: " + output);
+  console.log("Status: unsigned development source; no package, signature, publisher trust or host installation created.");
+}
+
+function validate(project) {
+  const python = process.env.PYTHON ?? "python3";
+  const result = spawnSync(python, [path.join(ROOT, "tools/validate_manifest.py"), path.resolve(project), "--repo-root", ROOT], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;
+}
+
+async function main() {
+  const [command, ...args] = process.argv.slice(2);
+  if (!command || command === "--help" || command === "help") return usage();
+  if (command === "create") return create(args);
+  if (command === "validate" && args[0]) return validate(args[0]);
+  usage();
+  throw new Error("Unknown or incomplete command.");
+}
+
+main().catch(error => {
+  console.error("E_CLI: " + (error instanceof Error ? error.message : "unexpected error"));
+  process.exitCode = 1;
+});
