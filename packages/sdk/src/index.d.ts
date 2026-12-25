@@ -71,6 +71,7 @@ export interface DiagnosticsReportResult {
 }
 
 export class SyntaxPluginError extends Error {
+  constructor(code: ProtocolErrorCode, message?: string);
   code: ProtocolErrorCode;
 }
 export const SYNTAX_PROTOCOL_VERSION: "syntax.plugin/1";
