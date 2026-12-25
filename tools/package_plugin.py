@@ -22,7 +22,7 @@ import rfc8785
 from jsonschema import Draft202012Validator, FormatChecker
 from validate_contracts import (
     load, parse_strict_bytes, semantic_errors,
-    publisher_binding_errors, publisher_digest_errors
+    publisher_binding_errors, publisher_digest_errors, PIN, HOST_API
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,6 +91,28 @@ def validate_project_before_build(project: Path) -> None:
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "manifest validation failed").strip()
         fail("local project validation failed: " + detail)
+
+
+def provenance_fields() -> dict:
+    fixture_path = ROOT / "contracts/fixtures/fixture-set.json"
+    fixture_raw = fixture_path.read_bytes()
+    fixture = parse_strict_bytes(fixture_raw, "fixture-set.json")
+    git_blob = hashlib.sha1(b"blob " + str(len(fixture_raw)).encode("ascii") + b"\\x00" + fixture_raw).hexdigest()
+    source_commit = os.environ.get("GITHUB_SHA")
+    if not source_commit:
+        try:
+            result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True)
+            source_commit = result.stdout.strip()
+        except Exception:
+            source_commit = None
+    return {
+        "sourceCommit": source_commit,
+        "contractSourceCommit": PIN,
+        "contractVersion": fixture["contractVersion"],
+        "hostApiVersion": HOST_API,
+        "fixtureSetVersion": fixture["version"],
+        "fixtureSetBlobSha": git_blob
+    }
 
 
 def canonical_inventory(manifest):
@@ -208,8 +230,11 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
             "publisherId": manifest["publisher"]["id"],
             "packageBytes": size,
             "packageSha256": digest,
+            **provenance_fields(),
             "signatureStatus": "TEST_PLACEHOLDER_NOT_A_SIGNATURE",
             "publisherTrust": "NOT_EVALUATED",
+            "hostTestStatus": "NOT_RUN",
+            "compatibilityStatus": "DRAFT_LOCAL_ONLY",
             "hostInstallable": False
         }
     except Exception:
@@ -413,8 +438,11 @@ def inspect_package(package: Path) -> dict:
         "packageSha256": hashlib.sha256(package.read_bytes()).hexdigest(),
         "manifestSha256": hashlib.sha256(manifest_raw).hexdigest(),
         "payloadInventorySha256": inventory_digest(manifest),
+        **provenance_fields(),
         "signatureStatus": signature_status,
         "publisherTrust": "NOT_EVALUATED",
+        "hostTestStatus": "NOT_RUN",
+        "compatibilityStatus": "DRAFT_LOCAL_ONLY",
         "hostInstallable": False,
         "inspectionStatus": "PASS_LOCAL_REFERENCE_INSPECTION"
     }
