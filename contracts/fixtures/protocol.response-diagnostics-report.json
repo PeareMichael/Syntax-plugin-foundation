@@ -1,0 +1,10 @@
+{
+  "protocol": "syntax.plugin/1",
+  "type": "response",
+  "id": "r-diagnostics-0001",
+  "ok": true,
+  "result": {
+    "reportId": "report-000001",
+    "presentation": "accepted"
+  }
+}
