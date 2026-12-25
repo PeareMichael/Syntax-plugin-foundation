@@ -236,6 +236,41 @@ def read_limited(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) ->
     return b"".join(chunks)
 
 
+def validate_eocd(package: Path) -> None:
+    raw = package.read_bytes()
+    if len(raw) < 22:
+        fail("truncated ZIP end-of-central-directory record")
+    offset = len(raw) - 22
+    if raw[offset:offset + 4] != b"PK\\x05\\x06":
+        fail("trailing data or truncated ZIP end-of-central-directory record")
+    disk, central_disk, disk_entries, total_entries, central_size, central_offset, comment_length = struct.unpack_from("<HHHHIIH", raw, offset + 4)
+    if comment_length != 0:
+        fail("ZIP archive comments are not permitted")
+    if disk != 0 or central_disk != 0 or disk_entries != total_entries:
+        fail("multi-disk ZIP archives are not permitted")
+    if total_entries == 0xffff or central_size == 0xffffffff or central_offset == 0xffffffff:
+        fail("ZIP64 archives are not permitted")
+    if central_offset + central_size != offset:
+        fail("central directory bounds or trailing-data check failed")
+    if offset >= 20 and raw[offset - 20:offset - 16] == b"PK\\x06\\x07":
+        fail("ZIP64 locator is not permitted")
+
+
+def has_zip64_extra(extra: bytes) -> bool:
+    offset = 0
+    while offset < len(extra):
+        if offset + 4 > len(extra):
+            fail("malformed ZIP extra field")
+        field_id, field_size = struct.unpack_from("<HH", extra, offset)
+        offset += 4
+        if offset + field_size > len(extra):
+            fail("malformed ZIP extra field length")
+        if field_id == 0x0001:
+            return True
+        offset += field_size
+    return False
+
+
 def inspect_package(package: Path) -> dict:
     package = package.resolve()
     if not package.is_file():
@@ -243,6 +278,7 @@ def inspect_package(package: Path) -> dict:
     package_size = package.stat().st_size
     if package_size > MAX_PACKAGE:
         fail("compressed package exceeds 25 MiB")
+    validate_eocd(package)
 
     try:
         archive = zipfile.ZipFile(package, "r")
@@ -262,6 +298,8 @@ def inspect_package(package: Path) -> dict:
             fail("explicit ZIP directory entries are not permitted")
 
         for info in infos:
+            if has_zip64_extra(info.extra):
+                fail("ZIP64 extra fields are not permitted")
             name = info.filename
             if not name.isascii() or "\\" in name or "\x00" in name or name.startswith("/") or ":" in name:
                 fail("unsafe or non-ASCII ZIP path: " + repr(name))
