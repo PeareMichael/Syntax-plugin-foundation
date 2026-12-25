@@ -1,0 +1,48 @@
+{
+  "fixtureSetId": "syntax.plugin-contract",
+  "version": "0.2.0-draft",
+  "status": "draft",
+  "contractId": "syntax.plugin-host",
+  "contractVersion": "0.2.0-draft",
+  "protocol": "syntax.plugin/1",
+  "schemas": [
+    "schemas/plugin-manifest.schema.json",
+    "schemas/plugin-protocol.schema.json",
+    "schemas/publisher-statement.schema.json",
+    "schemas/plugin-capability-catalogue.schema.json"
+  ],
+  "catalogue": "contracts/plugin-capabilities.json",
+  "positiveFixtures": [
+    "contracts/fixtures/manifest.valid-minimal.json",
+    "contracts/fixtures/protocol.request-panel.json",
+    "contracts/fixtures/protocol.request-storage-put.json",
+    "contracts/fixtures/protocol.response-health-summary.json",
+    "contracts/fixtures/protocol.error-permission-denied.json",
+    "contracts/fixtures/publisher-statement.shape-only.json",
+    "contracts/fixtures/protocol.request-diagnostics-report.json",
+    "contracts/fixtures/protocol.response-diagnostics-report.json",
+    "contracts/fixtures/protocol.event-lifecycle-start-diagnostics.json",
+    "contracts/fixtures/protocol.event-permission-changed-diagnostics.json"
+  ],
+  "negativeSchemaFixtures": [
+    "contracts/fixtures/manifest.invalid-unknown-field.json",
+    "contracts/fixtures/protocol.invalid-unknown-method.json",
+    "contracts/fixtures/publisher-statement.invalid-non-utc.json"
+  ],
+  "negativeSemanticFixtures": [
+    "contracts/fixtures/manifest.invalid-duplicate-capability-id.json",
+    "contracts/fixtures/manifest.invalid-api-range.json",
+    "contracts/fixtures/manifest.invalid-entry-not-in-inventory.json"
+  ],
+  "hostileArchiveCaseIndex": "contracts/fixtures/package.rejection-cases.json",
+  "hostileArchiveCaseCount": 44,
+  "binaryArchiveCorpus": "contracts/fixtures/hostile-zip-corpus/",
+  "binaryArchiveCorpusStatus": "generated-ephemeral-ci-not-persisted",
+  "notes": "Fixture files are test data, not signed or installable packages. The publisher statement fixture is shape-only and has no signature or trust.",
+  "jcsCanonicalizationVector": "contracts/fixtures/jcs-cross-language-vector.json",
+  "binaryArchiveCorpusGenerator": "tools/generate_hostile_zip_corpus.py",
+  "jcsReferenceVectors": "contracts/fixtures/jcs-reference-vectors.json",
+  "jcsReferenceVectorCount": 6,
+  "jcsNumberSerializationVectors": "contracts/fixtures/jcs-number-serialization-vectors.json",
+  "jcsNumberSerializationVectorCount": 26
+}
