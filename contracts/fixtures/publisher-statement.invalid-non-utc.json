@@ -1,0 +1,12 @@
+{
+  "format": "syntax-publisher-statement/1",
+  "pluginId": "org.example.syntax.sample",
+  "pluginVersion": "1.0.0",
+  "publisherId": "org.example.publisher",
+  "manifestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "payloadInventorySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "packageFormat": "syntax-plugin-zip/1",
+  "keyId": "test-fixture-key-not-real",
+  "createdAt": "2026-12-24T12:00:00+01:00",
+  "signatureAlgorithm": "Ed25519"
+}
