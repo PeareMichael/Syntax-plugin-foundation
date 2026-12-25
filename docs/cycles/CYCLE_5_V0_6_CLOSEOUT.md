@@ -25,7 +25,7 @@ This is a V0.6 Goal 1 candidate, not a production release, signed package, host-
 
 ## 2. V0.6 test evidence
 
-CI run [51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100), exact tested source commit `c15180040f932e2a6a00ef3ed3b2894c73c16fe4`:
+Final closeout CI run [51717618818](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717618818), exact tested source commit `4918b54dc024c48250e81c5383cb6094b2c3faa4` (following initial V0.6 candidate run [51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100)):
 
 | Test area | Result |
 |---|---|
