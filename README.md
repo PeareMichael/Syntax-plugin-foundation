@@ -78,3 +78,11 @@ node tools/syntax-plugin.mjs report ./my-syntax-plugin-test.zip --host-test-stat
 ```
 
 The report records the source commit, immutable contract pin, fixture-set blob SHA, package digest and host-test status. The local tool cannot mark a real host test as passed.
+
+Type-check the public TypeScript declarations:
+
+```sh
+npm run typecheck:sdk
+```
+
+The SDK's `toSafeDiagnostic(error)` helper maps recognised error codes to fixed safe messages. It never returns arbitrary host error text or stack traces, and it does not add a host logging/telemetry API.
