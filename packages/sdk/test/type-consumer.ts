@@ -33,3 +33,41 @@ const unsubscribe: () => void = client.onLifecycle(event => {
 
 client.dispose();
 void [panel, health, storage, write, diagnostic, protocol, unsubscribe];
+
+
+import type { PluginResponse } from "../src/index.js";
+
+const validSuccessResponse: PluginResponse = {
+  protocol: "syntax.plugin/1",
+  type: "response",
+  id: "type-check-success",
+  ok: true,
+  result: { stored: true }
+};
+const validFailureResponse: PluginResponse = {
+  protocol: "syntax.plugin/1",
+  type: "response",
+  id: "type-check-failure",
+  ok: false,
+  error: { code: "PERMISSION_DENIED", message: "Denied." }
+};
+
+// @ts-expect-error A success response must carry result, not error.
+const invalidSuccessResponse: PluginResponse = {
+  protocol: "syntax.plugin/1",
+  type: "response",
+  id: "type-check-invalid-success",
+  ok: true,
+  error: { code: "INTERNAL_ERROR", message: "Invalid." }
+};
+
+// @ts-expect-error A failure response must carry error, not result.
+const invalidFailureResponse: PluginResponse = {
+  protocol: "syntax.plugin/1",
+  type: "response",
+  id: "type-check-invalid-failure",
+  ok: false,
+  result: { stored: true }
+};
+
+void [validSuccessResponse, validFailureResponse, invalidSuccessResponse, invalidFailureResponse];
