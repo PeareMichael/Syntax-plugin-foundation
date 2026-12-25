@@ -28,12 +28,35 @@ const HEALTH_STATES = new Set(["ok", "degraded", "unavailable", "unknown"]);
 
 export const SYNTAX_PROTOCOL_VERSION = PROTOCOL;
 
+const SAFE_DIAGNOSTIC_MESSAGES = Object.freeze({
+  INVALID_MESSAGE: "The message was invalid.",
+  UNSUPPORTED_PROTOCOL: "The protocol version is not supported.",
+  UNKNOWN_METHOD: "The requested method is not supported.",
+  INVALID_PARAMS: "The request parameters are invalid.",
+  PERMISSION_DENIED: "The required capability is not granted.",
+  PLUGIN_DISABLED: "The plugin is disabled.",
+  SESSION_CLOSED: "The plugin session is closed.",
+  REQUEST_TIMEOUT: "The host did not respond before the request deadline.",
+  RESOURCE_LIMIT: "The request exceeded a resource limit.",
+  STORAGE_QUOTA_EXCEEDED: "The private-storage quota was exceeded.",
+  SCHEMA_MISMATCH: "The plugin data schema is incompatible.",
+  HOST_UNAVAILABLE: "The host is unavailable.",
+  INTERNAL_ERROR: "An internal plugin or host error occurred."
+});
+
 export class SyntaxPluginError extends Error {
   constructor(code, message) {
     super(typeof message === "string" && message.length ? message : code);
     this.name = "SyntaxPluginError";
     this.code = ERROR_CODES.has(code) ? code : "INTERNAL_ERROR";
   }
+}
+
+export function toSafeDiagnostic(error) {
+  const code = error instanceof SyntaxPluginError && ERROR_CODES.has(error.code)
+    ? error.code
+    : "INTERNAL_ERROR";
+  return Object.freeze({ code, message: SAFE_DIAGNOSTIC_MESSAGES[code] });
 }
 
 function isRecord(value) {
