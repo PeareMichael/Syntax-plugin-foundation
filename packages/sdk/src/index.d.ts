@@ -28,14 +28,21 @@ export interface PluginRequest {
   params: Record<string, unknown>;
 }
 
-export interface PluginResponse {
-  protocol: "syntax.plugin/1";
-  type: "response";
-  id: string;
-  ok: boolean;
-  result?: Record<string, unknown>;
-  error?: { code: ProtocolErrorCode; message: string };
-}
+export type PluginResponse =
+  | {
+      protocol: "syntax.plugin/1";
+      type: "response";
+      id: string;
+      ok: true;
+      result: Record<string, unknown>;
+    }
+  | {
+      protocol: "syntax.plugin/1";
+      type: "response";
+      id: string;
+      ok: false;
+      error: { code: ProtocolErrorCode; message: string };
+    };
 
 export interface PluginLifecycleEvent {
   protocol: "syntax.plugin/1";
