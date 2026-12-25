@@ -14,6 +14,17 @@ Read [docs/GOAL_1_FIVE_CYCLE_PLAN.md](docs/GOAL_1_FIVE_CYCLE_PLAN.md) for the ac
 
 The practical target is create → validate → package → install for testing → run → diagnose → stop/remove. Real installation and execution inside SYNTAX depend on the host test-install path owned by Device 1.
 
+## Current verified status — V0.6 candidate
+
+**All five local improve-and-test cycles are complete. Goal 1 itself remains INCOMPLETE** because Device 1 has not yet supplied the real host test-install/runtime/admission path. The latest full local gate passed: [CI run 51717367100](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/51717367100), 59 tests passed, 0 failed, plus strict TypeScript, contract/fixture, package and handoff checks.
+
+- [Cycle 5 / V0.6 closeout](docs/cycles/CYCLE_5_V0_6_CLOSEOUT.md)
+- [Compatibility matrix](docs/COMPATIBILITY_MATRIX.md)
+- [Device 2 → Device 1 host handoff](docs/DEVICE_2_HOST_HANDOFF.md)
+- [One-command verification gate](docs/GOAL_1_VERIFICATION.md)
+
+The real install/start/interact/diagnose/stop/remove acceptance remains **BLOCKED — Device 1 dependency**. No placeholder-signed package is installable, and no production signing or host installation has been performed.
+
 **Operating mode:** routine technical and sequencing decisions are automated within the approved Goal 1 scope. The user is interrupted only for essential missing input, genuine blockers, or explicit approval gates. The plan requires small usable versions, continuous testing, evidence-led priorities, independent two-device progress and verified evidence before each cycle closes.
 
 The canonical two-device coordination plan is maintained in [PeareMichael/Syntax](https://github.com/PeareMichael/Syntax/blob/coordination/two-device-development-system/docs/coordination/TWO_DEVICE_DEVELOPMENT_SYSTEM.md). That host-repository document is authoritative for both devices.
@@ -32,7 +43,7 @@ No plugin code is trusted merely because it is stored in this repository.
 
 ## Local authoring quick start
 
-The first Device 2 SDK/tooling slice is under development on the dedicated `device-2/*` branches.
+The V0.6 candidate is implemented on the dedicated `device-2/pf-0-baseline-sdk-foundation` branch. `main` has not been changed.
 
 Install the pinned Python validation dependencies:
 
