@@ -63,3 +63,18 @@ node tools/syntax-plugin.mjs inspect ./my-syntax-plugin-test.zip
 ```
 
 **Important:** the placeholder signature is 64 zero bytes, not a real signature. The inspector explicitly reports the package as untrusted and not host-installable. No signing keys, publisher trust or Android installation are involved. See [Package Build & Inspection](docs/PACKAGING_AND_INSPECTION.md).
+
+Create the generic SDK demonstration template:
+
+```sh
+node tools/syntax-plugin.mjs create --template foundation-demo --out ./foundation-demo
+node tools/syntax-plugin.mjs validate ./foundation-demo
+```
+
+Generate a machine-readable compatibility/provenance report for a local package:
+
+```sh
+node tools/syntax-plugin.mjs report ./my-syntax-plugin-test.zip --host-test-status blocked --blocker "Device 1 host test-install path is not available"
+```
+
+The report records the source commit, immutable contract pin, fixture-set blob SHA, package digest and host-test status. The local tool cannot mark a real host test as passed.
