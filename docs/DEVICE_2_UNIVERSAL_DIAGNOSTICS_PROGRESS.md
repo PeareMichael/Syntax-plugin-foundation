@@ -1,6 +1,6 @@
 # SYNTAX Universal Diagnostics — Device 2 progress checkpoint
 
-**Status:** IMPLEMENTATION STARTED — local verification and packaging still pending  
+**Status:** LOCAL CANDIDATE TESTED — full regression and packaging pending  
 **Repository:** `PeareMichael/Syntax-plugin-foundation`  
 **Task branch:** `device-2/diagnostics-test-prep`  
 **Source checkpoint:** `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4`  
@@ -24,14 +24,14 @@
 
 ## Verification still pending
 
-- [ ] Execute `node --test tools/test/universal-diagnostics.test.js` against the repository's actual workspace-installed SDK.
+- [x] Execute `node --test tools/test/universal-diagnostics.test.js` in an isolated local workspace using the exact committed candidate source, test file and fetched SDK implementation: **9 passed, 0 failed**.
 - [ ] Execute `npm run verify:goal1` once after the candidate test suite is ready.
 - [ ] Run full pinned contract semantic validation and package-tool validation.
 - [ ] Build and inspect a deterministic **test-only placeholder** package; record package SHA-256 and provenance.
 - [ ] Attach exact CI workflow URL and pass/fail totals.
 - [ ] Complete Device 1 integration handoff.
 
-The GitHub Actions workflow lookup for source checkpoint `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` returned no run for either push or pull-request events. Therefore no CI pass is claimed. Local schema-shape checking and JavaScript syntax checking are preliminary checks only, not the full repository verification gate.
+The GitHub Actions workflow lookup for source checkpoint `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` returned no run for either push or pull-request events. Therefore no CI pass is claimed. The focused local test run exercised the exact committed plugin source and SDK implementation in an isolated workspace; it is not the full repository regression gate.
 
 ## Host gate — still blocked
 
