@@ -166,3 +166,19 @@ The SDK now replaces all subscription setup failures with the fixed message `tra
 - CI continues to report host test **BLOCKED** and `hostInstallable=false`.
 
 The implementation-only commit briefly ran against the previous assertion before the follow-up test commit was pushed; that intermediate run failed on the now-obsolete expected error text. The final exact test commit above passes the complete verification workflow.
+
+
+## 12. Calendar-valid health-summary timestamps — 26 December 2026
+
+The existing health-summary timestamp check required a UTC ISO-shaped string and a finite `Date.parse()` result. JavaScript normalizes some impossible calendar dates rather than rejecting them (for example, `2026-02-30T03:00:00Z`), so a malformed host response could pass the SDK's timestamp validation.
+
+The SDK now round-trips the parsed timestamp's year/month/day/hour/minute/second fields against the original timestamp prefix. This retains UTC-only and fractional-second support while rejecting impossible calendar dates. A regression case for 30 February 2026 was added to the existing malformed health-summary test set.
+
+- Implementation commit: `ce1265e627b0af24acd883ba378bdb5182a5ab19`.
+- Regression-test commit: `731198b79b7640efdd1a680100ef810c5ed5abed`.
+- Exact full verification: [GitHub Actions run 52006922341](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52006922341) — SUCCESS on the exact regression-test commit.
+- Full repository suite: **71 passed, 0 failed, 0 skipped**; health-summary validation test `ok 15` passed.
+- SDK type-check, Python and Ajv contract validation, deterministic hostile ZIP corpus generation, Commons Compress structural probe, deferred package checks, starter smoke, package smoke and local handoff verification passed.
+- CI still reports `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`.
+
+No protocol, schema, transport contract, Device 1 code or V0.6 baseline was changed. This is SDK response validation only, not proof of a real host response or host integration.
