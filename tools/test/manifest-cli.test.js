@@ -186,7 +186,7 @@ test("CLI rejects unknown template names before creating output", async () => {
     const project = path.join(temp, "unknown");
     const result = spawnSync(process.execPath, [CLI, "create", "--template", "canonical-self-test", "--out", project], { cwd: ROOT, encoding: "utf8" });
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Template must be minimal or foundation-demo/);
+    assert.match(result.stderr, /Template must be universal, minimal \\(legacy alias\\) or foundation-demo/);
     await assert.rejects(access(project));
   } finally {
     await rm(temp, { recursive: true, force: true });
