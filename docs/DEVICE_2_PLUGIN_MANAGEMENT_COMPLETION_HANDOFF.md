@@ -165,3 +165,8 @@ At the latest recorded checkpoint (`7e452c004c7d8db23fcb14c99b60ce6625ea9dc4)):
 - Keep the task PR in draft and do not merge. No signing, publisher enrolment, device installation, release, publication or deployment is authorised.
 
 This task branch is an explicitly authorised implementation workstream beneath this overall handoff. Continue it without changing the immutable contract snapshot or Device 1 branches.
+
+
+## 11. Live status supersession — 26 December 2026
+
+The historical Universal Diagnostics checkpoint in §10 is retained as a record of the earlier state. Its pending-verification statements are superseded by the current live evidence and branch separation recorded in [Device 2 Plugin Management live status](DEVICE_2_PLUGIN_MANAGEMENT_STATUS_2026-12-26.md). That status record distinguishes the diagnostics CI run (68 passed) from the separate SDK regression CI run (71 passed), records the corrected draft PR #1 description, and documents that this handoff branch itself still contains no runnable SDK/package test project. Do not infer that either other branch's CI was run on this branch. Host integration remains blocked pending Device 1's accepted compatible production API and controlled test-install evidence.
