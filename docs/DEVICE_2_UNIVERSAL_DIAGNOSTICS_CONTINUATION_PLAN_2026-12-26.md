@@ -125,3 +125,59 @@ Until then, keep Phase D2-1 to D2-4 host-independent and mark host execution **B
 Device 2 plugin-side work is ready for host handoff when the source audit and targeted tests pass, the pinned manifest/schema and semantic checks pass, the test-only package is reproducible and correctly labelled unsigned/untrusted/not installable, and the handoff evidence is read-back verified.
 
 This completion means **plugin-side candidate ready for a compatible host test**. It does not mean SYNTAX PMS is production-complete, Universal Diagnostics is installed, or host integration/device acceptance has passed.
+
+
+## 7. Diagnostics foundation template, system-test execution and GitHub reporting
+
+This section clarifies and supersedes any narrower interpretation in Sections 3–5 that Universal Diagnostics only submits a report for display. The intended deliverable is a reusable diagnostics foundation that can execute approved tests against the SYNTAX system, aggregate outcomes and produce a trustworthy report.
+
+### 7.1 Responsibilities and execution boundary
+
+- Universal Diagnostics is the user-facing orchestrator and reusable test-profile/template package.
+- It may execute bounded plugin-local self-checks within its sandbox.
+- PMS/host internals must be tested through a narrow, host-owned Diagnostics Test Provider. The provider executes named allowlisted probes using host adapters; it does not expose arbitrary host objects, files, logs, shell, browser state or unrestricted APIs to the plugin.
+- Proposed operation: `diagnostics.tests.run`, scoped to approved suite/case IDs, maximum run duration, resource budget and explicit run mode. This is a proposed contract addition, not part of the currently pinned API 1.1.0 production contract. Device 1 must review the threat/privacy model and explicitly accept a compatible contract before this is implemented as a production capability.
+- Keep `diagnostics.report.present` as a separate presentation operation. Presentation does not itself execute tests.
+- Default suites should be selectable and individually reportable: PMS records/persistence; manifest/schema; package admission/archive integrity; publisher trust; capability grants/denials/revocation; installation/update/rollback/removal; runtime/session/broker; timeout/cancellation; report privacy/presentation; and existing browser/updater regression. A suite is BLOCKED if its host component does not exist yet.
+- Read-only probes are the default. Mutating, destructive, networked or state-changing tests require a separate explicit user confirmation and a defined rollback/cleanup path.
+- Never claim that local fake-transport tests are host integration tests. Local tests and real host-provider tests must be separate suites and separate evidence categories.
+
+### 7.2 Test results and canonical report
+
+Each test case must produce a bounded structured result: stable case ID, PASS / FAIL / BLOCKED / NOT RUN, duration, fixed safe error code and opaque evidence reference. No implicit pass; unavailable or skipped tests are not passes.
+
+The host owns canonical report validation, sanitisation, assembly and persistence. The plugin requests report presentation and receives only an opaque report ID and accepted acknowledgement. The canonical report includes:
+- schema/report/run IDs and timestamp;
+- app/PMS/host API/contract/plugin/test-profile versions;
+- explicit suite and case scope with PASS / FAIL / BLOCKED / NOT RUN counts;
+- verified source/build/commit identifiers when available;
+- safe failure codes, durations and opaque evidence references/digests;
+- separate evidence classes for plugin-local tests, host-runtime tests, CI and owner-device acceptance.
+
+Exclude tokens, credentials, signing keys, personal data, unique device identifiers, raw logs, stack traces, private paths, browser data, report payloads and arbitrary plugin-supplied claims. The host independently supplies and validates its own version/build metadata.
+
+### 7.3 GitHub reporting decision
+
+**Universal Diagnostics must not upload directly to GitHub.** No GitHub token, repository write permission or arbitrary network access is added to the plugin.
+
+- Default: the host retains the full canonical report locally and presents it in SYNTAX.
+- Optional first increment: a separate PMS host-side GitHub Reporting Connector, explicitly connected and authorised by the user, publishes a sanitised GitHub Check Run summary (PASS / FAIL / BLOCKED counts, tested commit and safe summary). The selected repository and commit/PR context are host-validated.
+- Optional later increment: publishing the full sanitised JSON report to a dedicated diagnostics report branch/path. This requires a separately accepted GitHub App permission design (including repository Contents write), strict allowlisting, redaction, retention, audit logging and explicit per-report confirmation. It must never silently commit to a source branch, open issues or modify pull requests.
+- Reporting is independent of test execution: GitHub export failure must not change the test result or cause an automatic rerun.
+- GitHub credentials remain in the host-side connector and are never passed to the plugin. Apply least-privilege token permissions as documented by GitHub: [workflow permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and [secure-use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
+
+### 7.4 Device 2 continuation tasks
+
+- [ ] Audit current candidate against the reusable orchestrator/template role; preserve existing bounded request client and local test coverage.
+- [ ] Define versioned test-profile, suite and case-result schemas with explicit status semantics.
+- [ ] Add a plugin-side adapter for requesting the proposed host test provider only after the host contract is accepted; until then, keep a mock interface clearly marked local/simulated.
+- [ ] Add local tests for selection, bounded request, malformed/oversized results, duplicate/late response, cancellation and safe error mapping.
+- [ ] Add fixtures for PASS, FAIL, BLOCKED and NOT RUN, permission denial/revocation, timeout and closed session.
+- [ ] Define canonical report schema and privacy test vectors; host remains authoritative for canonical report assembly.
+- [ ] Define the GitHub reporting connector interface as host-owned documentation only; do not add GitHub capability, credentials or direct upload code to the plugin.
+- [ ] Keep package validation unsigned/untrusted/test-only until Device 1 supplies the accepted trust and installer path.
+- [ ] Handoff test profiles, schemas, fixtures and expected host-provider contract to Device 1.
+
+### 7.5 Dependency gates
+
+Real PMS system tests remain blocked until Device 1 supplies the accepted Diagnostics test-provider contract, implemented host adapters, real package admission/trust, runtime/broker enforcement and host report storage/presentation. GitHub Check Run export remains blocked until a separate host-side connector, account connection, permission model and explicit user authorisation exist.
