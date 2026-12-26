@@ -150,3 +150,19 @@ A focused SDK-only regression test now verifies the already-declared protocol er
 - Workflow retained `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`.
 
 This test covers only the SDK's handling of a host-delivered timeout response. It does **not** choose who owns the deadline, add an SDK timer, define cancellation/late-response semantics, or prove a real host transport. Those questions remain for joint resolution against an accepted Device 1 host contract. No protocol, schema, transport interface, production runtime or V0.6 source was changed.
+
+
+## 11. Subscription setup exception redaction — 26 December 2026
+
+A review of the constructor failure path found that `createPluginClient()` included the original `transport.subscribe()` exception message in its public `TypeError`. This contradicted the SDK's bounded-diagnostic boundary: a transport implementation could supply private or arbitrarily long exception text.
+
+The SDK now replaces all subscription setup failures with the fixed message `transport subscription failed.` The regression assertion supplies a long private-detail string and verifies that neither that detail nor its repeated secret marker is present in the surfaced error. The invalid unsubscribe-handle path is checked against the same fixed message. No protocol, transport signature or host behaviour was changed.
+
+- Implementation commit: `00e3059e2eddce4efc1ec3357e2f930478cb595e`.
+- Regression assertion commit: `7b9d2963d89c5ef4e8072aede98cdf4eeeb26c3b`.
+- Exact full verification: [GitHub Actions run 52005013048](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52005013048) — SUCCESS on the exact regression-test commit.
+- SDK type-check passed; full repository suite **71 passed, 0 failed, 0 skipped**; the updated case is explicitly `ok 30`.
+- Python contract/semantic validation, independent Ajv validation, hostile ZIP generation and structural probe, deferred package checks, local handoff verifier, starter smoke and package smoke all passed.
+- CI continues to report host test **BLOCKED** and `hostInstallable=false`.
+
+The implementation-only commit briefly ran against the previous assertion before the follow-up test commit was pushed; that intermediate run failed on the now-obsolete expected error text. The final exact test commit above passes the complete verification workflow.
