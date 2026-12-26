@@ -7,6 +7,7 @@ real report, publish anything, or establish acceptance by Device 1.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,12 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs/contracts/diagnostics-report-v1.schema.json"
 FIXTURES = ROOT / "docs/contracts/fixtures/diagnostics-report-v1"
+SENSITIVE_TEXT = re.compile(
+    r"https?://|\\bwww\\.|\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b|"
+    r"\\bBearer\\s+\\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
+    r"(?:^|[\\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\\s])",
+    re.IGNORECASE,
+)
 
 
 def load_json(path: Path):
@@ -24,6 +31,18 @@ def load_json(path: Path):
 
 def semantic_errors(report: dict) -> list[str]:
     errors: list[str] = []
+
+    def inspect_strings(value, location="$"):
+        if isinstance(value, str) and SENSITIVE_TEXT.search(value):
+            errors.append(f"prohibited sensitive text at {location}")
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                inspect_strings(item, f"{location}[{index}]")
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                inspect_strings(item, f"{location}.{key}")
+
+    inspect_strings(report)
     recent = report["recentErrors"]
     summary = report["sections"]["errors"]
     if summary["recentCount"] != len(recent):
@@ -65,6 +84,7 @@ def main() -> int:
         "invalid-raw-log.json",
         "invalid-unknown-field.json",
         "invalid-overview-detail-leak.json",
+        "invalid-redaction-claims.json",
     )
 
     for name in valid_names:
@@ -87,7 +107,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
