@@ -113,3 +113,14 @@ A follow-up review found that the SDK constructor forwarded `transport.subscribe
 - The separate implementation-only commit's first run failed because the previous assertion still expected the old detailed message. The test commit updated that expectation and the complete workflow passed on the exact test commit.
 
 **SEC-11 status: RESOLVED — DEVICE 2 SDK BOUNDARY.** This does not resolve host-side logging/redaction or establish host integration. Host-only acceptance items in this review remain open/unverified.
+
+
+## 9. Health-summary calendar date validation — 26 December 2026
+
+The SDK previously relied on `Date.parse()` after checking an ISO-shaped UTC timestamp. JavaScript accepts and normalizes some impossible calendar dates, so this was insufficient to reject malformed host response timestamps. The SDK now compares the parsed UTC date/time prefix back to the original prefix and rejects normalized values. The regression suite includes `2026-02-30T03:00:00Z`.
+
+- Implementation: `ce1265e627b0af24acd883ba378bdb5182a5ab19`.
+- Regression test: `731198b79b7640efdd1a680100ef810c5ed5abed`.
+- Exact full CI: [52006922341](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52006922341) — SUCCESS; **71 passed, 0 failed, 0 skipped**.
+
+**SDK response-validation gap closed.** This does not establish that a real host emits truthful timestamps, nor does it resolve any host-side security responsibility. The pinned protocol/schema and V0.6 baseline remain unchanged.
