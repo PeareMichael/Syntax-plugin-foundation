@@ -510,10 +510,12 @@
       "then": {
         "properties": {
           "plugins": {
-            "maxItems": 0
+            "maxItems": 0,
+            "type": "array"
           },
           "recentErrors": {
-            "maxItems": 0
+            "maxItems": 0,
+            "type": "array"
           }
         }
       }
