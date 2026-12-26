@@ -22,7 +22,7 @@
     },
     "reportId": {
       "type": "string",
-      "minLength": 14,
+      "minLength": 13,
       "maxLength": 72,
       "pattern": "^report-[A-Za-z0-9_-]{6,64}$"
     },
