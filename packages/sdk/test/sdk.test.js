@@ -426,7 +426,7 @@ test("dispose completes local cleanup when transport unsubscribe throws", async 
   assert.deepEqual(lifecycleEvents, []);
   assert.deepEqual(violations, [
     "transport-unsubscribe-error",
-    "malformed-or-unknown-lifecycle-event"
+    "lifecycle-event-outside-active-session"
   ]);
 });
 
