@@ -20,7 +20,8 @@
       "currentVersion": "2.4.1",
       "state": "current",
       "lastCheckedAt": "2026-12-26T22:00:00Z",
-      "verificationState": "verified"
+      "verificationState": "verified",
+      "availableVersion": null
     },
     "pluginRuntime": {
       "supportState": "supported",
