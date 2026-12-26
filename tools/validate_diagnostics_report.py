@@ -56,6 +56,12 @@ def semantic_errors(report: dict) -> list[str]:
     if severity_total != summary["recentCount"]:
         errors.append("severityCounts must sum to recentCount")
 
+    runtime_counts = report["sections"]["pluginRuntime"]["counts"]
+    if runtime_counts["installed"] < len(report["plugins"]):
+        errors.append("plugin list cannot exceed installed plugin count")
+    if runtime_counts["installed"] < sum(runtime_counts[key] for key in ("enabled", "disabled", "failed")):
+        errors.append("plugin state counts cannot exceed installed plugin count")
+
     plugin_ids = [plugin["pluginId"] for plugin in report["plugins"]]
     if len(plugin_ids) != len(set(plugin_ids)):
         errors.append("plugin records must have unique pluginId values")
