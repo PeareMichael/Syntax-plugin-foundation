@@ -105,18 +105,29 @@ The full five-cycle local verification is complete. Goal 1 itself remains **INCO
 
 | Field | Value |
 |---|---|
-| Status | **Implementation started; local verification/package pending** |
+| Status | **DEVICE 2 PLUGIN-SIDE CANDIDATE VERIFIED; SYNTAX HOST TEST BLOCKED** |
 | Task branch | `device-2/diagnostics-test-prep` |
-| Source checkpoint | `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` |
+| Verified source/test/tooling commit | `fd6046f8bc61c5bd690c96117f9f627fb7547edb` |
+| Full verification | [GitHub Actions run 52001716871](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52001716871) — SUCCESS |
+| SDK/CLI/package/example/handoff tests | 68 passed, 0 failed, 0 skipped |
+| Diagnostics candidate tests | 9 SIMULATED / LOCAL ONLY tests passed |
 | Plugin ID | `org.example.syntax.universal-diagnostics` (development placeholder) |
 | Publisher ID | `org.example.syntax.development` (not enrolled or trusted) |
-| Version | `0.1.0` |
-| Requested capability | `diagnostics.report.present` v1 only |
-| Contract / fixture | `syntax.plugin-host 0.2.0-draft`; fixture blob `6cd090451842b570551f11acedbfa0e1605712de` |
-| Source payload SHA-256 | `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd` |
-| Local preliminary checks | Node syntax check PASS; manifest schema-shape check PASS |
-| Focused test suite / full regression gate | **PENDING — no CI run returned for this task checkpoint** |
-| Test-only package / digest | **PENDING** |
-| Host install and lifecycle | **BLOCKED — Device 1 runtime, bridge, admission and trust dependencies** |
+| Version / capability | `0.1.0`; `diagnostics.report.present` v1 only |
+| Contract pin | `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f` |
+| Contract / API | `syntax.plugin-host 0.2.0-draft`; host API `1.1.0` |
+| Fixture blob | `6cd090451842b570551f11acedbfa0e1605712de` |
+| Test-only package SHA-256 | `29e442ae0d50998cc2ce74aa6f90ec1fac45d21a275522a3d5c8e884f7362c5e` |
+| Deterministic package reproduction | PASS — byte-identical across separate output directories |
+| Signature / trust / host installable | `TEST_PLACEHOLDER_NOT_A_SIGNATURE` / `NOT_EVALUATED` / `false` |
+| Real host install and lifecycle | **BLOCKED — Device 1 dependency** |
 
-The candidate is not a host-installable plugin. Fake-transport tests are simulated/local only; no signature, publisher trust or host compatibility is claimed. See `docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md` for the detailed checklist and next action.
+The candidate is complete for Device 2 local test preparation and test-only packaging. The package is generated transiently and removed after CI verification; it is not signed, trusted, installable or approved for installation. Fake-transport tests remain simulated only. See [the full diagnostics candidate closeout](DEVICE_2_UNIVERSAL_DIAGNOSTICS_CLOSEOUT_2026-12-26.md).
+
+## Device 1 latest host and contract recheck — 26 December 2026
+
+- Experimental runtime branch `work/syntax-android-plugin-runtime-isolation-v0.1` head: `719b7a63dee753a28fc62eedc24fbc1372286c9a`; [no-emulator CI run 52000650391](https://github.com/PeareMichael/Syntax/actions/runs/52000650391) passed JVM unit tests and instrumentation-source compilation.
+- Runtime components now exist on an experimental branch, including AndroidX JavaScriptSandbox, broker/session, lifecycle, ZIP admission and publisher-trust primitives. They are not a production host handoff: the composition root and installer/consent path are not wired into the app; default activation rejects packages without trusted admission; the AndroidX JavaScriptEngine dependency is alpha; device and hostile-script validation remain outstanding.
+- Contract reconciliation branch `device-1/plugin-contract-reconciliation-2026-12-26` head: `7edd3331473f76f55c4aa02b848b81b4951a19e8`. Its proposal explicitly retains host `0.1.0-draft` / API `1.0.0` and does not accept migration to Device 2's immutable `0.2.0-draft` / API `1.1.0` pin. Draft PR [#20](https://github.com/PeareMichael/Syntax/pull/20) remains unmerged.
+- Therefore Device 2 host adapter and real host tests remain blocked. Do not treat experimental runtime source, JVM simulator tests or fake transport as accepted host API/device evidence.
+
