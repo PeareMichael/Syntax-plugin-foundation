@@ -186,6 +186,8 @@ test("CONTRACT REFERENCE / SIMULATED: malformed, non-UTC, future or non-positive
   const cases = [
     { approvedAt: "not-a-date" },
     { expiresAt: "not-a-date" },
+    { approvedAt: "2026-02-31T23:39:00Z" },
+    { expiresAt: "2026-12-26T24:00:00Z" },
     { approvedAt: "2026-12-26T23:39:00+00:00" },
     { approvedAt: "2026-12-26T23:41:00Z" },
     { expiresAt: "2026-12-26T23:39:00Z" }
