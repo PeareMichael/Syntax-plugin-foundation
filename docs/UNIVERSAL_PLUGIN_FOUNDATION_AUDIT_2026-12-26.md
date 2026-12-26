@@ -151,3 +151,18 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 ## Remaining critical-path gate
 
 The reusable template, plugin-side SDK tests, Diagnostics report schema, publisher interface proposal and fake-adapter tests are complete to the current Device 2 draft boundary. The shortest safe next action is Device 1 review/acceptance of the host report schema, local persistence, consent receipt, allowlisted destination and secure credential-store interfaces. Until that happens, do not implement a real host adapter, invoke a provider, alter the immutable contract snapshot, or claim cross-device acceptance.
+
+
+## Device 2 publisher hardening and CI recovery — 26 December 2026
+
+- Starting checkpoint requested: `b72ebefb14c115bb5ba6372767484f98b8fb4026`; the branch had advanced through follow-up commits and was reconciled against the actual PR/branch head before changes.
+- The initial CI run **52026700465** failed in the complete Goal 1 suite: **90 passed, 1 failed**. Python Draft 2020-12/semantic validation, report schema/privacy fixtures, independent Ajv, hostile ZIP structural probe and deferred package/streaming checks had all passed. The sole failure was the publisher fake's Windows-path privacy matcher not rejecting a Windows path in plugin display-name text.
+- The failure was repaired by aligning the fake publisher's Windows-path matcher with the existing privacy validator. Repair commit: `406aa7b3ef9377501ee11cb1b23de7c2b6d28447`.
+- The corrected UTC consent timestamp matcher from commit `b72ebefb14c115bb5ba6372767484f98b8fb4026` was also retained and read-back verified.
+- Follow-up CI run **52026724273** on exact branch/PR head `406aa7b3ef9377501ee11cb1b23de7c2b6d28447` completed **SUCCESS**. Complete Goal 1 suite: **91 tests, 91 passed, 0 failed**. Python report checks, independent Ajv, hostile ZIP structural checks, deferred package/streaming checks, Universal Plugin Foundation generation/package/inspection, Universal Diagnostics generation and deterministic package reproduction all passed.
+- CI output explicitly preserves `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, `publisherTrust=NOT_EVALUATED`, `hostTestStatus=BLOCKED`, and `hostInstallable=false`. Diagnostics package digest remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`.
+- PR #4 remains open, draft and unmerged. Device 1 host integration remains blocked pending accepted host interfaces and executable host test route. No APK build/signing/install, real publisher/provider call, merge, publication or release was performed.
+
+## Next bounded Device 2 action
+
+Continue the reusable Universal Plugin Foundation template's host-independent conformance review. Prioritise concrete template/SDK lifecycle, capability-denial, bounded messaging and conformance gaps; keep reference Diagnostics and the independent non-Diagnostics example as consumers of the same template. Reconcile each change against CI and read-back evidence. Do not invent Device 1 APIs or expand scope beyond the accepted foundation.
