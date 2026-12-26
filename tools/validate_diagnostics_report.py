@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs/contracts/diagnostics-report-v1.schema.json"
 FIXTURES = ROOT / "docs/contracts/fixtures/diagnostics-report-v1"
 SENSITIVE_TEXT = re.compile(
-    r"https?://|\\bwww\\.|\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b|"
-    r"\\bBearer\\s+\\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
-    r"(?:^|[\\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\\s])",
+    r"https?://|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|"
+    r"\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
+    r"(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])",
     re.IGNORECASE,
 )
 
