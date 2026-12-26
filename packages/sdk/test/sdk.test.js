@@ -114,6 +114,28 @@ test("host error codes are preserved and unknown codes become INTERNAL_ERROR", a
   await assert.rejects(second, error => error.code === "INTERNAL_ERROR");
 });
 
+test("a host-delivered REQUEST_TIMEOUT rejects only its correlated request with bounded diagnostics", async () => {
+  const h = harness();
+  h.start();
+  const pending = h.client.presentPanel({ title: "Deadline", body: "Host response" });
+  const requestId = h.sent[0].id;
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: requestId, ok: false,
+    error: { code: "REQUEST_TIMEOUT", message: "host-specific timeout detail" }
+  });
+  await assert.rejects(pending, error => {
+    assert.equal(error.code, "REQUEST_TIMEOUT");
+    const diagnostic = toSafeDiagnostic(error);
+    assert.deepEqual(diagnostic, {
+      code: "REQUEST_TIMEOUT",
+      message: "The host did not respond before the request deadline."
+    });
+    assert.equal(JSON.stringify(diagnostic).includes("host-specific"), false);
+    return true;
+  });
+  assert.equal(h.client.outstandingRequestCount, 0);
+});
+
 test("lifecycle.stop closes the session and rejects pending work", async () => {
   const h = harness();
   h.start();
