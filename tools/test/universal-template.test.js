@@ -102,3 +102,58 @@ test("LOCAL GENERATOR: unknown or duplicate capability declarations are rejected
     await rm(temporary, { recursive: true, force: true });
   }
 });
+
+
+test("LOCAL GENERATOR: an independent non-Diagnostics Foundation Demo uses the same universal template", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "syntax-universal-foundation-demo-"));
+  const project = path.join(temporary, "foundation-demo");
+  const source = path.join(ROOT, "templates/foundation-demo/plugin/main.js");
+  const capabilities = JSON.stringify([
+    {
+      id: "ui.panel.present",
+      version: 1,
+      reason: "Present the bounded local foundation demonstration result."
+    },
+    {
+      id: "storage.private",
+      version: 1,
+      reason: "Use a temporary plugin-private record for the local round-trip demonstration."
+    },
+    {
+      id: "health.summary.read",
+      version: 1,
+      reason: "Read the coarse privacy-filtered health summary for the local demonstration."
+    }
+  ]);
+
+  try {
+    const created = run([
+      "create", "--template", "universal",
+      "--id", "org.example.syntax.foundation-demo",
+      "--name", "SYNTAX Foundation Demo",
+      "--description", "Independent non-Diagnostics example generated from the universal foundation.",
+      "--publisher-id", "org.example.syntax.development",
+      "--publisher-name", "SYNTAX Development Placeholder",
+      "--entry-source", source,
+      "--capabilities-json", capabilities,
+      "--out", project
+    ]);
+    assert.equal(created.status, 0, created.stderr || created.stdout);
+
+    const manifest = JSON.parse(await readFile(path.join(project, "manifest.json"), "utf8"));
+    assert.equal(manifest.id, "org.example.syntax.foundation-demo");
+    assert.deepEqual(manifest.requestedCapabilities, JSON.parse(capabilities));
+    assert.equal(manifest.entry, "plugin/main.js");
+    assert.equal(manifest.files.length, 1);
+    assert.equal(
+      await readFile(path.join(project, "plugin/main.js"), "utf8"),
+      await readFile(source, "utf8")
+    );
+
+    const validated = run(["validate", project]);
+    assert.equal(validated.status, 0, validated.stderr || validated.stdout);
+    assert.match(validated.stdout, /RESULT: PASS/);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+});
