@@ -19,7 +19,8 @@
 - [x] Validates the acknowledgement shape and opaque report ID; does not expose report contents.
 - [x] Maps permission denial to `denied` and other errors to `unavailable` using SDK fixed safe diagnostic messages.
 - [x] Adds nine **SIMULATED / LOCAL ONLY** tests covering one-request behaviour, detail levels, least capability, success response, permission denial, lifecycle closure, revocation, timeout mapping, malformed/hostile responses, error redaction and invalid input.
-- [x] JavaScript syntax check passed with Node.js `node --check`.
+- [x] JavaScript syntax check passed with Node.js `node --check` (Node.js 22.16.0).
+- [x] Manifest checked against the pinned Draft 2020-12 schema rules with `jsonschema` 4.26.0; local capability/API-range/runtime/inventory semantic checks passed.
 - [x] Source SHA-256 independently checked: `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd`; this matches the manifest inventory size (2243 bytes) and digest.
 
 ## Verification still pending
@@ -31,7 +32,7 @@
 - [ ] Attach exact CI workflow URL and pass/fail totals.
 - [ ] Complete Device 1 integration handoff.
 
-The GitHub Actions workflow lookup for source checkpoint `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` returned no run for either push or pull-request events. Therefore no CI pass is claimed. The focused local test run exercised the exact committed plugin source and SDK implementation in an isolated workspace; it is not the full repository regression gate.
+The GitHub Actions workflow lookup for the task branch head returned no run for either push or pull-request events. Therefore no CI pass is claimed. The focused local test run exercised the exact committed plugin source and SDK implementation in an isolated workspace; it is not the full repository regression gate. The isolated build environment does not have the required `rfc8785==0.1.4` Python package, so the repository package builder/full verification command has not been run here.
 
 ## Host gate — still blocked
 
