@@ -42,6 +42,8 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
   const localReports = new Map([[BASE_REPORT.reportId, clone(BASE_REPORT)]]);
   const calls = [];
   const completed = new Map();
+  const inFlight = new Map();
+  const usedReceipts = new Map();
   const destinations = new Map([[DESTINATION, "Configured SYNTAX report destination"]]);
 
   function validate(report) {
@@ -59,12 +61,7 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
       if (failure) return { status: "rejected", code: failure };
       const label = destinations.get(destinationId);
       if (!label) return { status: "rejected", code: "DESTINATION_NOT_ALLOWED" };
-      return {
-        status: "ready",
-        destinationLabel: label,
-        reportBytes: Buffer.byteLength(JSON.stringify(report), "utf8"),
-        operation: "create_or_update_report"
-      };
+      return { status: "ready", destinationLabel: label, reportBytes: Buffer.byteLength(JSON.stringify(report), "utf8"), operation: "create_or_update_report" };
     },
     async publish({ report, destinationId, idempotencyKey, approval }) {
       const failure = validate(report);
@@ -72,37 +69,39 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
       if (!destinations.has(destinationId)) return { status: "failed", code: "DESTINATION_NOT_ALLOWED" };
       if (!approval) return { status: "failed", code: "CONSENT_REQUIRED" };
       const reportDigest = digest(report);
-      if (approval.destinationId !== destinationId || approval.reportDigest !== reportDigest ||
-          !approval.receiptId || Date.parse(approval.expiresAt) <= Date.parse(now) ||
-          Date.parse(approval.approvedAt) > Date.parse(now)) {
-        return { status: "failed", code: "CONSENT_EXPIRED" };
-      }
+      if (approval.destinationId !== destinationId || approval.reportDigest !== reportDigest || !approval.receiptId || Date.parse(approval.expiresAt) <= Date.parse(now) || Date.parse(approval.approvedAt) > Date.parse(now)) return { status: "failed", code: "CONSENT_EXPIRED" };
       if (!/^[a-f0-9]{64}$/.test(idempotencyKey || "")) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
       const prior = completed.get(idempotencyKey);
       if (prior) {
-        if (prior.reportDigest !== reportDigest || prior.destinationId !== destinationId) {
-          return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
-        }
+        if (prior.reportDigest !== reportDigest || prior.destinationId !== destinationId) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
         return { status: "already_published", publicationId: prior.publicationId, publishedAt: prior.publishedAt };
       }
+      const pending = inFlight.get(idempotencyKey);
+      if (pending) {
+        if (pending.reportDigest !== reportDigest || pending.destinationId !== destinationId) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
+        const result = await pending.promise;
+        return result.status === "published" ? { status: "already_published", publicationId: result.publicationId, publishedAt: result.publishedAt } : result;
+      }
+      const receiptBinding = usedReceipts.get(approval.receiptId);
+      if (receiptBinding && receiptBinding !== idempotencyKey) return { status: "failed", code: "CONSENT_EXPIRED" };
+      usedReceipts.set(approval.receiptId, idempotencyKey);
       const request = { operation: "create_or_update_report", report: clone(report), destinationId, idempotencyKey };
       calls.push(request);
-      let result;
-      try {
-        result = await provider.publish(request);
-      } catch {
-        return { status: "failed", code: "PROVIDER_UNAVAILABLE" };
-      }
-      if (!result || result.status !== "published" || typeof result.publicationId !== "string") {
-        return { status: "failed", code: result?.code === "CREDENTIALS_UNAVAILABLE" ? "CREDENTIALS_UNAVAILABLE" : "PROVIDER_UNAVAILABLE" };
-      }
-      const saved = { reportDigest, destinationId, publicationId: result.publicationId, publishedAt: now };
-      completed.set(idempotencyKey, saved);
-      return { status: "published", publicationId: saved.publicationId, publishedAt: saved.publishedAt };
+      const promise = (async () => {
+        let result;
+        try { result = await provider.publish(request); }
+        catch { return { status: "failed", code: "PROVIDER_UNAVAILABLE" }; }
+        if (!result || result.status !== "published" || typeof result.publicationId !== "string") return { status: "failed", code: result?.code === "CREDENTIALS_UNAVAILABLE" ? "CREDENTIALS_UNAVAILABLE" : "PROVIDER_UNAVAILABLE" };
+        const saved = { reportDigest, destinationId, publicationId: result.publicationId, publishedAt: now };
+        completed.set(idempotencyKey, saved);
+        return { status: "published", publicationId: saved.publicationId, publishedAt: saved.publishedAt };
+      })();
+      inFlight.set(idempotencyKey, { reportDigest, destinationId, promise });
+      try { return await promise; }
+      finally { if (inFlight.get(idempotencyKey)?.promise === promise) inFlight.delete(idempotencyKey); }
     }
   };
 }
-
 function approvalFor(report = BASE_REPORT, destinationId = DESTINATION, overrides = {}) {
   return {
     receiptId: "host-receipt-test-only",
@@ -219,13 +218,13 @@ test("CONTRACT REFERENCE / SIMULATED: retries are idempotent and conflicting reu
   assert.equal(providerCalls.length, 1);
 });
 
-test("CONTRACT REFERENCE / SIMULATED: missing credentials map to a fixed code without leaking provider details", async () => {
+test("CONTRACT REFERENCE / SIMULATED: missing credentials map to a fixed code without leaking provider details or losing the local report", async () => {
   const host = fakeHostPublisher({ provider: { async publish() { return { status: "failed", code: "CREDENTIALS_UNAVAILABLE", message: SECRET }; } } });
-  const result = await host.publish({
-    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor()
-  });
+  const before = JSON.stringify(host.localReports.get(BASE_REPORT.reportId));
+  const result = await host.publish({ report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor() });
   assert.deepEqual(result, { status: "failed", code: "CREDENTIALS_UNAVAILABLE" });
   assert.equal(JSON.stringify(result).includes(SECRET), false);
+  assert.equal(JSON.stringify(host.localReports.get(BASE_REPORT.reportId)), before);
 });
 
 test("CONTRACT REFERENCE / SIMULATED: provider outage leaves the local report intact", async () => {
@@ -237,4 +236,43 @@ test("CONTRACT REFERENCE / SIMULATED: provider outage leaves the local report in
   assert.deepEqual(result, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
   assert.equal(JSON.stringify(host.localReports.get(BASE_REPORT.reportId)), before);
   assert.equal(JSON.stringify(result).includes(SECRET), false);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: one approval receipt cannot authorize a second operation", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const firstKey = digest(BASE_REPORT);
+  const approval = approvalFor();
+  const first = await host.publish({ report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: firstKey, approval });
+  const secondKey = createHash("sha256").update("different operation").digest("hex");
+  const replay = await host.publish({ report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: secondKey, approval });
+  assert.equal(first.status, "published");
+  assert.deepEqual(replay, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.equal(providerCalls.length, 1);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: concurrent retries coalesce to one provider write", async () => {
+  const providerCalls = [];
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const host = fakeHostPublisher({ provider: { async publish(request) { providerCalls.push(request); await gate; return { status: "published", publicationId: "provider-concurrent-1" }; } } });
+  const input = { report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor() };
+  const first = host.publish(input);
+  const second = host.publish(input);
+  await Promise.resolve();
+  release();
+  const results = await Promise.all([first, second]);
+  assert.equal(providerCalls.length, 1);
+  assert.deepEqual(results.map(result => result.status).sort(), ["already_published", "published"]);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: failed publication can retry the same bound operation", async () => {
+  let attempts = 0;
+  const host = fakeHostPublisher({ provider: { async publish() { attempts += 1; if (attempts === 1) throw new Error(SECRET); return { status: "published", publicationId: "provider-retry-1" }; } } });
+  const input = { report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor() };
+  const first = await host.publish(input);
+  const retry = await host.publish(input);
+  assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
+  assert.equal(retry.status, "published");
+  assert.equal(attempts, 2);
 });
