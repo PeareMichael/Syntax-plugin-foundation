@@ -74,6 +74,17 @@ function validSemver(value) {
   return typeof value === "string" && SEMVER_PATTERN.test(value);
 }
 
+function validUtcTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$/.exec(value);
+  if (!match) return false;
+  const [, datePart, hour, minute, second] = match;
+  const calendarDate = new Date(datePart + "T00:00:00.000Z");
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== datePart) return false;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function safeError(error) {
   if (isRecord(error) && exactKeys(error, ["code", "message"]) &&
       typeof error.message === "string" && error.message.length >= 1 && error.message.length <= 240) {
@@ -129,9 +140,8 @@ function validStorageValue(value) {
 
 function validHealthSummary(result) {
   if (!exactKeys(result, ["schemaVersion", "checkedAt", "overallStatus", "subsystems"])) return false;
-  if (result.schemaVersion !== 1 || typeof result.checkedAt !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(result.checkedAt) ||
-      !Number.isFinite(Date.parse(result.checkedAt)) || !HEALTH_STATES.has(result.overallStatus)) return false;
+  if (result.schemaVersion !== 1 || !validUtcTimestamp(result.checkedAt) ||
+      !HEALTH_STATES.has(result.overallStatus)) return false;
   if (!Array.isArray(result.subsystems) || result.subsystems.length < 1 || result.subsystems.length > 5) return false;
   const seen = new Set();
   return result.subsystems.every(item => {
