@@ -95,3 +95,20 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 3. Define and test the versioned structured Diagnostics report contract and host-side redaction boundaries, without adding report contents, credentials or network authority to the plugin.
 4. Reconcile Device 1's accepted host interface before attempting real host install/runtime integration.
 
+
+
+## Host-generated Diagnostics report and publisher contract proposal — 26 December 2026
+
+- Added `docs/contracts/diagnostics-report-v1.schema.json`, a closed Draft 2020-12 schema for host-generated, privacy-filtered overview and detailed reports.
+- Added two valid fixtures and four negative fixtures covering raw-log injection, unknown/private fields, overview-to-detail leakage and inconsistent aggregate counts.
+- Added `tools/validate_diagnostics_report.py` and wired it into `npm run verify:goal1`. It validates the schema, UTC date-time formats, positive/negative fixtures, aggregate severity counts, unique plugin IDs, unique capability declarations and grouped error records.
+- Added `docs/contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md`: local-first host storage/presentation, explicit user-initiated Copy/Export, and optional separately authorised host-mediated GitHub publication through preconfigured allowlisted targets. Credentials remain inside the host; the plugin has no network/publisher capability.
+- The existing plugin protocol remains unchanged: plugin submits only `detailLevel`; host generates and sanitises the report; plugin receives only opaque `reportId` and accepted acknowledgement.
+- CI run **52025633933** (run #123), exact tested source commit `fcdfbdb29cdc7ff4193108169dd917c31f6cc496`, completed successfully. Report verifier output: 2 valid fixtures passed, 3 schema/privacy negative fixtures rejected, 1 aggregate-consistency negative fixture rejected. Full suite: **75 tests, 75 passed, 0 failed**.
+- This is a Device 2 draft interface proposal only. Device 1 acceptance, host-side implementation, actual redaction, local persistence, native UI, export and GitHub publication remain unverified and are not claimed.
+
+## Current cross-device gate
+
+- Device 2 PR #4: head `fcdfbdb29cdc7ff4193108169dd917c31f6cc496`; open, draft, unmerged, mergeable.
+- Device 1 PR #20: head `7edd3331473f76f55c4aa02b848b81b4951a19e8`; open, draft, unmerged. It does not accept migration to Device 2's pinned `0.2.0-draft / Host API 1.1.0` contract.
+- Do not implement the host adapter, modify the immutable contract snapshot, publish reports or handle host credentials until Device 1 accepts the interface and provides a reviewed executable host test path.
