@@ -115,3 +115,20 @@ Do not convert any row to PASS based on fake transport, unit tests, local packag
 ## 6. Next action
 
 Device 2 continues independent SDK, generic example, compatibility-report and local test work. Device 1 can use this handoff to provide the concrete host bridge and test-install path when its consolidation/runtime gates are ready.
+
+
+## 7. Host-generated Diagnostics report schema and optional publisher
+
+Device 2 has prepared a **draft proposal pending Device 1 acceptance**:
+
+- Report schema: [`docs/contracts/diagnostics-report-v1.schema.json`](contracts/diagnostics-report-v1.schema.json).
+- Behaviour/privacy specification: [`docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md`](contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md).
+- Host-only publisher interface: [`docs/contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md`](contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md).
+- Positive and negative fixtures: [`docs/contracts/fixtures/diagnostics-report-v1/`](contracts/fixtures/diagnostics-report-v1/).
+- Local verifier: `python3 tools/validate_diagnostics_report.py`; included in `npm run verify:goal1`.
+
+The report object is host-generated from authoritative host adapters. It is not plugin input and is never returned to plugin code. The existing plugin request remains `diagnostics.report.present` with only `detailLevel`; the response remains an opaque report ID and accepted acknowledgement.
+
+The proposed host pipeline is: validate session/grant/foreground user action → gather allowlisted host state → aggregate and redact → validate report schema → save locally → render native UI. Copy/Export require separate user actions. Optional GitHub publication is host-mediated, requires separate explicit consent and a preconfigured allowlisted target, uses least-privilege host-held credentials, and must not affect local report availability if it fails.
+
+**No host implementation is claimed.** Device 1 must review and accept the schema, privacy rules, publisher interface, local persistence and native UI mapping before implementation. No credentials, GitHub publication, protocol migration or host adapter are authorised by this proposal.
