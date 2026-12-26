@@ -398,6 +398,38 @@ test("revoking one capability rejects only its requests and preserves unrelated 
   assert.equal(h.client.isActive, true);
 });
 
+test("dispose completes local cleanup when transport unsubscribe throws", async () => {
+  let listener;
+  const violations = [];
+  const transport = {
+    send() {},
+    subscribe(callback) {
+      listener = callback;
+      return () => { throw new Error("untrusted transport cleanup detail"); };
+    }
+  };
+  const client = createPluginClient(transport, {
+    onProtocolViolation: reason => violations.push(reason)
+  });
+  const lifecycleEvents = [];
+  client.onLifecycle(event => lifecycleEvents.push(event.event));
+  assert.doesNotThrow(() => client.dispose());
+  assert.equal(client.isActive, false);
+  assert.equal(client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["transport-unsubscribe-error"]);
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.host_state_changed",
+    params: { state: "ready" }
+  });
+  assert.deepEqual(lifecycleEvents, []);
+  assert.deepEqual(violations, [
+    "transport-unsubscribe-error",
+    "malformed-or-unknown-lifecycle-event"
+  ]);
+});
+
 test("dispose is idempotent and removes the transport subscription", () => {
   const h = harness();
   assert.equal(h.subscriberCount, 1);
