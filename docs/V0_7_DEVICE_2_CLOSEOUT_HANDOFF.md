@@ -164,3 +164,27 @@ A further SDK-only TypeScript contract gap was fixed: `PluginResponse` previousl
 - Corrected conditional adapter worksheet now identifies the actual current V0.7 SDK JavaScript blob `e3ad4c9601635bb26dc4ff28ec725cf1903018f6`, not the V0.6 blob.
 
 No runtime protocol/schema, SDK JavaScript, V0.6 baseline, V0.8 scope, signing, install, merge or release action was changed or created.
+
+
+## 11. Latest Device 1 recheck and SDK timeout-response regression — 26 December 2026
+
+### Device 1 state
+- Device 1 runtime-isolation branch remains `work/syntax-android-plugin-runtime-isolation-v0.1` at `719b7a63dee753a28fc62eedc24fbc1372286c9a`; its documented production wiring, trusted admission/consent and real host/device validation gaps remain open.
+- A separate older experimental branch, `work/diagnostics-host-runtime-v0.1`, is at `4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf`. It contains JVM-testable runtime/broker primitives but its `PluginManagementActivity` still explicitly identifies itself as a metadata manager that does not load, execute or install plugin code. This branch is not an accepted production host handoff.
+- Contract reconciliation remains `device-1/plugin-contract-reconciliation-2026-12-26` at `7edd3331473f76f55c4aa02b848b81b4951a19e8`; draft PR [#20](https://github.com/PeareMichael/Syntax/pull/20) remains open, unmerged and draft.
+- PR #20 provides valuable test-only evidence: pinned contract consumer/simulator, parity gate and 19 JVM tests passed. Its own scope explicitly says these are reference/contract results, not production Android broker/runtime, physical-device security or plugin execution. The production host baseline remains contract 0.1.0-draft / API 1.0.0 pending explicit migration approval; it does not accept Device 2's 0.2.0-draft / API 1.1.0 snapshot.
+- No accepted concrete Device 1 host transport, executable admission/consent path or host-backed test-install route has been supplied. V0.7 adapter and host integration remain BLOCKED.
+
+### Device 2 independent SDK test
+A new regression test covers the SDK's handling of an already-declared host-delivered `REQUEST_TIMEOUT` response:
+- Commit: `c67f9d0b31c0564e08340d04888c11d0491cd5e5`.
+- Test blob: `ee07d6d95370441e584842437f8f96dfcf9cd536`.
+- CI [52002113681](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52002113681): SUCCESS on the exact commit.
+- Full suite: **71 passed, 0 failed, 0 skipped**; SDK type-check, contract/schema conformance, starter smoke, package smoke and local handoff verifier passed.
+- The new test proves correlated rejection, pending-slot cleanup and safe diagnostic redaction for a host-delivered timeout error.
+
+This deliberately does not add a local timeout timer or decide deadline ownership, cancellation, or late-response semantics. Those remain unresolved joint host-contract decisions.
+
+The coverage review was updated at commit `9afa890f9dd33b7a50b1e6d96a2d10e2cee0f5d9`.
+
+**Current branch state after this handoff update:** `device-2/v0.7-host-integration-prep` must be read back from GitHub before reporting its final HEAD. V0.6 remains preserved. No host adapter, production protocol change, signing, installation, merge, publication or release was performed.
