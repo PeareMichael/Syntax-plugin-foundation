@@ -65,3 +65,17 @@ The latest Device 2 recheck still identifies:
 - [ ] Continue bounded host-independent package/SDK improvements only when a concrete defect or acceptance gap is demonstrated.
 
 No new production SDK behaviour, protocol/schema, package trust rule, signing, publisher enrolment, APK, installation, merge, publication, deployment or release was changed or performed by this checkpoint. No test was claimed as run on this documentation-only branch.
+
+
+## 6. Latest SDK boundary hardening — 26 December 2026
+
+A further host-independent SDK review found that the constructor exposed the original exception text from `transport.subscribe()` through its public `TypeError`. This was fixed on `device-2/v0.7-host-integration-prep` without changing the transport signature or protocol:
+
+- Implementation commit: `00e3059e2eddce4efc1ec3357e2f930478cb595e`.
+- Regression assertion commit: `7b9d2963d89c5ef4e8072aede98cdf4eeeb26c3b`.
+- Exact CI run [52005013048](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52005013048): SUCCESS on the exact test commit.
+- Full verification: **71 passed, 0 failed, 0 skipped**; SDK type-check, contract/schema validation, hostile ZIP checks, package/starter smoke and local handoff verification passed.
+- The regression now proves long/private transport exception details are replaced with the fixed `transport subscription failed.` message.
+- The implementation-only commit briefly failed against the old expected message; the follow-up test commit updated the assertion and passed the full workflow.
+
+The latest security and coverage evidence is recorded in `docs/V0_7_SDK_BOUNDARY_SECURITY_REVIEW.md` and `docs/V0_7_SDK_TEST_COVERAGE_REVIEW.md` on the SDK branch. Host integration remains blocked; this SDK-side correction is not host-side logging/redaction proof.
