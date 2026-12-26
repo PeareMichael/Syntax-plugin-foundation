@@ -452,13 +452,17 @@ test("a throwing lifecycle listener does not prevent later listeners from receiv
   assert.deepEqual(violations, ["lifecycle-listener-error"]);
 });
 
-test("subscription setup failure is surfaced as a bounded TypeError", () => {
+test("subscription setup failure is surfaced as a fixed TypeError without transport details", () => {
+  const privateDetail = "private subscription detail " + "secret".repeat(200);
   const transport = {
     send() {},
-    subscribe() { throw new Error("private subscription detail"); }
+    subscribe() { throw new Error(privateDetail); }
   };
   assert.throws(() => createPluginClient(transport), error =>
-    error instanceof TypeError && error.message.startsWith("transport subscription failed:"));
+    error instanceof TypeError &&
+    error.message === "transport subscription failed." &&
+    !error.message.includes("private") &&
+    !error.message.includes("secret"));
 });
 
 test("lifecycle events received after stop cannot reactivate or mutate the ended session", async () => {
@@ -493,7 +497,7 @@ test("transport subscription must return an unsubscribe function", () => {
     subscribe(listener) { listeners.add(listener); return undefined; }
   };
   assert.throws(() => createPluginClient(transport), error =>
-    error instanceof TypeError && error.message === "transport subscription failed: transport subscription must return an unsubscribe function.");
+    error instanceof TypeError && error.message === "transport subscription failed.");
 });
 
 
