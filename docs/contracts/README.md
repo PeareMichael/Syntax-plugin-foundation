@@ -87,7 +87,8 @@ Run [51701715893](https://github.com/PeareMichael/Syntax/actions/runs/5170171589
 
 - `DIAGNOSTICS_REPORT_SPECIFICATION.md` — user-facing report contents, privacy exclusions and host behaviour proposal.
 - `diagnostics-report-v1.schema.json` — closed host-generated report envelope and field allowlist.
-- `DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md` — host-only local-first and optional publication interface proposal.
+- `GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md` — canonical host-only publisher port, consent receipts, destination allowlisting and idempotency.
+- `DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md` — compatibility pointer to the canonical v1 document.
 - `fixtures/diagnostics-report-v1/` — positive and privacy/consistency negative fixtures.
 - `../../tools/validate_diagnostics_report.py` — Draft 2020-12 and cross-field fixture verifier.
 
