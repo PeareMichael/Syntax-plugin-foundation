@@ -146,4 +146,6 @@ The report is generated on demand. No diagnostic telemetry or periodic collectio
 
 This is an additive draft extension. Host API is bumped to `1.1.0`; protocol major remains `syntax.plugin/1` with the new method; capability catalogue becomes `1.1.0-draft`; host contract and fixture set become `0.2.0-draft`.
 
-This document does not authorize signing, key creation, publisher enrolment, release publication, deployment, repair, spending or destructive operations. No diagnostic plugin or report UI is implemented by this specification.
+The proposed host-generated report object is defined separately in [diagnostics-report-v1.schema.json](diagnostics-report-v1.schema.json), with privacy and aggregate consistency fixtures under `fixtures/diagnostics-report-v1/`. The host-only optional publisher boundary is described in [DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md](DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md). These are Device 2 proposals pending Device 1 acceptance; they do not change the plugin protocol, which continues to return only an opaque report ID and accepted acknowledgement. Validate the schema and fixtures with `python3 tools/validate_diagnostics_report.py` or as part of `npm run verify:goal1`.
+
+This document does not authorize signing, key creation, publisher enrolment, release publication, deployment, repair, spending or destructive operations. The host report UI and publisher remain Device 1 implementation responsibilities; the Device 2 plugin candidate is not a host implementation.
