@@ -168,7 +168,7 @@ def diagnostics_report_semantic_errors(report):
         errors.append("diagnostics plugin list exceeds installed count")
     if runtime.get("installed",0) < sum(runtime.get(k,0) for k in ("enabled","disabled","failed")):
         errors.append("diagnostics plugin state counts exceed installed count")
-    sensitive=re.compile(r"https?://|\\bwww\\.|\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b|\\bBearer\\s+\\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\\s])",re.I)
+    sensitive=re.compile(r"https?://|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])",re.I)
     for plugin in report.get("plugins",[]):
         name=plugin.get("displayName","")
         if sensitive.search(name):
