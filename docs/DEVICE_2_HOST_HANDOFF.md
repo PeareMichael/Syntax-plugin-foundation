@@ -123,7 +123,7 @@ Device 2 has prepared a **draft proposal pending Device 1 acceptance**:
 
 - Report schema: [`docs/contracts/diagnostics-report-v1.schema.json`](contracts/diagnostics-report-v1.schema.json).
 - Behaviour/privacy specification: [`docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md`](contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md).
-- Host-only publisher interface: [`docs/contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md`](contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md).
+- Host-only publisher interface: [`docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md`](contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md).
 - Positive and negative fixtures: [`docs/contracts/fixtures/diagnostics-report-v1/`](contracts/fixtures/diagnostics-report-v1/).
 - Local verifier: `python3 tools/validate_diagnostics_report.py`; included in `npm run verify:goal1`.
 
