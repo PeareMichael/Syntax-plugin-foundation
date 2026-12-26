@@ -62,3 +62,14 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - PR #4 remains open, draft and unmerged. No APK build/sign/install, merge, external publication or release occurred.
 
 **Next:** continue host-independent Universal Plugin Foundation conformance work and retain Device 1's accepted-host-interface gate.
+
+
+## SDK disposal hardening checkpoint — 26 December 2026
+
+- Hardened SDK `dispose()` against a throwing transport unsubscribe callback: cleanup errors are contained, only a fixed diagnostic category is emitted, and local lifecycle listeners are always cleared.
+- Added a regression test covering non-throwing disposal, inactive state, zero outstanding requests, no leaked transport error text and ignored post-disposal lifecycle events.
+- Implementation: `1865b37353f075d64b61e1834fa3bf6a70b683aa`; test: `9c7991855465f86c05bed139bd4c7b71390bfaa6`.
+- [CI run #52027096926](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52027096926) passed on exact head: **92 tests, 92 passed, 0 failed**; all contract/schema/package checks passed.
+- This remains local SDK evidence only; no Device 1 host runtime claim. PR #4 remains open, draft and unmerged.
+
+**Next:** continue bounded SDK/template conformance review without inventing host-side timeout, cancellation or runtime semantics.
