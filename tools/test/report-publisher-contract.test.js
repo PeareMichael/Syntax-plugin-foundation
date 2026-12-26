@@ -16,7 +16,7 @@ function digest(report) {
   return createHash("sha256").update(JSON.stringify(report), "utf8").digest("hex");
 }
 function sensitiveText(value) {
-  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[A-Z]:\\(?:[^\\\s]+\\)*[^\\\s]*|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
+  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s])(?:[A-Z]:\\|\\\\)[^\s]+|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
 }
 function validUtcTimestamp(value) {
   return typeof value === "string" &&
