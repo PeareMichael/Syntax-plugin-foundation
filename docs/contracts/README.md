@@ -81,3 +81,14 @@ The same 82-check contract suite was re-run successfully on the Goal -1 integrat
 ### Latest strict-profile validation — 25 December 2026
 
 Run [51701715893](https://github.com/PeareMichael/Syntax/actions/runs/51701715893), job `159824454939`, runner commit `97cb3b4c86028097bead6dfc16b08e2dff4d7f81`, pinned snapshot `d2ad1276fc4633f06011c1a1e254c1870d80bc8d`: 82 Python reference checks, four schemas, 10 positive/3 negative Ajv fixtures, 44 deterministic ZIP vectors, 28 exact-code structural rejections and 16 deferred package-stage rejects (2 streaming). This is test-harness evidence only; no production plugin parser, extractor, signature trust, runtime or device behaviour is proven.
+
+
+## Diagnostics report
+
+- `DIAGNOSTICS_REPORT_SPECIFICATION.md` — user-facing report contents, privacy exclusions and host behaviour proposal.
+- `diagnostics-report-v1.schema.json` — closed host-generated report envelope and field allowlist.
+- `DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md` — host-only local-first and optional publication interface proposal.
+- `fixtures/diagnostics-report-v1/` — positive and privacy/consistency negative fixtures.
+- `../../tools/validate_diagnostics_report.py` — Draft 2020-12 and cross-field fixture verifier.
+
+All report/publisher additions are Device 2 proposals pending Device 1 acceptance. They do not extend the plugin protocol or return report data to plugin code.
