@@ -73,6 +73,7 @@ def main() -> int:
         "docs/contracts/PLUGIN_HOST_CONTRACT.md": ["syntax.plugin-host", EXPECTED_VERSION],
         "docs/contracts/PLUGIN_PACKAGE_SPECIFICATION.md": ["syntax-plugin-zip/1", "Draft"],
         "docs/DEVICE_2_HOST_HANDOFF.md": ["BLOCKED", "send(message)", "subscribe(listener)"],
+        "docs/DEVICE_1_DIAGNOSTICS_REPORT_PUBLISHER_HANDOFF_V1.md": ["diagnostics-report-v1.schema.json", "GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md", "single-purpose", "PR #20", "BLOCKED"],
         "docs/COMPATIBILITY_MATRIX.md": [EXPECTED_PIN, EXPECTED_FIXTURE_BLOB, "BLOCKED"],
         "docs/cycles/CYCLE_1_V0_1_TEST_AND_RECOMMENDATIONS.md": ["C1-R1", "V0.2"],
         "docs/cycles/CYCLE_1_V0_2_CLOSEOUT_AND_CYCLE_2_RECOMMENDATIONS.md": ["VERIFIED COMPLETE", "C2-R1"],
