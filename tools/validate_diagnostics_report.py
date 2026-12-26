@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Validate the host-generated SYNTAX diagnostics report draft and fixtures.
+
+This is a Device 2 schema/fixture check. It does not call a host, generate a
+real report, publish anything, or establish acceptance by Device 1.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "docs/contracts/diagnostics-report-v1.schema.json"
+FIXTURES = ROOT / "docs/contracts/fixtures/diagnostics-report-v1"
+
+
+def load_json(path: Path):
+    with path.open("r", encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def semantic_errors(report: dict) -> list[str]:
+    errors: list[str] = []
+    recent = report["recentErrors"]
+    summary = report["sections"]["errors"]
+    if summary["recentCount"] != len(recent):
+        errors.append("recentCount must equal the number of recent error records")
+    severity_total = sum(summary["severityCounts"].values())
+    if severity_total != summary["recentCount"]:
+        errors.append("severityCounts must sum to recentCount")
+
+    plugin_ids = [plugin["pluginId"] for plugin in report["plugins"]]
+    if len(plugin_ids) != len(set(plugin_ids)):
+        errors.append("plugin records must have unique pluginId values")
+
+    for plugin in report["plugins"]:
+        capability_ids = [item["id"] for item in plugin["capabilities"]]
+        if len(capability_ids) != len(set(capability_ids)):
+            errors.append("a plugin must not repeat a capability ID")
+
+    error_keys = [
+        (item["subsystem"], item["code"], item["severity"])
+        for item in recent
+    ]
+    if len(error_keys) != len(set(error_keys)):
+        errors.append("recent error records must be grouped uniquely by subsystem, code and severity")
+    return errors
+
+
+def main() -> int:
+    schema = load_json(SCHEMA_PATH)
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+
+    valid_names = ("valid-overview.json", "valid-detailed.json")
+    invalid_schema_names = (
+        "invalid-raw-log.json",
+        "invalid-unknown-field.json",
+        "invalid-overview-detail-leak.json",
+    )
+
+    for name in valid_names:
+        report = load_json(FIXTURES / name)
+        errors = sorted(validator.iter_errors(report), key=lambda item: list(item.path))
+        if errors:
+            print(f"FAIL {name}: " + "; ".join(error.message for error in errors))
+            return 1
+        semantic = semantic_errors(report)
+        if semantic:
+            print(f"FAIL {name}: " + "; ".join(semantic))
+            return 1
+        print(f"PASS valid report fixture: {name}")
+
+    for name in invalid_schema_names:
+        report = load_json(FIXTURES / name)
+        errors = list(validator.iter_errors(report))
+        if not errors:
+            print(f"FAIL {name}: privacy/shape violation was accepted")
+            return 1
+        print(f"PASS rejected report fixture: {name}")
+
+    semantic_fixture = load_json(FIXTURES / "invalid-counts.json")
+    schema_errors = list(validator.iter_errors(semantic_fixture))
+    if schema_errors:
+        print("FAIL invalid-counts.json: fixture should pass structural schema before semantic checks")
+        return 1
+    semantic = semantic_errors(semantic_fixture)
+    if not semantic:
+        print("FAIL invalid-counts.json: inconsistent aggregate counts were accepted")
+        return 1
+    print("PASS rejected semantic fixture: invalid-counts.json")
+
+    print("PASS diagnostics report v1 schema and privacy/consistency fixtures")
+    print("BOUNDARY: host-generated report contract proposal; no host execution or publication performed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
