@@ -114,10 +114,10 @@ The full five-cycle local verification is complete. Goal 1 itself remains **INCO
 | Requested capability | `diagnostics.report.present` v1 only |
 | Contract / fixture | `syntax.plugin-host 0.2.0-draft`; fixture blob `6cd090451842b570551f11acedbfa0e1605712de` |
 | Source payload SHA-256 | `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd` |
-| Local preliminary checks | Node syntax check PASS; manifest schema-shape check PASS |
+| Local preliminary checks | Node syntax check PASS; Draft 2020-12 manifest schema and local capability/API/inventory semantic checks PASS |
 | Focused candidate tests | **PASS — 9 passed, 0 failed** in an isolated workspace using the exact committed plugin source, test file and fetched SDK implementation |
-| Full repository regression / CI | **PENDING — no workflow run returned for the task checkpoint** |
-| Test-only package / digest | **PENDING** |
+| Full repository regression / CI | **PENDING — no workflow run returned for the task checkpoint; `npm run verify:goal1` not run** |
+| Test-only package / digest | **PENDING — local package tool requires unavailable `rfc8785==0.1.4` dependency** |
 | Host install and lifecycle | **BLOCKED — Device 1 runtime, bridge, admission and trust dependencies** |
 
 The candidate is not a host-installable plugin. Fake-transport tests are simulated/local only; no signature, publisher trust or host compatibility is claimed. The focused test result is not a substitute for `npm run verify:goal1` or repository CI. See `docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md` for the detailed checklist and next action.
