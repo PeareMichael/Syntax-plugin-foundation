@@ -10,7 +10,8 @@
     "smoke:diagnostics": "node tools/smoke-universal-diagnostics.mjs",
     "typecheck:sdk": "tsc --noEmit -p tsconfig.sdk.json",
     "verify:handoff": "python3 tools/verify_handoff.py",
-    "verify:goal1": "npm run verify:handoff && npm test"
+    "verify:diagnostics-report": "python3 tools/validate_diagnostics_report.py",
+    "verify:goal1": "npm run verify:handoff && npm run verify:diagnostics-report && npm test"
   },
   "workspaces": [
     "packages/sdk"
