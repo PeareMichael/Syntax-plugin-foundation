@@ -15,11 +15,17 @@ const positive={
  "contracts/fixtures/protocol.request-diagnostics-report.json":"schemas/plugin-protocol.schema.json",
  "contracts/fixtures/protocol.response-diagnostics-report.json":"schemas/plugin-protocol.schema.json",
  "contracts/fixtures/protocol.event-lifecycle-start-diagnostics.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/protocol.event-permission-changed-diagnostics.json":"schemas/plugin-protocol.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/valid-overview.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/valid-detailed.json":"docs/contracts/diagnostics-report-v1.schema.json"};
+ "contracts/fixtures/protocol.event-permission-changed-diagnostics.json":"schemas/plugin-protocol.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/valid-overview.json":"docs/contracts/diagnostics-report-v1.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/valid-detailed.json":"docs/contracts/diagnostics-report-v1.schema.json"};
 const negative={
  "contracts/fixtures/manifest.invalid-unknown-field.json":"schemas/plugin-manifest.schema.json",
  "contracts/fixtures/protocol.invalid-unknown-method.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-raw-log.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-unknown-field.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-overview-detail-leak.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-redaction-claims.json":"docs/contracts/diagnostics-report-v1.schema.json"};
+ "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/invalid-raw-log.json":"docs/contracts/diagnostics-report-v1.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/invalid-unknown-field.json":"docs/contracts/diagnostics-report-v1.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/invalid-overview-detail-leak.json":"docs/contracts/diagnostics-report-v1.schema.json",
+ "docs/contracts/fixtures/diagnostics-report-v1/invalid-redaction-claims.json":"docs/contracts/diagnostics-report-v1.schema.json"};
 function readJson(rel){
  const raw=fs.readFileSync(path.join(root,rel),"utf8");
  if(raw.charCodeAt(0)===0xfeff) throw new Error("BOM forbidden: "+rel);
