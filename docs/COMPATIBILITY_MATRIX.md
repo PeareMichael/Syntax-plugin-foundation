@@ -103,21 +103,27 @@ The full five-cycle local verification is complete. Goal 1 itself remains **INCO
 
 ## Device 2 Universal Diagnostics candidate — 26 December 2026
 
-| Field | Value |
+| Field | Verified result |
 |---|---|
-| Status | **Local candidate tests pass; full regression/package pending** |
-| Task branch | `device-2/diagnostics-test-prep` |
-| Source checkpoint | `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` |
-| Plugin ID | `org.example.syntax.universal-diagnostics` (development placeholder) |
-| Publisher ID | `org.example.syntax.development` (not enrolled or trusted) |
-| Version | `0.1.0` |
-| Requested capability | `diagnostics.report.present` v1 only |
-| Contract / fixture | `syntax.plugin-host 0.2.0-draft`; fixture blob `6cd090451842b570551f11acedbfa0e1605712de` |
-| Source payload SHA-256 | `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd` |
-| Local preliminary checks | Node syntax check PASS; Draft 2020-12 manifest schema and local capability/API/inventory semantic checks PASS |
-| Focused candidate tests | **PASS — 9 passed, 0 failed** in an isolated workspace using the exact committed plugin source, test file and fetched SDK implementation |
-| Full repository regression / CI | **PENDING — no workflow run returned for the task checkpoint; `npm run verify:goal1` not run** |
-| Test-only package / digest | **PENDING — local package tool requires unavailable `rfc8785==0.1.4` dependency** |
-| Host install and lifecycle | **BLOCKED — Device 1 runtime, bridge, admission and trust dependencies** |
+| Status | **Device 2 candidate verified; actual host integration blocked** |
+| Task branch head at recheck | `0187d9d6af8af0a13b252d3850e4d2be203ae1b9` |
+| Candidate source/test/tooling commit | `fd6046f8bc61c5bd690c96117f9f627fb7547edb` |
+| Full verification | [52001716871](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52001716871) — SUCCESS |
+| Full SDK/CLI/package/example/handoff suite | **68 passed, 0 failed, 0 skipped** |
+| Candidate-specific tests | 9 passed; **SIMULATED / LOCAL ONLY** |
+| Plugin / publisher | `org.example.syntax.universal-diagnostics` / `org.example.syntax.development` (development placeholders) |
+| Capability | `diagnostics.report.present` v1 only |
+| Contract / host API | `syntax.plugin-host 0.2.0-draft` / `1.1.0`; immutable source pin `293baa3555d3292b93427fbc203b01d3415c805f` |
+| Fixture blob | `6cd090451842b570551f11acedbfa0e1605712de` |
+| Candidate source SHA-256 | `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd` |
+| Test-only package SHA-256 | `29e442ae0d50998cc2ce74aa6f90ec1fac45d21a275522a3d5c8e884f7362c5e` |
+| Deterministic reproduction | PASS — byte-identical in separate output directories |
+| Signature / trust | `TEST_PLACEHOLDER_NOT_A_SIGNATURE` / `NOT_EVALUATED` |
+| Host installable | **false** |
+| Actual SYNTAX install/lifecycle | **BLOCKED — Device 1 dependency** |
 
-The candidate is not a host-installable plugin. Fake-transport tests are simulated/local only; no signature, publisher trust or host compatibility is claimed. The focused test result is not a substitute for `npm run verify:goal1` or repository CI. See `docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md` for the detailed checklist and next action.
+The full repository verification and test-only packaging smoke passed in CI. The archive was transient and removed after verification; it is not signed, trusted or installable. The candidate's nine tests remain simulated/local only.
+
+Device 1's experimental runtime branch `work/syntax-android-plugin-runtime-isolation-v0.1` at `719b7a63dee753a28fc62eedc24fbc1372286c9a` passed JVM tests and instrumentation-source compilation in [run 52000650391](https://github.com/PeareMichael/Syntax/actions/runs/52000650391), but its own security review still records missing production wiring, consent/trust admission integration and device validation. Device 1 contract PR [#20](https://github.com/PeareMichael/Syntax/pull/20) remains draft and unmerged; host contract `0.1.0-draft` / API `1.0.0` is not migrated to Device 2's `0.2.0-draft` / API `1.1.0` pin.
+
+**Integration decision:** no speculative adapter. Wait for an accepted immutable compatible host contract, production bridge/bootstrap, host-enforced trust/consent/capability path and controlled host test-install evidence. No signing, installation, merge, release, publication or deployment is claimed.
