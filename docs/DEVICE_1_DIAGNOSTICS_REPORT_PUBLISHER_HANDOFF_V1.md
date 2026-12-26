@@ -16,8 +16,8 @@
 | Pinned Device 1 contract source | `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f` |
 | Pinned contract | `syntax.plugin-host 0.2.0-draft` |
 | Protocol / package / host API | `syntax.plugin/1` / `syntax-plugin-zip/1` / `1.1.0` (draft pin only) |
-| Report schema | `docs/contracts/diagnostics-report-v1.schema.json` — blob `a7d6b` (see exact Git blob in branch tree) |
-| Report behaviour specification | `docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md` |
+| Report schema | `docs/contracts/diagnostics-report-v1.schema.json` — blob `88673b2d2ea34ca598b5c73837d7874bb7d58350` |
+| Report behaviour specification | `docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md` — blob `74af5e0bd80797049fb4c5bc7c760790eb4b3606` |
 | Publisher interface | `docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md` — blob `4ec3b86347cd4e7d04f873c0d5a59e93ab68036d` |
 | Schema/fixtures | `docs/contracts/fixtures/diagnostics-report-v1/` |
 | Local semantic/privacy verifier | `python3 tools/validate_diagnostics_report.py` |
