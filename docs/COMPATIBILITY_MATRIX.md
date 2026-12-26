@@ -100,3 +100,23 @@ Update this matrix only with exact commits, immutable contract/fixture pins, pac
 | Real SYNTAX host install/lifecycle | **BLOCKED — Device 1 dependency** |
 
 The full five-cycle local verification is complete. Goal 1 itself remains **INCOMPLETE** until the exact test package can be properly trusted/admitted and passes install, start, interaction, diagnostics, stop and removal through the actual SYNTAX host. The package digest above remains for the explicitly untrusted test-placeholder archive; it must not be installed.
+
+## Device 2 Universal Diagnostics candidate — 26 December 2026
+
+| Field | Value |
+|---|---|
+| Status | **Implementation started; local verification/package pending** |
+| Task branch | `device-2/diagnostics-test-prep` |
+| Source checkpoint | `7e452c004c7d8db23fcb14c99b60ce6625ea9dc4` |
+| Plugin ID | `org.example.syntax.universal-diagnostics` (development placeholder) |
+| Publisher ID | `org.example.syntax.development` (not enrolled or trusted) |
+| Version | `0.1.0` |
+| Requested capability | `diagnostics.report.present` v1 only |
+| Contract / fixture | `syntax.plugin-host 0.2.0-draft`; fixture blob `6cd090451842b570551f11acedbfa0e1605712de` |
+| Source payload SHA-256 | `33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd` |
+| Local preliminary checks | Node syntax check PASS; manifest schema-shape check PASS |
+| Focused test suite / full regression gate | **PENDING — no CI run returned for this task checkpoint** |
+| Test-only package / digest | **PENDING** |
+| Host install and lifecycle | **BLOCKED — Device 1 runtime, bridge, admission and trust dependencies** |
+
+The candidate is not a host-installable plugin. Fake-transport tests are simulated/local only; no signature, publisher trust or host compatibility is claimed. See `docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md` for the detailed checklist and next action.
