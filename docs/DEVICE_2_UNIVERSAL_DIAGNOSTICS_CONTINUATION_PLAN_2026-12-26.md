@@ -181,3 +181,65 @@ Exclude tokens, credentials, signing keys, personal data, unique device identifi
 ### 7.5 Dependency gates
 
 Real PMS system tests remain blocked until Device 1 supplies the accepted Diagnostics test-provider contract, implemented host adapters, real package admission/trust, runtime/broker enforcement and host report storage/presentation. GitHub Check Run export remains blocked until a separate host-side connector, account connection, permission model and explicit user authorisation exist.
+
+
+## 8. Universal Plugin Foundation Template — shared foundation for every future plugin
+
+**This is a core Device 2 deliverable, not an optional diagnostics feature.** The plugin foundation must become the standard starting point and shared contract for every future SYNTAX plugin. Universal Diagnostics is the first reference plugin built on it and also the system-test client.
+
+### 8.1 What every future plugin inherits
+
+- A versioned, validated manifest: stable plugin ID, publisher identity, display metadata, plugin version, host API compatibility, entrypoint, declared capabilities and package inventory.
+- A common SDK and lifecycle contract: initialise, start, handle user invocation/events, stop, cancellation and safe error reporting.
+- A standard capability declaration and request model. Capabilities are deny-by-default and host-enforced; the template never grants its own permissions.
+- A consistent host-client interface. Plugins use only documented SDK methods and never receive direct access to Android internals, host storage, shell, browser data, arbitrary network or unrestricted filesystem APIs.
+- Standard bounded execution expectations: request IDs, timeout/cancellation, message/schema validation, resource limits and session-closed handling.
+- A standard safe diagnostic interface: plugin self-check registration, health/status result schema, version/build identity and safe error codes. Plugin-specific checks are opt-in, bounded and must not disclose secrets or private data.
+- Common test harness, mock host, contract fixtures, negative/adversarial tests, package validation and reproducible build instructions.
+- Standard package structure and deterministic package tooling, with clear separation between unsigned test packages and packages admitted by the real PMS trust system.
+- Standard privacy, logging, error-handling, accessibility and user-consent rules.
+- Compatibility/versioning and migration guidance so future plugins do not invent incompatible lifecycle or reporting patterns.
+
+### 8.2 Universal Diagnostics' special role
+
+Universal Diagnostics is the first complete example of the template, not a privileged plugin and not a source of authority for other plugins.
+
+It will:
+1. run its own template-based self-checks;
+2. discover or select approved diagnostic profiles and suites exposed by the host;
+3. request host-owned system probes through a narrowly scoped, allowlisted Diagnostics Test Provider;
+4. aggregate only bounded structured outcomes;
+5. ask the host to assemble, sanitise, store and present the canonical report;
+6. optionally request a host-side GitHub export after explicit user authorisation.
+
+Future plugins should be able to supply their own optional self-test descriptors/cases using the shared schema. Universal Diagnostics can discover and run those only through the approved host/test-provider contract and explicit permissions. It must not introspect or execute arbitrary plugin internals.
+
+### 8.3 Template conformance gate for every future plugin
+
+A plugin is not considered foundation-conformant until it passes:
+- manifest and package schema validation;
+- SDK/API and lifecycle conformance tests;
+- capability declaration, default-deny and permission-denial tests;
+- timeout, cancellation, malformed-message and closed-session tests;
+- safe diagnostics and privacy tests;
+- deterministic package and dependency checks;
+- compatibility checks against its declared host API;
+- source and test evidence with exact commit and package digest.
+
+A future plugin may add product-specific features, but it must not bypass or fork the shared security, lifecycle, diagnostics and package contracts without a separately reviewed versioned change.
+
+## 9. Revised Device 2 execution order
+
+1. Audit and freeze current SDK/contract/package work; identify reusable pieces rather than rewriting them.
+2. Specify and version the Universal Plugin Foundation Template: manifest, lifecycle, SDK surface, capability model, diagnostic descriptor/result, test harness and package conventions.
+3. Build a minimal reference plugin from the template and prove the template works without Universal Diagnostics-specific assumptions.
+4. Refactor/complete Universal Diagnostics as the first template-conformant plugin, with plugin self-checks plus a client for approved host system-test suites.
+5. Define the host test-provider contract proposal and report schema/fixtures. Submit the proposal to Device 1 for review; do not claim it is production API until accepted.
+6. Complete adversarial/local tests and deterministic test-package evidence. Keep all local mock results clearly labelled simulated.
+7. Deliver the reusable template, reference plugin, Diagnostics plugin, schemas, test harness, fixtures, package tooling and versioned handoff to Device 1.
+8. After Device 1 supplies a compatible implemented host, add a separate real-host integration suite and prove the first complete end-to-end run.
+9. Freeze and document the foundation version for future plugin projects; subsequent plugins start from that versioned template and pass its conformance gate.
+
+## 10. Shared action-plan relationship
+
+This Device 2 work is the plugin authoring/foundation stream. Device 1 is the host/PMS stream. Device 2 can complete the reusable template, SDK contracts, reference plugin, local tests, package tooling and test/report schemas independently. Actual PMS system tests, host-generated reports and GitHub publication depend on Device 1 implementing the accepted host-side provider, runtime, report store and optional reporting connector. Keep those as explicit cross-device dependencies rather than simulating completion.
