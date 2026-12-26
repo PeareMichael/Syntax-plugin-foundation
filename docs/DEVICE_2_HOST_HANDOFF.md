@@ -123,9 +123,10 @@ Device 2 has prepared a **draft proposal pending Device 1 acceptance**:
 
 - Report schema: [`docs/contracts/diagnostics-report-v1.schema.json`](contracts/diagnostics-report-v1.schema.json).
 - Behaviour/privacy specification: [`docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md`](contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md).
-- Host-only publisher interface: [`docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md`](contracts/DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md).
+- Host-only publisher interface: [`docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md`](contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md).
 - Positive and negative fixtures: [`docs/contracts/fixtures/diagnostics-report-v1/`](contracts/fixtures/diagnostics-report-v1/).
 - Local verifier: `python3 tools/validate_diagnostics_report.py`; included in `npm run verify:goal1`.
+- Complete Device 1 review/implementation checklist and exact evidence pins: [`DEVICE_1_DIAGNOSTICS_REPORT_PUBLISHER_HANDOFF_V1.md`](DEVICE_1_DIAGNOSTICS_REPORT_PUBLISHER_HANDOFF_V1.md).
 
 The report object is host-generated from authoritative host adapters. It is not plugin input and is never returned to plugin code. The existing plugin request remains `diagnostics.report.present` with only `detailLevel`; the response remains an opaque report ID and accepted acknowledgement.
 
