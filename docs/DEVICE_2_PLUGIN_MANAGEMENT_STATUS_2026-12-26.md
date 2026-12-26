@@ -79,3 +79,17 @@ A further host-independent SDK review found that the constructor exposed the ori
 - The implementation-only commit briefly failed against the old expected message; the follow-up test commit updated the assertion and passed the full workflow.
 
 The latest security and coverage evidence is recorded in `docs/V0_7_SDK_BOUNDARY_SECURITY_REVIEW.md` and `docs/V0_7_SDK_TEST_COVERAGE_REVIEW.md` on the SDK branch. Host integration remains blocked; this SDK-side correction is not host-side logging/redaction proof.
+
+
+## 7. Latest host-independent SDK validation fix — 26 December 2026
+
+A further SDK response-validation review found that JavaScript `Date.parse()` normalizes certain impossible calendar dates. A health summary containing `2026-02-30T03:00:00Z` could therefore pass the prior ISO-shape + finite-date check. The SDK now verifies the parsed UTC date/time prefix against the original timestamp, and the existing malformed-health-summary regression set includes that impossible date.
+
+- Implementation commit: `ce1265e627b0af24acd883ba378bdb5182a5ab19`.
+- Regression-test commit: `731198b79b7640efdd1a680100ef810c5ed5abed`.
+- Exact CI [52006922341](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52006922341): SUCCESS on the exact regression-test commit.
+- Full suite: **71 passed, 0 failed, 0 skipped**; health-summary regression `ok 15`.
+- SDK type-check, Python/Ajv contract checks, hostile ZIP generation, strict ZIP structural probe, deferred package checks, starter/package smoke and local handoff verification passed.
+- CI explicitly retained `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`.
+
+The SDK source and test change are recorded on `device-2/v0.7-host-integration-prep`; the security and coverage reviews there have been updated. This is local SDK response validation only. No host contract, schema, transport interface, Device 1 source or V0.6 baseline changed.
