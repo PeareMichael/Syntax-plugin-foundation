@@ -73,3 +73,25 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 2. Extend conformance checks for lifecycle/session and permission-denial/revocation using local SDK adapters only, without describing them as host tests.
 3. Define and test a versioned, structured Diagnostics report request/result contract and redaction boundaries for host mediation; do not add GitHub credentials or network access to the plugin.
 4. Reconcile Device 1's accepted host interface before attempting real host install/runtime integration.
+
+## Verified lifecycle and capability conformance expansion — 26 December 2026
+
+- Added three SDK-local adapter tests in `packages/sdk/test/sdk.test.js`:
+  - duplicate `lifecycle.start` cannot replace an active session's grant set;
+  - revoking one capability rejects its in-flight and subsequent requests without disabling unrelated grants;
+  - client disposal is idempotent and removes the transport subscription.
+- The test harness now exposes its local subscriber count solely to verify disposal cleanup.
+- Exact source commit: `d072ddc5cc0b85e26e42a6ce1d28df0823557351`.
+- GitHub Actions run **52025316063** (run #111) completed successfully.
+- Complete Goal 1 verification suite: **75 tests, 75 passed, 0 failed**.
+- Python Draft 2020-12 and independent Ajv conformance, hostile ZIP structural checks, deferred package/streaming checks, SDK typecheck, starter/package/Diagnostics smoke checks all completed successfully.
+- These are local SDK-adapter and CI checks only. They do not establish Device 1 host lifecycle execution, host permission enforcement, installation, signing or trust.
+- PR #4 remains open, draft and unmerged.
+
+## Updated next sequence
+
+1. ~~Verify the newly added non-Diagnostics template-generation test in CI.~~ **Complete:** run #110 succeeded before the lifecycle expansion.
+2. ~~Extend local SDK conformance checks for lifecycle/session and permission denial/revocation.~~ **Complete:** run #111 passed 75/75.
+3. Define and test the versioned structured Diagnostics report contract and host-side redaction boundaries, without adding report contents, credentials or network authority to the plugin.
+4. Reconcile Device 1's accepted host interface before attempting real host install/runtime integration.
+
