@@ -131,3 +131,10 @@ This handoff authorises no Device 1 source edits, production dependency changes,
 Device 2 may continue only independent SDK, template, schema, fixture, test, documentation and fake-adapter quality work on its own branch. PR #4 must remain draft, open and unmerged. Any future host adapter work waits for Device 1's accepted concrete interface and separate user approval wherever a gated action is required.
 
 **Decision rule:** if an integration detail is not present in an accepted Device 1 source/API, it remains an explicit question or blocker; do not infer or implement it.
+
+## Device 2 publisher privacy regression closeout — 26 December 2026
+
+- Regression CI run 52026700465 exposed one failing fake-publisher privacy test: Windows drive-path metadata was not rejected (90 passed, 1 failed).
+- Device 2 repaired the matcher in `tools/test/report-publisher-contract.test.js`; repair commit `3c3ba6b72905b9e1c9156ccc46f3bd97d83518c2`.
+- Exact repair commit CI run [52026998105](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026998105) passed: **91 tests, 91 passed, 0 failed**; Python schema/semantic checks, independent Ajv, hostile ZIP structural and deferred streaming/package checks, SDK typecheck and smoke flows passed.
+- This remains Device 2-only local and simulated evidence. It does not imply Device 1 acceptance or a production publisher/credential store/provider integration. All host-side checklist items above remain blocked pending Device 1's explicit review and concrete source/API/test evidence.
