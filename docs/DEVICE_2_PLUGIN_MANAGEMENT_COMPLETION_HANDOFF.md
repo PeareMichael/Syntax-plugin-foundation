@@ -160,7 +160,7 @@ The candidate source and manifest are under `plugins/universal-diagnostics/`; it
 At the latest recorded checkpoint (`7e452c004c7d8db23fcb14c99b60ce6625ea9dc4)):
 - Plugin source, placeholder manifest, README and nine simulated/local tests have been added.
 - Node syntax and preliminary manifest schema-shape checks passed.
-- Nine focused simulated/local candidate tests passed (9/9) using the exact committed plugin source, test file and fetched SDK implementation in an isolated workspace. `npm run verify:goal1`, deterministic test-only packaging and package digest remain pending; no CI pass is claimed.
+- Nine focused simulated/local candidate tests passed (9/9) using the exact committed plugin source, test file and fetched SDK implementation in an isolated workspace. Draft 2020-12 manifest schema and local capability/API-range/inventory checks also passed. `npm run verify:goal1` and deterministic test-only packaging remain pending; the local environment lacks `rfc8785==0.1.4`, and no CI pass is claimed.
 - Device 1 host runtime, bridge, admission/trust and real install/lifecycle acceptance remain blocked.
 - Keep the task PR in draft and do not merge. No signing, publisher enrolment, device installation, release, publication or deployment is authorised.
 
