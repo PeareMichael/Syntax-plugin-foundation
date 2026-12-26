@@ -132,3 +132,20 @@ These are coordination references only, not instructions to check out, alter or 
 ## 8. First action
 
 Start with the repository audit and a gap checklist, then proceed through sections 4A–4F. Continue independently through all safe, dependency-ready tasks. If a task requires a host-side decision or owner approval, record the blocker and keep progressing on independent Device 2 work.
+
+## 9. Development controls
+
+Use the two DEVELOPMENT controls as the standard entry points for this workstream:
+
+### DEVELOPMENT — normal autonomous execution
+Recover the latest GitHub state for this repository and branch, read this handoff and the pinned contract, choose the highest-priority dependency-ready task, implement it, run relevant tests, document evidence and verify the committed result. Preserve the Device 1 / Device 2 boundary and all approval restrictions.
+
+### SPEED DEVELOPMENT — accelerated autonomous execution
+Perform the same recovery and governance checks, then work through all safe, authorised, dependency-ready Device 2 tasks in sequence. Batch independent tasks, run the complete available test suite, repair failures, update the checklist and evidence, and continue around blockers until no safe task remains. Do not stop for routine technical or sequencing questions.
+
+Both controls must:
+- Work only on `work/device-2-plugin-management-completion` (or a clearly documented follow-up branch created from its verified head).
+- Re-read this handoff and current GitHub state before each substantial work session.
+- Never edit the immutable snapshot branch or Device 1 branches/PRs.
+- Never treat either control as approval for production migration, package signing, publisher enrolment, APK build, merge, release, publication, deployment or device installation.
+- Leave a verified summary of completed work, test evidence, blockers and exact next action.
