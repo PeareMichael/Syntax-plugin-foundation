@@ -50,3 +50,15 @@ Device 1 contract reconciliation branch `device-1/plugin-contract-reconciliation
 ## Next action
 
 Continue bounded, host-independent SDK/plugin quality review only where a concrete defect is evidenced. Otherwise preserve this verified candidate and wait for the Device 1 handoff; do not invent V0.8 scope or a host API.
+
+
+## Device 2 publisher hardening checkpoint — 26 December 2026
+
+- Current branch: `device-2/universal-plugin-foundation-2026-12-26`; current verified head: `406aa7b3ef9377501ee11cb1b23de7c2b6d28447`.
+- Initial run [#52026700465](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026700465) exposed one privacy-test failure (Windows paths in plugin display-name text were not rejected by the simulated publisher matcher). The other 90 tests passed.
+- Corrected matcher commit: `406aa7b3ef9377501ee11cb1b23de7c2b6d28447`; UTC timestamp validator correction retained from `b72ebefb14c115bb5ba6372767484f98b8fb4026`.
+- Follow-up [CI run #52026724273](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026724273) passed on exact head: **91 passed, 0 failed**. Independent Ajv, Python report/schema/privacy checks, hostile ZIP checks, deferred package/streaming checks, foundation/Diagnostics generation and deterministic package reproduction passed.
+- Diagnostics remains a local reference package only: placeholder signature, publisher trust not evaluated, host test blocked, hostInstallable=false. No Device 1 runtime or physical-device acceptance is claimed.
+- PR #4 remains open, draft and unmerged. No APK build/sign/install, merge, external publication or release occurred.
+
+**Next:** continue host-independent Universal Plugin Foundation conformance work and retain Device 1's accepted-host-interface gate.
