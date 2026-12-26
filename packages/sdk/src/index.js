@@ -131,7 +131,9 @@ function validHealthSummary(result) {
   if (!exactKeys(result, ["schemaVersion", "checkedAt", "overallStatus", "subsystems"])) return false;
   if (result.schemaVersion !== 1 || typeof result.checkedAt !== "string" ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(result.checkedAt) ||
-      !Number.isFinite(Date.parse(result.checkedAt)) || !HEALTH_STATES.has(result.overallStatus)) return false;
+      !Number.isFinite(Date.parse(result.checkedAt)) ||
+      new Date(Date.parse(result.checkedAt)).toISOString().slice(0, 19) !== result.checkedAt.slice(0, 19) ||
+      !HEALTH_STATES.has(result.overallStatus)) return false;
   if (!Array.isArray(result.subsystems) || result.subsystems.length < 1 || result.subsystems.length > 5) return false;
   const seen = new Set();
   return result.subsystems.every(item => {
