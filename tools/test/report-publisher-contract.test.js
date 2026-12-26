@@ -16,7 +16,7 @@ function digest(report) {
   return createHash("sha256").update(JSON.stringify(report), "utf8").digest("hex");
 }
 function sensitiveText(value) {
-  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
+  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[A-Z]:\\\\(?:[^\\\\\s]+\\\\)*[^\\\\\s]*|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
 }
 function validUtcTimestamp(value) {
   return typeof value === "string" &&
@@ -216,6 +216,19 @@ test("CONTRACT REFERENCE / SIMULATED: false redaction claims and sensitive free 
   assert.deepEqual(await host.preview({ report: falseClaim, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
   assert.deepEqual(await host.preview({ report: sensitive, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
   assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: Windows paths, GitHub tokens and JWT-like values are rejected", async () => {
+  const host = fakeHostPublisher({ provider: successProvider() });
+  for (const value of [
+    "Plugin C:\\Users\\test\\private\\config.json",
+    "Plugin github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+    "Plugin eyJabcdefghij.abcdefghij.abcdefghij"
+  ]) {
+    const report = clone(BASE_REPORT);
+    report.plugins[0].displayName = value;
+    assert.deepEqual(await host.preview({ report, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
+  }
 });
 
 test("CONTRACT REFERENCE / SIMULATED: oversized reports are rejected before provider invocation", async () => {
