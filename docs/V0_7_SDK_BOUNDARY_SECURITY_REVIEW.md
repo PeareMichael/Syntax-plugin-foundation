@@ -8,12 +8,13 @@
 
 ## 1. Sources inspected
 
-- `packages/sdk/src/index.d.ts`, blob `8b7a493e09f75bbd321e1f3d525b476bf950a829`
-- `packages/sdk/src/index.js`, blob `c6e4c65636a51276ec390b9cc3fa15798a0218ac`
+- `packages/sdk/src/index.d.ts`, current V0.7 blob `22ce909260bf59429ed153d5ebb10f879ddb2e72`
+- `packages/sdk/src/index.js`, V0.7 source blob `bb02cf4fabb8dbc228ff7c1a742d6f5f48ea4613` (implementation commit `00e3059e2eddce4efc1ec3357e2f930478cb595e`)
+- `packages/sdk/test/sdk.test.js`, V0.7 test blob `1b9315469ddf343c2ee122613e940299f7665d8a` (test commit `7b9d2963d89c5ef4e8072aede98cdf4eeeb26c3b`)
 - `package.json`, blob `09d9f3100e28cde1e98883e494fe60148272b228`
 - V0.6 handoff record and V0.7 host mapping/readiness records.
 
-The SDK files inspected match the V0.6 baseline references recorded by the handoff. No Device 1 host implementation was available to inspect.
+This follow-up re-read the current V0.7 declaration, implementation and tests. V0.6 remains the preserved regression baseline; it is not the current V0.7 SDK source. No Device 1 host implementation was available to inspect.
 
 ## 2. Confirmed Device 2-side controls
 
@@ -97,3 +98,18 @@ No credentials, private keys or secret values should be included in the evidence
 - [ ] Real host lifecycle acceptance completed.
 
 **Conclusion:** This review completes a bounded, independent V0.7 security/compatibility preparation task. It does not complete V0.7 host integration or Goal 1.
+
+
+## 8. Subscription setup exception redaction — 26 December 2026
+
+A follow-up review found that the SDK constructor forwarded `transport.subscribe()` exception text inside a public `TypeError`. The message was not actually bounded or redacted, despite the earlier test name describing it as bounded. This could expose transport-owned private diagnostics or arbitrarily long content.
+
+**Correction:** all subscription setup failures now surface the fixed `TypeError` message `transport subscription failed.` The regression test uses a long private-detail string and verifies that no source exception text or secret marker is exposed. The invalid unsubscribe-handle path uses the same fixed error.
+
+- Implementation commit: `00e3059e2eddce4efc1ec3357e2f930478cb595e`.
+- Regression-test commit: `7b9d2963d89c5ef4e8072aede98cdf4eeeb26c3b`.
+- Exact full verification: [GitHub Actions run 52005013048](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52005013048) — SUCCESS.
+- Full suite: **71 passed, 0 failed, 0 skipped**; updated redaction case `ok 30`; SDK type-check, handoff verification, contract/schema validation, hostile ZIP checks and package/starter smoke passed.
+- The separate implementation-only commit's first run failed because the previous assertion still expected the old detailed message. The test commit updated that expectation and the complete workflow passed on the exact test commit.
+
+**SEC-11 status: RESOLVED — DEVICE 2 SDK BOUNDARY.** This does not resolve host-side logging/redaction or establish host integration. Host-only acceptance items in this review remain open/unverified.
