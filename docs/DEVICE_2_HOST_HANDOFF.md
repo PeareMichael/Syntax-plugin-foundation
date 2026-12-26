@@ -132,3 +132,10 @@ The report object is host-generated from authoritative host adapters. It is not 
 The proposed host pipeline is: validate session/grant/foreground user action → gather allowlisted host state → aggregate and redact → validate report schema → save locally → render native UI. Copy/Export require separate user actions. Optional GitHub publication is host-mediated, requires separate explicit consent and a preconfigured allowlisted target, uses least-privilege host-held credentials, and must not affect local report availability if it fails.
 
 **No host implementation is claimed.** Device 1 must review and accept the schema, privacy rules, publisher interface, local persistence and native UI mapping before implementation. No credentials, GitHub publication, protocol migration or host adapter are authorised by this proposal.
+
+
+## 8. Final Device 2 verification checkpoint
+
+CI run [52026160896](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026160896) (run #149) passed against exact tested source commit `d8fd173304a10064203224dccf08a85c7aa48895`: 85 tests passed, 0 failed. The report schema verifier accepted both valid report fixtures and rejected all four structural/privacy and three semantic/privacy negative fixtures. Independent Ajv schema validation, package/starter/Diagnostics smoke tests and deterministic Diagnostics package reproduction passed.
+
+The current Device 2 branch/PR may contain later documentation-only link and handoff updates. PR #4 remains draft and unmerged. This evidence is still Device 2 local tooling and fake-adapter conformance, not Device 1 host execution or physical-device acceptance.
