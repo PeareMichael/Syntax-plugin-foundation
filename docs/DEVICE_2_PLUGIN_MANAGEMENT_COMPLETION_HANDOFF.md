@@ -149,3 +149,19 @@ Both controls must:
 - Never edit the immutable snapshot branch or Device 1 branches/PRs.
 - Never treat either control as approval for production migration, package signing, publisher enrolment, APK build, merge, release, publication, deployment or device installation.
 - Leave a verified summary of completed work, test evidence, blockers and exact next action.
+
+## 10. Active Device 2 milestone — Universal Diagnostics candidate
+
+The currently authorised focused deliverable is tracked separately on `device-2/diagnostics-test-prep` and its draft PR:
+https://github.com/PeareMichael/Syntax-plugin-foundation/pull/1
+
+The candidate source and manifest are under `plugins/universal-diagnostics/`; its requested capability is only `diagnostics.report.present` v1. Its progress record is `docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md`, and the compatibility matrix records the current checkpoint.
+
+At the latest recorded checkpoint (`7e452c004c7d8db23fcb14c99b60ce6625ea9dc4)):
+- Plugin source, placeholder manifest, README and nine simulated/local tests have been added.
+- Node syntax and preliminary manifest schema-shape checks passed.
+- Focused Node tests, `npm run verify:goal1`, deterministic test-only packaging and package digest are still pending; no CI pass is claimed.
+- Device 1 host runtime, bridge, admission/trust and real install/lifecycle acceptance remain blocked.
+- Keep the task PR in draft and do not merge. No signing, publisher enrolment, device installation, release, publication or deployment is authorised.
+
+This task branch is an explicitly authorised implementation workstream beneath this overall handoff. Continue it without changing the immutable contract snapshot or Device 1 branches.
