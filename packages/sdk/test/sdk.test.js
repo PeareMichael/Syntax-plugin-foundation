@@ -195,6 +195,10 @@ test("health summary rejects duplicate IDs, invalid UTC timestamps and extra fie
   for (const mutate of [
     value => { value.subsystems.push({ id: "browser", status: "degraded" }); },
     value => { value.checkedAt = "2026-12-25T03:00:00+01:00"; },
+    value => { value.checkedAt = "2026-02-30T03:00:00Z"; },
+    value => { value.checkedAt = "2026-12-25T24:00:00Z"; },
+    value => { value.checkedAt = "2026-12-25T03:60:00Z"; },
+    value => { value.checkedAt = "2026-12-25T03:00:60Z"; },
     value => { value.privateData = "must-not-pass"; }
   ]) {
     const h = harness();
@@ -209,6 +213,50 @@ test("health summary rejects duplicate IDs, invalid UTC timestamps and extra fie
     mutate(result);
     h.respond(h.sent[0].id, result);
     await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+  }
+});
+
+test("health summary accepts a real leap-day UTC timestamp", async () => {
+  const h = harness();
+  h.start();
+  const pending = h.client.getHealthSummary();
+  const result = {
+    schemaVersion: 1,
+    checkedAt: "2024-02-29T23:59:59.123Z",
+    overallStatus: "ok",
+    subsystems: [{ id: "browser", status: "ok" }]
+  };
+  h.respond(h.sent[0].id, result);
+  assert.deepEqual(await pending, result);
+});
+
+test("synchronous and asynchronous transport send failures are mapped safely and clear pending requests", async () => {
+  const sendFailures = [
+    () => { throw new Error("secret transport detail"); },
+    () => Promise.reject(new Error("secret transport detail"))
+  ];
+  for (const send of sendFailures) {
+    let listener;
+    const client = createPluginClient({
+      send,
+      subscribe(callback) { listener = callback; return () => {}; }
+    });
+    listener({
+      protocol: SYNTAX_PROTOCOL_VERSION,
+      type: "event",
+      event: "lifecycle.start",
+      params: {
+        hostApiVersion: "1.1.0",
+        pluginVersion: "1.0.0",
+        grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+        sessionContext: "test-session-context-0001"
+      }
+    });
+    const pending = client.presentPanel({ title: "Hello", body: "World" });
+    await assert.rejects(pending, error =>
+      error.code === "HOST_UNAVAILABLE" && !error.message.includes("secret transport detail"));
+    assert.equal(client.outstandingRequestCount, 0);
+    client.dispose();
   }
 });
 
