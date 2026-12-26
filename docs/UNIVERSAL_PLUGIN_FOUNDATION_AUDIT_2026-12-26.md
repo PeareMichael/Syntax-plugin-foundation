@@ -176,3 +176,17 @@ Continue the reusable Universal Plugin Foundation template's host-independent co
 - This validates Device 2 local SDK/plugin tooling and simulated publisher reference tests only. It does not establish a Device 1 host publisher, credentials, real provider call, host runtime, package installation or physical-device acceptance.
 - PR #4 remains open, draft and unmerged. Device 1's compatible host interface remains an acceptance gate; no host adapter or cross-device implementation is claimed.
 - Next: read-back verify this evidence and continue only host-independent universal-template conformance improvements where a concrete gap is evidenced. Preserve the immutable contract snapshot and all release/installation approval boundaries.
+
+
+## SDK disposal hardening — 26 December 2026
+
+- During the host-independent SDK conformance review, identified a cleanup edge case: if a transport's unsubscribe callback throws, the previous `dispose()` implementation propagated that exception before clearing lifecycle listeners. That could leave local listener references retained and make disposal unexpectedly throw.
+- Hardened `dispose()` to consume the unsubscribe callback once, catch transport cleanup exceptions, report the fixed protocol-violation category `transport-unsubscribe-error`, and always clear local lifecycle listeners.
+- Added a regression test with a deliberately throwing transport cleanup callback. It verifies disposal does not throw, the client becomes inactive with zero outstanding requests, the fixed diagnostic contains no transport error text, and post-disposal lifecycle events are ignored.
+- Implementation commit: `1865b37353f075d64b61e1834fa3bf6a70b683aa`; regression test commit: `9c7991855465f86c05bed139bd4c7b71390bfaa6`.
+- CI run **52027096926** ([GitHub Actions](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52027096926)) completed **SUCCESS** on exact head `9c7991855465f86c05bed139bd4c7b71390bfaa6`; complete Goal 1 suite: **92 tests, 92 passed, 0 failed**. Python schema/semantic checks, report fixtures, independent Ajv, hostile ZIP checks, deferred package/streaming checks and generator/package smoke checks also passed.
+- This is SDK-local cleanup hardening only. It does not implement or claim Device 1 host lifecycle enforcement. PR #4 remains open, draft and unmerged; no APK, signing, install, external publication, merge or release occurred.
+
+## Next bounded conformance review
+
+Continue with concrete SDK/template boundary cases only. Review invalid host timestamps, request/response bounds and transport failure cleanup against the pinned protocol; do not add local timeout or cancellation semantics that would conflict with Device 1's still-unaccepted host contract. Keep all host integration gates unchanged.
