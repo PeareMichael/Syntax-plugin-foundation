@@ -7,7 +7,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ID = /^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*){2,}$/;
+const ID = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){2,}$/;
 
 function usage() {
   console.log(`SYNTAX Plugin Foundation — local authoring CLI
