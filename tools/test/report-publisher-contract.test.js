@@ -18,6 +18,11 @@ function digest(report) {
 function sensitiveText(value) {
   return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
 }
+function validUtcTimestamp(value) {
+  return typeof value === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(value) &&
+    Number.isFinite(Date.parse(value));
+}
 function reportErrors(report) {
   const errors = [];
   if (!report || typeof report !== "object" || Array.isArray(report)) return ["invalid-report"];
@@ -69,7 +74,13 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
       if (!destinations.has(destinationId)) return { status: "failed", code: "DESTINATION_NOT_ALLOWED" };
       if (!approval) return { status: "failed", code: "CONSENT_REQUIRED" };
       const reportDigest = digest(report);
-      if (approval.destinationId !== destinationId || approval.reportDigest !== reportDigest || !approval.receiptId || Date.parse(approval.expiresAt) <= Date.parse(now) || Date.parse(approval.approvedAt) > Date.parse(now)) return { status: "failed", code: "CONSENT_EXPIRED" };
+      const approvedAt = validUtcTimestamp(approval.approvedAt) ? Date.parse(approval.approvedAt) : NaN;
+      const expiresAt = validUtcTimestamp(approval.expiresAt) ? Date.parse(approval.expiresAt) : NaN;
+      if (approval.destinationId !== destinationId || approval.reportDigest !== reportDigest || !approval.receiptId ||
+          !Number.isFinite(approvedAt) || !Number.isFinite(expiresAt) ||
+          approvedAt > Date.parse(now) || expiresAt <= Date.parse(now) || expiresAt <= approvedAt) {
+        return { status: "failed", code: "CONSENT_EXPIRED" };
+      }
       if (!/^[a-f0-9]{64}$/.test(idempotencyKey || "")) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
       const prior = completed.get(idempotencyKey);
       if (prior) {
@@ -91,7 +102,10 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
         let result;
         try { result = await provider.publish(request); }
         catch { return { status: "failed", code: "PROVIDER_UNAVAILABLE" }; }
-        if (!result || result.status !== "published" || typeof result.publicationId !== "string") return { status: "failed", code: result?.code === "CREDENTIALS_UNAVAILABLE" ? "CREDENTIALS_UNAVAILABLE" : "PROVIDER_UNAVAILABLE" };
+        if (!result || result.status !== "published" || typeof result.publicationId !== "string" ||
+            !result.publicationId.trim() || result.publicationId.length > 256) {
+          return { status: "failed", code: result?.code === "CREDENTIALS_UNAVAILABLE" ? "CREDENTIALS_UNAVAILABLE" : "PROVIDER_UNAVAILABLE" };
+        }
         const saved = { reportDigest, destinationId, publicationId: result.publicationId, publishedAt: now };
         completed.set(idempotencyKey, saved);
         return { status: "published", publicationId: saved.publicationId, publishedAt: saved.publishedAt };
@@ -159,6 +173,37 @@ test("CONTRACT REFERENCE / SIMULATED: expired consent is rejected", async () => 
   });
   assert.deepEqual(result, { status: "failed", code: "CONSENT_EXPIRED" });
   assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: malformed, non-UTC, future or non-positive consent windows are rejected", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const cases = [
+    { approvedAt: "not-a-date" },
+    { expiresAt: "not-a-date" },
+    { approvedAt: "2026-12-26T23:39:00+00:00" },
+    { approvedAt: "2026-12-26T23:41:00Z" },
+    { expiresAt: "2026-12-26T23:39:00Z" }
+  ];
+  for (const overrides of cases) {
+    const result = await host.publish({
+      report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT),
+      approval: approvalFor(BASE_REPORT, DESTINATION, overrides)
+    });
+    assert.deepEqual(result, { status: "failed", code: "CONSENT_EXPIRED" });
+  }
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: empty or oversized provider publication IDs are rejected", async () => {
+  for (const publicationId of ["", "   ", "x".repeat(257)]) {
+    const host = fakeHostPublisher({ provider: { async publish() { return { status: "published", publicationId }; } } });
+    const result = await host.publish({
+      report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT),
+      approval: approvalFor()
+    });
+    assert.deepEqual(result, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
+  }
 });
 
 test("CONTRACT REFERENCE / SIMULATED: false redaction claims and sensitive free text are rejected", async () => {
