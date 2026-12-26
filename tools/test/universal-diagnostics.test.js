@@ -160,3 +160,20 @@ test("SIMULATED / LOCAL ONLY: invalid detail levels and missing clients never ca
   assert.equal(missing.diagnostic.code, "SESSION_CLOSED");
   assert.equal(calls, 0);
 });
+
+test("SIMULATED / LOCAL ONLY: permission revocation rejects an in-flight report request", async () => {
+  const h = harness();
+  const pending = runUniversalDiagnostics(h.client);
+  assert.equal(h.sent.length, 1);
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.permission_changed",
+    params: { capabilityId: CAPABILITY, version: 1, granted: false }
+  });
+  const result = await pending;
+  assert.equal(result.status, "denied");
+  assert.equal(result.diagnostic.code, "PERMISSION_DENIED");
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.equal(h.sent.length, 1);
+});
