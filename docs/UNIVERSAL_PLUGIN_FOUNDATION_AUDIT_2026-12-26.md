@@ -53,3 +53,23 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 - No signing, trust enrolment, credentials, APK build, Android installation, merge, release, publication or deployment.
 - Local generator tests and fake-transport tests must remain clearly distinguished from host-verified evidence.
 - Do not mark the cross-device end-to-end milestone complete while Device 1 acceptance is blocked.
+
+
+## Verified execution evidence — 26 December 2026
+
+- CI workflow run **52024886690** completed successfully against exact source commit `ab959460b830e5e7c1f451158f35c0b8642567a3`.
+- The complete Goal 1 verification suite reported **71 tests, 71 passed, 0 failed**.
+- Independent Python Draft 2020-12 semantic checks and Ajv conformance checks passed; deterministic hostile ZIP corpus and Commons Compress structural checks passed; package and streaming boundary checks passed.
+- The Universal Diagnostics generator smoke passed: create → validate → package → inspect → compatibility report, with byte-for-byte reproducibility across two separate output directories.
+- Diagnostics package SHA-256: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`.
+- Manifest SHA-256: `9e680808b670add3182d99c1f8f85158b89460de5e4e1a56e5d94426eafd6767`.
+- Payload inventory SHA-256: `1888b966fec584dcf1b147a3397026ff42153b39372044f536ce08c067991545`.
+- Artifact signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust is `NOT_EVALUATED`; host test is `BLOCKED`; host-installable is `false`.
+- After that successful run, a new focused regression test was added to generate the independent non-Diagnostics Foundation Demo through the universal template. This is the latest unverified change and requires the next CI run before it can be counted as passing.
+
+## Updated immediate sequence
+
+1. Verify the newly added non-Diagnostics template-generation test in CI.
+2. Extend conformance checks for lifecycle/session and permission-denial/revocation using local SDK adapters only, without describing them as host tests.
+3. Define and test a versioned, structured Diagnostics report request/result contract and redaction boundaries for host mediation; do not add GitHub credentials or network access to the plugin.
+4. Reconcile Device 1's accepted host interface before attempting real host install/runtime integration.
