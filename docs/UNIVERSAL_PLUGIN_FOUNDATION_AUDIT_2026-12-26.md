@@ -112,3 +112,24 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 - Device 2 PR #4: head `fcdfbdb29cdc7ff4193108169dd917c31f6cc496`; open, draft, unmerged, mergeable.
 - Device 1 PR #20: head `7edd3331473f76f55c4aa02b848b81b4951a19e8`; open, draft, unmerged. It does not accept migration to Device 2's pinned `0.2.0-draft / Host API 1.1.0` contract.
 - Do not implement the host adapter, modify the immutable contract snapshot, publish reports or handle host credentials until Device 1 accepts the interface and provides a reviewed executable host test path.
+
+## Diagnostics Report v1 + host publisher interface — Device 2 progress
+
+- Added the versioned host-generated report schema at `docs/contracts/diagnostics-report-v1.schema.json`.
+- The plugin-facing protocol remains unchanged: plugin code receives only an opaque report ID and accepted acknowledgement; report contents remain host-owned and are never returned to the plugin.
+- Added valid overview/detailed fixtures and rejection fixtures for raw logs, unknown fields, overview detail leakage and false redaction claims.
+- Added semantic rejection fixtures for inconsistent aggregate counts, an unverified available update version, and sensitive display-name text.
+- Added `tools/validate_diagnostics_report.py` and wired it into the contract-conformance workflow. Python Draft 2020-12 validates the schema/semantic fixtures; independent Ajv validates the report schema and structural fixtures.
+- Added `docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md`: a host-internal, local-first, consent-bound, destination-allowlisted publisher port. No plugin networking, credential access, repository/branch selection, arbitrary GitHub writes or publisher capability is introduced.
+- Added ten **CONTRACT REFERENCE / SIMULATED** publisher fake tests covering preview-only behaviour, destination allowlisting, consent binding/expiry, redaction and sensitive-text rejection, report size, credential isolation, idempotency, safe credential failure and provider outage with local report preservation.
+- Added schema/publisher references to `docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md`.
+- Verified CI run **52026042614** (run #145), exact source commit `60d3ee14f6c98f61956ad8063f0a1b51e6777366`: Python contract checks **82 passed**, report schema/privacy validator **2 valid + 4 schema-negative + 3 semantic-negative fixtures passed**, independent Ajv passed, and complete Goal 1 suite **85 passed, 0 failed**.
+- These are Device 2 schema, fixture, SDK/plugin-local and fake-adapter results only. No Device 1 host report generator, consent UI, credential store, real publisher, GitHub call, Android runtime, install, signing or trust acceptance is established.
+- PR #4 remains open, draft and unmerged.
+
+### Next Device 2 sequence
+
+1. Finish the report/publisher contract review and ensure the final head CI run is green.
+2. Read-back verify the report schema, publisher interface, fake tests, workflow and evidence record.
+3. Provide Device 1 a precise host-side integration handoff; wait for its accepted storage, consent, destination allowlist and secure credential-store interfaces before implementing any real adapter.
+
