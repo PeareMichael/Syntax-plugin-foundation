@@ -133,3 +133,5 @@ This is a Device 2-only tooling improvement. It does not alter the immutable con
 2. Read-back verify the report schema, publisher interface, fake tests, workflow and evidence record.
 3. Provide Device 1 a precise host-side integration handoff; wait for its accepted storage, consent, destination allowlist and secure credential-store interfaces before implementing any real adapter.
 
+- Final report/publisher conformance workflow: **run #149** ([CI](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026160896)), commit `d8fd173304a10064203224dccf08a85c7aa48895` — SUCCESS. Read-back logs reconfirmed Python contract validator **82 checks**, all 2 valid / 4 schema-negative / 3 semantic-negative report fixtures, independent Ajv, and full Goal 1 suite **85 passed, 0 failed**.
+
