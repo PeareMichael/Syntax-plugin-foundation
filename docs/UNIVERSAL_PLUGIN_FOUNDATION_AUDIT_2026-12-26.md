@@ -166,3 +166,13 @@ The reusable template, plugin-side SDK tests, Diagnostics report schema, publish
 ## Next bounded Device 2 action
 
 Continue the reusable Universal Plugin Foundation template's host-independent conformance review. Prioritise concrete template/SDK lifecycle, capability-denial, bounded messaging and conformance gaps; keep reference Diagnostics and the independent non-Diagnostics example as consumers of the same template. Reconcile each change against CI and read-back evidence. Do not invent Device 1 APIs or expand scope beyond the accepted foundation.
+
+## Publisher privacy regression repair and final verification — 26 December 2026
+
+- Investigated CI run **52026700465** on `b72ebefb14c115bb5ba6372767484f98b8fb4026`. Python Draft 2020-12/semantic validation, report schema/privacy fixtures, independent Ajv, hostile ZIP generation/Commons Compress structural checks, and deferred package/streaming checks passed. The full Goal 1 suite exposed one regression: Windows drive-path text in a report display name was not rejected by the simulated publisher's privacy validator (**90 passed, 1 failed**).
+- Repaired the path matcher in `tools/test/report-publisher-contract.test.js` to reject Windows drive paths and UNC-style paths without weakening the existing URL, credential, token, JWT or POSIX-path checks.
+- Repair commit: `3c3ba6b72905b9e1c9156ccc46f3bd97d83518c2`.
+- Final CI run **52026998105** (https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026998105) completed successfully on the exact repair commit. Full Goal 1 suite: **91 passed, 0 failed**. Python Draft 2020-12/semantic checks, report schema/privacy fixtures, independent Ajv, hostile ZIP structural checks, deferred package/streaming cases, SDK typecheck and smoke flows all passed.
+- This validates Device 2 local SDK/plugin tooling and simulated publisher reference tests only. It does not establish a Device 1 host publisher, credentials, real provider call, host runtime, package installation or physical-device acceptance.
+- PR #4 remains open, draft and unmerged. Device 1's compatible host interface remains an acceptance gate; no host adapter or cross-device implementation is claimed.
+- Next: read-back verify this evidence and continue only host-independent universal-template conformance improvements where a concrete gap is evidenced. Preserve the immutable contract snapshot and all release/installation approval boundaries.
