@@ -28,6 +28,11 @@ def semantic_errors(report: dict) -> list[str]:
     summary = report["sections"]["errors"]
     if summary["recentCount"] != len(recent):
         errors.append("recentCount must equal the number of recent error records")
+    updates = report["sections"]["updates"]
+    if updates["availableVersion"] is not None and not (
+        updates["state"] == "available" and updates["verificationState"] == "verified"
+    ):
+        errors.append("availableVersion may be exposed only for an available, verified update")
     severity_total = sum(summary["severityCounts"].values())
     if severity_total != summary["recentCount"]:
         errors.append("severityCounts must sum to recentCount")
@@ -82,16 +87,18 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_fixture = load_json(FIXTURES / "invalid-counts.json")
-    schema_errors = list(validator.iter_errors(semantic_fixture))
-    if schema_errors:
-        print("FAIL invalid-counts.json: fixture should pass structural schema before semantic checks")
-        return 1
-    semantic = semantic_errors(semantic_fixture)
-    if not semantic:
-        print("FAIL invalid-counts.json: inconsistent aggregate counts were accepted")
-        return 1
-    print("PASS rejected semantic fixture: invalid-counts.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json")
+    for name in semantic_names:
+        semantic_fixture = load_json(FIXTURES / name)
+        schema_errors = list(validator.iter_errors(semantic_fixture))
+        if schema_errors:
+            print(f"FAIL {name}: fixture should pass structural schema before semantic checks")
+            return 1
+        semantic = semantic_errors(semantic_fixture)
+        if not semantic:
+            print(f"FAIL {name}: semantic violation was accepted")
+            return 1
+        print(f"PASS rejected semantic fixture: {name}")
 
     print("PASS diagnostics report v1 schema and privacy/consistency fixtures")
     print("BOUNDARY: host-generated report contract proposal; no host execution or publication performed")
