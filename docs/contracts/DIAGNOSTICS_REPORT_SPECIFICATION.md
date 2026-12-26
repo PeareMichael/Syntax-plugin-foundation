@@ -149,3 +149,27 @@ This is an additive draft extension. Host API is bumped to `1.1.0`; protocol maj
 The proposed host-generated report object is defined separately in [diagnostics-report-v1.schema.json](diagnostics-report-v1.schema.json), with privacy and aggregate consistency fixtures under `fixtures/diagnostics-report-v1/`. The host-only optional publisher boundary is described in [DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md](DIAGNOSTICS_REPORT_PUBLISHER_INTERFACE.md). These are Device 2 proposals pending Device 1 acceptance; they do not change the plugin protocol, which continues to return only an opaque report ID and accepted acknowledgement. Validate the schema and fixtures with `python3 tools/validate_diagnostics_report.py` or as part of `npm run verify:goal1`.
 
 This document does not authorize signing, key creation, publisher enrolment, release publication, deployment, repair, spending or destructive operations. The host report UI and publisher remain Device 1 implementation responsibilities; the Device 2 plugin candidate is not a host implementation.
+
+## 10. Machine-readable report v1 contract
+
+The normative structural shape for the host-generated report is maintained in:
+`docs/contracts/diagnostics-report-v1.schema.json`.
+
+The schema is Draft 2020-12, closed to unknown fields, bounds report sections and records, and requires explicit redaction metadata. Overview reports contain no per-plugin records or recent error records. Detailed reports may contain only the enumerated plugin metadata, capability grant states and fixed error categories. The plugin response remains the opaque acknowledgement defined in Section 1; the report body is never sent to plugin code.
+
+The schema is supplemented by semantic checks for:
+- recent error record count and severity totals matching their summary;
+- available update version being exposed only when the update is available and verified;
+- unique plugin IDs, per-plugin capability IDs and grouped error categories;
+- plugin count summaries being consistent with the installed inventory;
+- prohibited sensitive text (URLs, email addresses, bearer credentials, private-key markers and filesystem paths) being rejected from all report strings.
+
+The valid overview/detailed and invalid privacy/consistency fixtures live in `docs/contracts/fixtures/diagnostics-report-v1/`. Both the Python Draft 2020-12 validator and independent Ajv validator must exercise the schema fixtures; the dedicated `tools/validate_diagnostics_report.py` runs semantic/privacy checks. Passing these local validators proves only the draft contract and fixtures, not a real Device 1 report generator or Android UI.
+
+## 11. Optional host-mediated publication
+
+The publisher interface is specified separately in:
+`docs/contracts/GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md`.
+
+Publication is not a plugin capability. The host stores the sanitised report locally first, then optionally previews and publishes only after per-report/per-destination user confirmation. Destination aliases, approval receipts and credentials are host-owned. The plugin never chooses a destination, invokes the publisher, receives publication status, or handles credentials. Device 2's fake-adapter tests are reference conformance only; Device 1 must implement the secure host adapter and real provider integration.
+
