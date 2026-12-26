@@ -135,3 +135,18 @@ The public `PluginResponse` declaration previously used `ok: boolean` plus optio
 - CI against the latest branch head: pending. The type-level regression cases are not yet counted as passed.
 
 This is a TypeScript declaration/test-fixture correction only. No runtime wire-format, schema, SDK JavaScript, Device 1 API, or V0.6 change was made.
+
+
+## 10. Host-delivered REQUEST_TIMEOUT response mapping — 26 December 2026
+
+A focused SDK-only regression test now verifies the already-declared protocol error path when the transport delivers a correlated host error response with code `REQUEST_TIMEOUT`. It asserts that only the matching pending request is rejected, the request slot is released, and `toSafeDiagnostic()` emits the fixed redacted timeout message rather than host-supplied detail.
+
+- Test commit: `c67f9d0b31c0564e08340d04888c11d0491cd5e5`
+- Test blob: `ee07d6d95370441e584842437f8f96dfcf9cd536`
+- Exact CI: [GitHub Actions run 52002113681](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52002113681) — SUCCESS on the exact commit.
+- SDK type-check and contract/schema conformance passed.
+- Full repository test suite: **71 passed, 0 failed, 0 skipped**; new case explicitly `ok 8`.
+- Starter smoke, package smoke and local handoff verification passed.
+- Workflow retained `V0.4_HOST_TEST_STATUS=BLOCKED` and `V0.4_HOST_INSTALLABLE=false`.
+
+This test covers only the SDK's handling of a host-delivered timeout response. It does **not** choose who owns the deadline, add an SDK timer, define cancellation/late-response semantics, or prove a real host transport. Those questions remain for joint resolution against an accepted Device 1 host contract. No protocol, schema, transport interface, production runtime or V0.6 source was changed.
