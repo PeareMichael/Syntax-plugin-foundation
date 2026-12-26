@@ -1,0 +1,240 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const REPORT_PATH = new URL("../../docs/contracts/fixtures/diagnostics-report-v1/valid-detailed.json", import.meta.url);
+const BASE_REPORT = JSON.parse(readFileSync(REPORT_PATH, "utf8"));
+const MAX_REPORT_BYTES = 128 * 1024;
+const DESTINATION = "syntax-diagnostics-primary";
+const NOW = "2026-12-26T23:40:00Z";
+const SECRET = "Bearer host-only-secret-must-never-escape";
+
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function digest(report) {
+  // Deterministic fixture property order; production hosts MUST use RFC 8785/JCS.
+  return createHash("sha256").update(JSON.stringify(report), "utf8").digest("hex");
+}
+function sensitiveText(value) {
+  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
+}
+function reportErrors(report) {
+  const errors = [];
+  if (!report || typeof report !== "object" || Array.isArray(report)) return ["invalid-report"];
+  const redaction = report.redaction;
+  if (!redaction || redaction.policyVersion !== 1 || redaction.applied !== true ||
+      redaction.rawLogsIncluded !== false || redaction.rawExceptionTextIncluded !== false ||
+      redaction.personalDataIncluded !== false) errors.push("redaction-policy-failed");
+  const visit = value => {
+    if (typeof value === "string" && sensitiveText(value)) errors.push("sensitive-text");
+    else if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  };
+  visit(report);
+  return errors;
+}
+
+/**
+ * Test-only reference model for the host-internal port in
+ * GITHUB_REPORT_PUBLISHER_INTERFACE_V1.md. This is not production host code.
+ */
+function fakeHostPublisher({ provider, now = NOW } = {}) {
+  const localReports = new Map([[BASE_REPORT.reportId, clone(BASE_REPORT)]]);
+  const calls = [];
+  const completed = new Map();
+  const destinations = new Map([[DESTINATION, "Configured SYNTAX report destination"]]);
+
+  function validate(report) {
+    const bytes = Buffer.byteLength(JSON.stringify(report), "utf8");
+    if (bytes > MAX_REPORT_BYTES) return "REPORT_TOO_LARGE";
+    if (reportErrors(report).length) return "REPORT_REJECTED";
+    return null;
+  }
+
+  return {
+    localReports,
+    calls,
+    async preview({ report, destinationId }) {
+      const failure = validate(report);
+      if (failure) return { status: "rejected", code: failure };
+      const label = destinations.get(destinationId);
+      if (!label) return { status: "rejected", code: "DESTINATION_NOT_ALLOWED" };
+      return {
+        status: "ready",
+        destinationLabel: label,
+        reportBytes: Buffer.byteLength(JSON.stringify(report), "utf8"),
+        operation: "create_or_update_report"
+      };
+    },
+    async publish({ report, destinationId, idempotencyKey, approval }) {
+      const failure = validate(report);
+      if (failure) return { status: "failed", code: failure };
+      if (!destinations.has(destinationId)) return { status: "failed", code: "DESTINATION_NOT_ALLOWED" };
+      if (!approval) return { status: "failed", code: "CONSENT_REQUIRED" };
+      const reportDigest = digest(report);
+      if (approval.destinationId !== destinationId || approval.reportDigest !== reportDigest ||
+          !approval.receiptId || Date.parse(approval.expiresAt) <= Date.parse(now) ||
+          Date.parse(approval.approvedAt) > Date.parse(now)) {
+        return { status: "failed", code: "CONSENT_EXPIRED" };
+      }
+      if (!/^[a-f0-9]{64}$/.test(idempotencyKey || "")) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
+      const prior = completed.get(idempotencyKey);
+      if (prior) {
+        if (prior.reportDigest !== reportDigest || prior.destinationId !== destinationId) {
+          return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
+        }
+        return { status: "already_published", publicationId: prior.publicationId, publishedAt: prior.publishedAt };
+      }
+      const request = { operation: "create_or_update_report", report: clone(report), destinationId, idempotencyKey };
+      calls.push(request);
+      let result;
+      try {
+        result = await provider.publish(request);
+      } catch {
+        return { status: "failed", code: "PROVIDER_UNAVAILABLE" };
+      }
+      if (!result || result.status !== "published" || typeof result.publicationId !== "string") {
+        return { status: "failed", code: result?.code === "CREDENTIALS_UNAVAILABLE" ? "CREDENTIALS_UNAVAILABLE" : "PROVIDER_UNAVAILABLE" };
+      }
+      const saved = { reportDigest, destinationId, publicationId: result.publicationId, publishedAt: now };
+      completed.set(idempotencyKey, saved);
+      return { status: "published", publicationId: saved.publicationId, publishedAt: saved.publishedAt };
+    }
+  };
+}
+
+function approvalFor(report = BASE_REPORT, destinationId = DESTINATION, overrides = {}) {
+  return {
+    receiptId: "host-receipt-test-only",
+    reportDigest: digest(report),
+    destinationId,
+    approvedAt: "2026-12-26T23:39:00Z",
+    expiresAt: "2026-12-26T23:45:00Z",
+    ...overrides
+  };
+}
+const successProvider = calls => ({
+  async publish(request) {
+    calls?.push(request);
+    return { status: "published", publicationId: "provider-record-1" };
+  }
+});
+
+test("CONTRACT REFERENCE / SIMULATED: preview is read-only and never calls the provider", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const result = await host.preview({ report: BASE_REPORT, destinationId: DESTINATION });
+  assert.equal(result.status, "ready");
+  assert.equal(result.operation, "create_or_update_report");
+  assert.equal(providerCalls.length, 0);
+  assert.equal(host.calls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: unconfigured destinations are denied", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const result = await host.preview({ report: BASE_REPORT, destinationId: "https://attacker.invalid/repo" });
+  assert.deepEqual(result, { status: "rejected", code: "DESTINATION_NOT_ALLOWED" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: missing or mismatched consent never invokes the provider", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const missing = await host.publish({ report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT) });
+  const mismatched = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT),
+    approval: approvalFor(BASE_REPORT, "different-destination")
+  });
+  assert.deepEqual(missing, { status: "failed", code: "CONSENT_REQUIRED" });
+  assert.deepEqual(mismatched, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: expired consent is rejected", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const result = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT),
+    approval: approvalFor(BASE_REPORT, DESTINATION, { expiresAt: "2026-12-26T23:39:59Z" })
+  });
+  assert.deepEqual(result, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: false redaction claims and sensitive free text are rejected", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const falseClaim = clone(BASE_REPORT);
+  falseClaim.redaction.personalDataIncluded = true;
+  const sensitive = clone(BASE_REPORT);
+  sensitive.plugins[0].displayName = "Plugin https://private.invalid/path";
+  assert.deepEqual(await host.preview({ report: falseClaim, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
+  assert.deepEqual(await host.preview({ report: sensitive, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: oversized reports are rejected before provider invocation", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const oversized = clone(BASE_REPORT);
+  oversized.plugins = Array.from({ length: 128 }, (_, i) => ({
+    ...clone(BASE_REPORT.plugins[0]), pluginId: "org.example.syntax.plugin-" + i,
+    displayName: "x".repeat(80)
+  }));
+  oversized.padding = "x".repeat(MAX_REPORT_BYTES + 1);
+  const result = await host.preview({ report: oversized, destinationId: DESTINATION });
+  assert.deepEqual(result, { status: "rejected", code: "REPORT_TOO_LARGE" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: adapter receives only bounded host-owned fields, never credentials or arbitrary destination paths", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const result = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT),
+    approval: approvalFor()
+  });
+  assert.equal(result.status, "published");
+  assert.deepEqual(Object.keys(providerCalls[0]).sort(), ["destinationId", "idempotencyKey", "operation", "report"]);
+  assert.equal(JSON.stringify(providerCalls[0]).includes("host-only-secret"), false);
+  assert.equal(JSON.stringify(providerCalls[0]).includes("https://"), false);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: retries are idempotent and conflicting reuse is rejected", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const idempotencyKey = digest(BASE_REPORT);
+  const input = { report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey, approval: approvalFor() };
+  const first = await host.publish(input);
+  const retry = await host.publish(input);
+  const changed = clone(BASE_REPORT);
+  changed.overallStatus = "unknown";
+  const conflict = await host.publish({
+    report: changed, destinationId: DESTINATION, idempotencyKey, approval: approvalFor(changed)
+  });
+  assert.equal(first.status, "published");
+  assert.equal(retry.status, "already_published");
+  assert.deepEqual(conflict, { status: "failed", code: "IDEMPOTENCY_CONFLICT" });
+  assert.equal(providerCalls.length, 1);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: missing credentials map to a fixed code without leaking provider details", async () => {
+  const host = fakeHostPublisher({ provider: { async publish() { return { status: "failed", code: "CREDENTIALS_UNAVAILABLE", message: SECRET }; } } });
+  const result = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor()
+  });
+  assert.deepEqual(result, { status: "failed", code: "CREDENTIALS_UNAVAILABLE" });
+  assert.equal(JSON.stringify(result).includes(SECRET), false);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: provider outage leaves the local report intact", async () => {
+  const host = fakeHostPublisher({ provider: { async publish() { throw new Error(SECRET); } } });
+  const before = JSON.stringify(host.localReports.get(BASE_REPORT.reportId));
+  const result = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval: approvalFor()
+  });
+  assert.deepEqual(result, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
+  assert.equal(JSON.stringify(host.localReports.get(BASE_REPORT.reportId)), before);
+  assert.equal(JSON.stringify(result).includes(SECRET), false);
+});
