@@ -216,6 +216,7 @@ test("health summary rejects duplicate IDs, invalid UTC timestamps and extra fie
   for (const mutate of [
     value => { value.subsystems.push({ id: "browser", status: "degraded" }); },
     value => { value.checkedAt = "2026-12-25T03:00:00+01:00"; },
+    value => { value.checkedAt = "2026-02-30T03:00:00Z"; },
     value => { value.privateData = "must-not-pass"; }
   ]) {
     const h = harness();
