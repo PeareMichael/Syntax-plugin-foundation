@@ -13,6 +13,7 @@ function harness(options = {}) {
   return {
     client, sent,
     emit(message) { for (const listener of [...listeners]) listener(message); },
+    get subscriberCount() { return listeners.size; },
     start(capabilities = ["ui.panel.present", "storage.private", "health.summary.read", "diagnostics.report.present"]) {
       this.emit({
         protocol: SYNTAX_PROTOCOL_VERSION,
@@ -357,3 +358,54 @@ test("a stopped client cannot be restarted with another lifecycle.start event", 
   assert.equal(h.client.isActive, false);
   assert.deepEqual(violations, ["unexpected-lifecycle-start"]);
 });
+
+test("a duplicate lifecycle.start cannot replace an active session's grants", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [], sessionContext: "replacement-session-context"
+    }
+  });
+  const pending = h.client.presentPanel({ title: "Still active", body: "Original grant retained" });
+  h.respond(h.sent[0].id, { panelId: "panel-original-session", presentation: "accepted" });
+  assert.equal((await pending).panelId, "panel-original-session");
+  assert.equal(h.client.isActive, true);
+  assert.deepEqual(violations, ["unexpected-lifecycle-start"]);
+});
+
+test("revoking one capability rejects only its requests and preserves unrelated grants", async () => {
+  const h = harness();
+  h.start();
+  const storage = h.client.getStorage("private.setting");
+  const panel = h.client.presentPanel({ title: "Independent", body: "Unrelated capability remains granted" });
+  const storageId = h.sent[0].id;
+  const panelId = h.sent[1].id;
+
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.permission_changed",
+    params: { capabilityId: "storage.private", version: 1, granted: false }
+  });
+  await assert.rejects(storage, error => error.code === "PERMISSION_DENIED");
+  h.respond(panelId, { panelId: "panel-still-permitted", presentation: "accepted" });
+  assert.equal((await panel).panelId, "panel-still-permitted");
+  await assert.rejects(h.client.getStorage("private.setting"), error => error.code === "PERMISSION_DENIED");
+  assert.equal(h.client.outstandingRequestCount, 0);
+  h.respond(storageId, { found: false }, "storage.get");
+  assert.equal(h.client.isActive, true);
+});
+
+test("dispose is idempotent and removes the transport subscription", () => {
+  const h = harness();
+  assert.equal(h.subscriberCount, 1);
+  h.start();
+  h.client.dispose();
+  h.client.dispose();
+  assert.equal(h.subscriberCount, 0);
+  assert.equal(h.client.isActive, false);
+  assert.equal(h.client.outstandingRequestCount, 0);
+});
+
