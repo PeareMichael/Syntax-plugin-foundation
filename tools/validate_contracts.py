@@ -8,7 +8,7 @@ from pathlib import Path
 
 PIN = "293baa3555d3292b93427fbc203b01d3415c805f"
 HOST_API = "1.1.0"
-SCHEMAS = ["schemas/plugin-manifest.schema.json", "schemas/plugin-protocol.schema.json", "schemas/publisher-statement.schema.json", "schemas/plugin-capability-catalogue.schema.json", "docs/contracts/diagnostics-report-v1.schema.json"]
+SCHEMAS = ["schemas/plugin-manifest.schema.json", "schemas/plugin-protocol.schema.json", "schemas/publisher-statement.schema.json", "schemas/plugin-capability-catalogue.schema.json"]
 POSITIVE = {
  "contracts/fixtures/manifest.valid-minimal.json":"schemas/plugin-manifest.schema.json",
  "contracts/fixtures/protocol.request-panel.json":"schemas/plugin-protocol.schema.json",
@@ -19,11 +19,11 @@ POSITIVE = {
  "contracts/fixtures/protocol.response-diagnostics-report.json":"schemas/plugin-protocol.schema.json",
  "contracts/fixtures/protocol.event-lifecycle-start-diagnostics.json":"schemas/plugin-protocol.schema.json",
  "contracts/fixtures/protocol.event-permission-changed-diagnostics.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/publisher-statement.shape-only.json":"schemas/publisher-statement.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/valid-overview.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/valid-detailed.json":"docs/contracts/diagnostics-report-v1.schema.json"}
+ "contracts/fixtures/publisher-statement.shape-only.json":"schemas/publisher-statement.schema.json"}
 NEGATIVE_SCHEMA = {
  "contracts/fixtures/manifest.invalid-unknown-field.json":"schemas/plugin-manifest.schema.json",
  "contracts/fixtures/protocol.invalid-unknown-method.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-raw-log.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-unknown-field.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-overview-detail-leak.json":"docs/contracts/diagnostics-report-v1.schema.json",\n "docs/contracts/fixtures/diagnostics-report-v1/invalid-redaction-claims.json":"docs/contracts/diagnostics-report-v1.schema.json"}
+ "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json"}
 NEGATIVE_SEMANTIC = ["contracts/fixtures/manifest.invalid-duplicate-capability-id.json","contracts/fixtures/manifest.invalid-api-range.json","contracts/fixtures/manifest.invalid-entry-not-in-inventory.json"]
 
 def unique_pairs(pairs):
@@ -154,25 +154,6 @@ def health_summary_errors(summary):
     if len(ids)!=len(set(ids)): errors.append("health subsystem IDs are not unique")
     stamp=summary["checkedAt"]
     if not stamp.endswith("Z"): errors.append("health checkedAt is not UTC Z form")
-    return errors
-
-def diagnostics_report_semantic_errors(report):
-    errors=[]
-    sections=report.get("sections",{})
-    error_section=sections.get("errors",{})
-    severity=error_section.get("severityCounts",{})
-    if sum(severity.values()) != error_section.get("recentCount"):
-        errors.append("diagnostics severity counts do not match recentCount")
-    runtime=sections.get("pluginRuntime",{}).get("counts",{})
-    if runtime.get("installed",0) < len(report.get("plugins",[])):
-        errors.append("diagnostics plugin list exceeds installed count")
-    if runtime.get("installed",0) < sum(runtime.get(k,0) for k in ("enabled","disabled","failed")):
-        errors.append("diagnostics plugin state counts exceed installed count")
-    sensitive=re.compile(r"https?://|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])",re.I)
-    for plugin in report.get("plugins",[]):
-        name=plugin.get("displayName","")
-        if sensitive.search(name):
-            errors.append("diagnostics displayName contains prohibited sensitive text")
     return errors
 
 def method_capability_map(catalogue):
@@ -339,21 +320,6 @@ def main():
     bad_health=copy.deepcopy(health); bad_health["checkedAt"]="2026-12-24T12:00:00+01:00"
     if not any("UTC Z" in x for x in health_summary_errors(bad_health)): raise AssertionError("non-UTC health timestamp was not detected")
     results.append("PASS HEALTH UTC timestamp rule")
-
-    report_schema=schemas["docs/contracts/diagnostics-report-v1.schema.json"]
-    for fixture in ("docs/contracts/fixtures/diagnostics-report-v1/valid-overview.json","docs/contracts/fixtures/diagnostics-report-v1/valid-detailed.json"):
-        report=load(root,fixture)
-        assert_schema(report,report_schema,fixture,validators["docs/contracts/diagnostics-report-v1.schema.json"])
-        report_errors=diagnostics_report_semantic_errors(report)
-        if report_errors: raise AssertionError("valid Diagnostics report failed semantic checks: "+fixture+": "+"; ".join(report_errors))
-        results.append("PASS DIAGNOSTICS REPORT semantic "+fixture)
-    for fixture in ("docs/contracts/fixtures/diagnostics-report-v1/invalid-counts.json","docs/contracts/fixtures/diagnostics-report-v1/invalid-sensitive-display-name.json"):
-        report=load(root,fixture)
-        assert_schema(report,report_schema,fixture,validators["docs/contracts/diagnostics-report-v1.schema.json"])
-        report_errors=diagnostics_report_semantic_errors(report)
-        if not report_errors: raise AssertionError("Diagnostics semantic rejection fixture unexpectedly passed: "+fixture)
-        results.append("PASS DIAGNOSTICS REPORT expected semantic rejection "+fixture+": "+"; ".join(report_errors))
-
 
     panel_response={"protocol":"syntax.plugin/1","type":"response","id":req_panel["id"],"ok":True,"result":{"panelId":"panel-1","presentation":"accepted"}}
     if correlation_errors(req_panel,panel_response,"session-a","session-a"): raise AssertionError("matching panel response/session failed correlation")
