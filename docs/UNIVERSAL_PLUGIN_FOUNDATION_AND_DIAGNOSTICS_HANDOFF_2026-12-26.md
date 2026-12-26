@@ -154,3 +154,65 @@ This does **not** claim host end-to-end completion. The separate end-to-end gate
 7. Update the handoff to Device 1 with exact adapter requirements and explicit BLOCKED items.
 
 **Do not start by adding more Diagnostics-only features. First make the universal foundation genuinely reusable; then make Diagnostics its first complete reference implementation.**
+
+
+## 11. Shared cross-device milestone — first complete end-to-end plugin
+
+**This is the next joint SYNTAX milestone for every relevant device.** The milestone is to demonstrate one minimal plugin, generated from the Universal Plugin Foundation Template, working through the real SYNTAX PMS end to end, with Universal Diagnostics exercising and reporting on the supported path.
+
+### Milestone outcome
+
+A minimal non-Diagnostics example plugin and Universal Diagnostics must both conform to the same reusable foundation. At least one minimal plugin must then complete the real host-controlled path:
+
+**Package → validate → trust/admission decision → permission decision → install → lifecycle start → bounded messaging → diagnostics/test → sanitised report → stop → remove.**
+
+The host remains authoritative for admission, trust, permissions, execution, evidence and publication. Use the non-Diagnostics plugin to prove that the template is genuinely reusable; use Diagnostics as the first full reference plugin and system-test orchestrator.
+
+### Device ownership and deliverables
+
+**Device 2 — foundation and plugin deliverables**
+- Deliver the versioned universal template, SDK, package conventions, minimal non-Diagnostics example and conformance suite.
+- Deliver Universal Diagnostics built on the same template.
+- Deliver deterministic fixtures, fake-adapter tests, report schema, redaction rules, host reporting contract and publisher-interface tests.
+- Supply a pinned, reproducible integration bundle: exact source commit, contract pin, package digest, fixture/schema hashes, CI run and test evidence, plus known limitations.
+- Do not wait for Device 1 to finish the host before completing independent template, plugin and fake-adapter work.
+
+**Device 1 — real host deliverables**
+- Deliver real package admission/validation, trust decision, secure install/update/rollback/removal, runtime/lifecycle, capability enforcement, bounded messaging and host-owned test adapters.
+- Deliver host report validation, redaction, local storage/export and the optional host-side GitHub publisher.
+- Publish the exact accepted host contract and adapter semantics for Device 2 to consume. Keep unapproved contract candidates draft-only.
+
+**Joint integration**
+- Pin compatible contract versions and fixture hashes before each integration checkpoint.
+- Connect Device 2's plugin and Diagnostics to Device 1's real host adapters without speculative shims.
+- Run the vertical-slice path, capture host-verified evidence, repair failures, and rerun regressions.
+- Keep host-unavailable checks explicitly BLOCKED; fake-adapter success must never be represented as real-host acceptance.
+
+### Fast autonomous execution rules
+
+1. Recover live repository, branch, PR, contract and CI state before every work session; read back the authoritative checklist and current head.
+2. Select the shortest dependency-ready critical path. Work in parallel on independent tasks and never wait idly for the other device.
+3. Build the smallest end-to-end vertical slice before broadening feature coverage. Add only what is required to make that slice secure, testable and reusable.
+4. Keep changes small, isolated and continuously verified. Run focused tests after each change, then relevant full regression suites at integration checkpoints.
+5. Maintain one shared milestone checklist with a named device owner, dependency, status and evidence reference for every acceptance item. Update it with verified results, not estimates.
+6. When blocked, record the precise missing dependency and evidence, then continue all independent work. Do not invent contracts, fake host behaviour or silently change ownership.
+7. Make routine technical, sequencing and repair decisions autonomously within the approved scope. Avoid routine questions and status interruptions; surface only genuine blockers or actions requiring explicit approval.
+8. Preserve existing work and use isolated branches/PRs. Commit and push only within the authorised repository workflow, then verify the exact branch, commit, file contents and CI evidence by read-back.
+9. Do not expand scope or polish unrelated features before the vertical slice works. Put optional ideas in a deferred list.
+10. Never bypass security, explicit approval or release boundaries. This handoff does not authorise production contract migration, signing/trust enrolment, credential handling, APK build/signing, merge, release, publication or deployment.
+
+### Shared milestone acceptance checklist
+
+- [ ] Accepted, version-pinned host/plugin contracts and compatibility rules.
+- [ ] Universal template generates a minimal non-Diagnostics plugin.
+- [ ] Universal Diagnostics uses the same template and SDK.
+- [ ] Template conformance and meaningful negative/security tests pass.
+- [ ] Device 1 real package validation, trust/admission and deny-by-default permission checks pass.
+- [ ] Real install, lifecycle, bounded messaging, stop and removal pass on the host.
+- [ ] Diagnostics invokes host-owned test adapters and correctly distinguishes host evidence from simulated/local results.
+- [ ] Sanitised report is validated and stored locally with provenance.
+- [ ] Optional GitHub publishing is tested only through the host-side publisher and only when explicitly enabled.
+- [ ] Relevant automated suites pass; exact CI runs, commits, artifacts and limitations are recorded.
+- [ ] Approved APK is produced only after explicit build approval; physical-device acceptance remains a separate user-run gate.
+
+**Milestone completion is not declared** until the real host vertical slice and the reusable-template checks are evidenced. Source compilation, simulated tests, CI-only plugin tests and physical-device acceptance remain separate evidence categories.
