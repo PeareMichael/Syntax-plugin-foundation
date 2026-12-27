@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, unlink, symlink, rm, access } from
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -220,5 +221,79 @@ test("starter creation removes partial output after an injected post-create fail
     await assert.rejects(access(project));
   } finally {
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test("restored named manifest-negative coverage replaces the nine omitted indexed cases", async t => {
+  const cases = [
+    ["manifest.invalid-runtime-pair", async (project, manifest) => {
+      manifest.runtime.version = "2";
+      await writeManifest(project, manifest);
+      return /runtime pair is not the supported v1 draft pair/;
+    }],
+    ["manifest.invalid-path-trailing-slash", async (project, manifest) => {
+      manifest.files[0].path = "plugin/";
+      manifest.entry = "plugin/";
+      await writeManifest(project, manifest);
+      return /path contains empty or dot segment/;
+    }],
+    ["manifest.invalid-path-trailing-dot", async (project, manifest) => {
+      manifest.files[0].path = "plugin/main.js.";
+      manifest.entry = "plugin/main.js.";
+      await writeManifest(project, manifest);
+      return /path segment has trailing dot\\/space/;
+    }],
+    ["manifest.invalid-path-reserved-device-name", async (project, manifest) => {
+      manifest.files[0].path = "plugin/CON.txt";
+      manifest.entry = "plugin/CON.txt";
+      await writeManifest(project, manifest);
+      return /path contains reserved device name/;
+    }],
+    ["manifest.invalid-path-case-collision", async (project, manifest) => {
+      const data = Buffer.from("export const collision = true;\\n", "utf8");
+      await writeFile(path.join(project, "plugin/MAIN.js"), data);
+      manifest.files.push({
+        path: "plugin/MAIN.js",
+        size: data.length,
+        sha256: createHash("sha256").update(data).digest("hex")
+      });
+      manifest.files.sort((a, b) => Buffer.compare(Buffer.from(a.path, "ascii"), Buffer.from(b.path, "ascii")));
+      await writeManifest(project, manifest);
+      return /inventory path collision after NFC\\/casefold/;
+    }],
+    ["manifest.invalid-host-api-incompatible", async (project, manifest) => {
+      manifest.hostApi.minimum = "2.0.0";
+      manifest.hostApi.maximumExclusive = "3.0.0";
+      await writeManifest(project, manifest);
+      return /host API version is outside declared range/;
+    }],
+    ["manifest.invalid-host-api-maximum-exclusive", async (project, manifest) => {
+      manifest.hostApi.minimum = "1.0.0";
+      manifest.hostApi.maximumExclusive = "1.1.0";
+      await writeManifest(project, manifest);
+      return /host API version is outside declared range/;
+    }],
+    ["manifest.invalid-unknown-capability", async (project, manifest) => {
+      manifest.requestedCapabilities.push({ id: "unknown.capability", version: 1 });
+      await writeManifest(project, manifest);
+      return /unknown capability ID: unknown\\.capability/;
+    }],
+    ["manifest.invalid-unsupported-capability-version", async (project, manifest) => {
+      manifest.requestedCapabilities[0].version += 1;
+      await writeManifest(project, manifest);
+      return /unsupported capability version:/;
+    }]
+  ];
+
+  for (const [caseName, mutate] of cases) {
+    await t.test(caseName, async t => {
+      const { project } = await fixture(t);
+      const manifest = await readManifest(project);
+      const expected = await mutate(project, manifest);
+      const result = validate(project);
+      assert.notEqual(result.status, 0, caseName + " unexpectedly passed");
+      assert.match(result.stderr, expected, result.stderr || result.stdout);
+    });
   }
 });
