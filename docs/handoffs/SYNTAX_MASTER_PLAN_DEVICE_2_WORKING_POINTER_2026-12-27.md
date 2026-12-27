@@ -380,3 +380,11 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - D2-05 exact compressed archive acceptance/rejection, aggregate expanded-size, per-file size, payload count and ZIP-entry boundaries remain passing against immutable Device 2 \`0.2.0-draft\` only. D2-09 provenance now records the current privacy fixtures and publisher checks.
 - Matched readiness remains **NOT READY**. Device 1 coordination ledger still marks Device 2 consumer review PENDING; H-0003/H-0004 acknowledgement and owner acceptance remain outstanding. Final host package profile, accepted host APIs and executable host test route remain blocked.
 
+
+## Final live PR pointer read-back — CI #301 — 27 December 2026
+
+- Current implementation branch / PR #4 head: \`033a2b712365b2313858f3752947cc384da59c51\`; PR is **OPEN / DRAFT / UNMERGED**.
+- Latest tested source/test head: \`da3bee3f188c778be40fa40b7e1222da2431dea9\`; CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- The exact compare from the tested source/test head to the current PR head contains only seven documentation/provenance files. No source, test, workflow, schema or package-tooling changes follow the tested commit.
+- Device 1 coordination ledger read-back remains unchanged: Device 2 consumer review is **PENDING**. H-0003/H-0004 acknowledgement and explicit owner acceptance remain outstanding. Matched readiness is **NOT READY**; final host profile, accepted host APIs and host test route remain blocked.
+
