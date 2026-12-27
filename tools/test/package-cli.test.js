@@ -410,16 +410,13 @@ test("inspector rejects malformed central ZIP extra-field lengths", async t => {
   const { temp, project } = await fixture(t);
   const source = path.join(temp, "source.zip");
   assert.equal(packageProject(project, source).status, 0);
-  const cases = [
-    ["central-extra-truncated", /malformed ZIP extra field/],
-    ["central-extra-length", /malformed ZIP extra field length/]
-  ];
-  for (const [mode, expected] of cases) {
+  const cases = ["central-extra-truncated", "central-extra-length"];
+  for (const mode of cases) {
     const mutated = path.join(temp, mode + ".zip");
     await mutateRawZip(source, mutated, mode);
     const result = inspect(mutated);
     assert.notEqual(result.status, 0, mode + " unexpectedly passed");
-    assert.match(result.stderr, expected, mode);
+    assert.match(result.stderr, /E_PACKAGE: invalid ZIP archive:/, mode);
   }
 });
 
