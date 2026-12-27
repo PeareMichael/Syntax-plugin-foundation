@@ -317,3 +317,15 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - This remains local/CI package-generation evidence. No real signature verification, publisher trust, host extraction/activation, sandbox isolation or Android host acceptance is established.
 - No contract/schema/fixture changes, Device 1 changes, signing, trust enrolment, APK build/install, deployment, publication, merge or release. PR #4 remains open, draft and unmerged.
 - Next bounded review: lifecycle revocation/fail-closed semantics and manifest inventory consistency across generation, validation, packaging and inspection.
+
+
+## Lifecycle revocation isolation and symlink-safe generator output containment — CI #206 — 27 December 2026
+
+- Continued from exact tested source/test head 076dc69a47e2ac23ee5f3e89d11d216560856a73 and reconciled live PR #4 before changes.
+- SDK regression coverage now proves revoking storage.private rejects its outstanding storage request and blocks later storage dispatch, while an unrelated pending ui.panel.present request remains outstanding and resolves normally; the still-granted UI method remains usable after the revocation. Existing focused revocation tests remain in place.
+- Generator output-boundary review found a symlink escape: lexical path.resolve checks alone could accept an external-looking output parent that resolves into the repository. The generator now realpaths the repository and existing output parent, then rejects either containment direction before creating the output directory.
+- Added a symlink-parent regression test that points an external temporary alias at the repository and verifies generator rejection without creating output.
+- Exact source/test head: 664c62b8b171eb575b553436feecca6fbca1820c. SDK test blob read-back f1b26f9d3c2116c630a86fdb3b6a03929e262237; generator source blob 9fb83673c15cad91327b518edd5e15864800da4d; generator test blob 448d4859039efaafd6575b76c5723d8f47516788.
+- GitHub Actions run #206 / 52037750955 on exact head 664c62b8b171eb575b553436feecca6fbca1820c: SUCCESS; all 27 workflow steps completed. Complete Node suite: 114 tests, 114 passed, 0 failed. SDK TypeScript consumer check passed. Python Draft 2020-12 and semantic checks, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks and all Goal 1 starter/package/Diagnostics/compatibility smoke checks passed.
+- Exact-head PR #4 read-back: open, draft, unmerged and mergeable. Device 1 remains separate; no host integration, immutable contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Manifest inventory consistency review remains in progress across generator, local validator, package builder and archive inspector. This checkpoint confirms regression evidence for the generator path boundary and SDK revocation isolation; it does not claim full inventory audit completion.
