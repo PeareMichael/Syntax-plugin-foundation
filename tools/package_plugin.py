@@ -157,6 +157,8 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
     output = output.resolve()
     if not project.is_dir():
         fail("project directory does not exist")
+    if output.is_relative_to(project):
+        fail("refusing to write a package inside the plugin project")
     if output.exists():
         fail("refusing to overwrite an existing package file")
 
