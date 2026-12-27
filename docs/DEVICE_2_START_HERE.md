@@ -303,3 +303,16 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Previous CI #230 remains successful on ZIP local-entry overlap and malformed-extra-field regressions: 123 passed, 0 failed. CI #229's single failure was the corrected test-fixture offset issue documented above.
 - PR #4 remains **open, draft and unmerged**. Device 1 remains separate; no host acceptance is inferred. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Next bounded review: extend hostile SDK transport cases around callback exceptions, send-response re-entrancy and teardown ordering; continue ZIP offset/prepended-data and local/central ZIP64 parity review. Preserve existing protocol semantics and change production code only for reproduced defects.
+
+
+
+## Latest Device 2 development checkpoint — CI #232 — 27 December 2026
+
+- Current tested source/test head: `398b1b4244b481c23603129beffc6deaaa6f25e5`.
+- The package inspector now rejects a structurally valid ZIP with prepended bytes and consistently adjusted central/local offsets. A regression builds this archive shape and confirms the specific rejection.
+- SDK transport regressions cover synchronous stop during request send followed by a late response, and a synchronous valid response followed by a transport exception. Both passed without a production SDK change.
+- [CI #232 / 52042813273](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52042813273): **SUCCESS** on the exact source/test head; all 27 workflow steps passed; Goal 1 suite **127 passed, 0 failed**. Python contract/semantic and Diagnostics privacy/schema checks, independent Ajv, hostile ZIP, Commons Compress strict ZIP structural probe, deferred package/streaming, SDK TypeScript and all smoke checks passed.
+- The audit checkpoint is recorded in `docs/UNIVERSAL_PLUGIN_FOUNDATION_AUDIT_2026-12-26.md`. This Start Here update is documentation-only; it is not represented as a separately tested source/test head.
+- Diagnostics remains placeholder-signed, publisher trust not evaluated, host test blocked and `hostInstallable=false`. Device 1 host/runtime and physical-device acceptance are not inferred.
+- PR #4 remains **open, draft and unmerged**. Device 1 remains separate. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Continue with local/central ZIP64-extra parity and offset/record-boundary cases, plus SDK callback-exception and unsubscribe/dispose re-entrancy. Preserve immutable contract pins and existing approval boundaries.
