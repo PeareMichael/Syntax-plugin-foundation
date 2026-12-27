@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:21:42Z",
+  "generatedAt": "2026-12-27T03:25:07Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "d1d30990e248a82a614bec565c248a7a45e9c884",
+  "sourceAndTestCommit": "9a062b574ace33f7e144c4ef1da487fc620593ab",
   "workflow": {
-    "runNumber": 288,
-    "runId": 52049953248,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049953248",
+    "runNumber": 292,
+    "runId": 52050287817,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050287817",
     "conclusion": "success",
     "tests": {
-      "passed": 142,
+      "passed": 143,
       "failed": 0,
       "skipped": 0
     }
@@ -101,7 +101,9 @@
       "expandedBoundaryTestBlob": "1b00e8ac12c0b910dd7686848fa6bac6d732a5e4",
       "compressedPackageBytesLimit": 26214400,
       "oversizedCompressedArchiveRejected": true,
-      "oversizedCompressedArchiveTest": "draft package inspector rejects a compressed archive larger than 25 MiB before ZIP parsing"
+      "oversizedCompressedArchiveTest": "draft package inspector rejects a compressed archive larger than 25 MiB before ZIP parsing",
+      "exactCompressedPackageBytesAccepted": 26214400,
+      "exactCompressedPackageTest": "draft package inspector accepts an archive exactly 25 MiB"
     },
     "hostProfileAccepted": false
   },
