@@ -37,7 +37,13 @@ with zipfile.ZipFile(src, "r") as original, zipfile.ZipFile(dst, "w", allowZip64
         data = original.read(info)
         if mode == "tamper" and info.filename == "plugin/main.js":
             data += b"tampered"
-        changed.writestr(info.filename, data, compress_type=zipfile.ZIP_STORED)
+        if mode == "dos-directory" and info.filename == "plugin/main.js":
+            directory = zipfile.ZipInfo(info.filename)
+            directory.create_system = 0
+            directory.external_attr = 0x10
+            changed.writestr(directory, data, compress_type=zipfile.ZIP_STORED)
+        else:
+            changed.writestr(info.filename, data, compress_type=zipfile.ZIP_STORED)
     if mode == "extra":
         changed.writestr("extra.txt", b"unexpected")
     elif mode == "duplicate":
@@ -172,6 +178,18 @@ test("package creation refuses to overwrite an existing archive", async t => {
   const result = packageProject(project, output);
   assert.notEqual(result.status, 0);
   assert.equal(await readFile(output, "utf8"), "keep");
+});
+
+test("inspector rejects DOS directory attributes even when the entry name looks like a file", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  const malformed = path.join(temp, "dos-directory.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const rewritten = rewriteZip(source, malformed, "dos-directory");
+  assert.equal(rewritten.status, 0, rewritten.stderr || rewritten.stdout);
+  const inspected = inspect(malformed);
+  assert.notEqual(inspected.status, 0);
+  assert.match(inspected.stderr, /ZIP directory attributes are not permitted/);
 });
 
 test("inspector rejects a truncated archive", async t => {
