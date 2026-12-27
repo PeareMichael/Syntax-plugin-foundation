@@ -467,6 +467,26 @@ test("malformed response envelopes reject matching requests", async () => {
   assert.deepEqual(violations, ["malformed-response"]);
 });
 
+test("responses with a mismatched protocol reject the matching pending request", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Protocol", body: "Mismatch" });
+  h.emit({
+    protocol: "syntax.plugin/999",
+    type: "response",
+    id: h.sent[0].id,
+    ok: true,
+    result: { panelId: "panel-wrong-protocol", presentation: "accepted" }
+  });
+  await assert.rejects(pending, error =>
+    error.code === "INVALID_MESSAGE" &&
+    error.message === "The host response protocol is not supported."
+  );
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["invalid-envelope"]);
+});
+
 test("request ID factory exceptions become safe rejected promises", async () => {
   const secret = "Bearer request-id-factory-secret";
   const h = harness({ requestIdFactory: () => { throw new Error(secret); } });
