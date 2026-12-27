@@ -260,3 +260,67 @@ test("draft package inspector rejects a compressed archive larger than 25 MiB be
   assert.notEqual(inspected.status, 0);
   assert.match(inspected.stderr, /compressed package exceeds 25 MiB/);
 });
+
+
+test("draft package inspector accepts an archive exactly 25 MiB", async t => {
+  const { temp, project } = await createProject(t);
+  const script = [
+    "import hashlib, io, json, random, stat, sys, zipfile",
+    "from pathlib import Path",
+    "import rfc8785",
+    "root, project_name, output_name = sys.argv[1:]",
+    "sys.path.insert(0, str(Path(root) / 'tools'))",
+    "import package_plugin",
+    "project = Path(project_name)",
+    "output = Path(output_name)",
+    "manifest_path = project / 'manifest.json'",
+    "manifest = json.loads(manifest_path.read_text(encoding='utf-8'))",
+    "manifest['files'] = []",
+    "target = 25 * 1024 * 1024",
+    "lengths = [5 * 1024 * 1024] * 5",
+    "for attempt in range(10):",
+    "    payloads = {}",
+    "    manifest['files'] = []",
+    "    for index, length in enumerate(lengths):",
+    "        name = 'plugin/main.js' if index == 0 else 'plugin/exact-%02d.bin' % index",
+    "        data = random.Random(index + 900).randbytes(length)",
+    "        (project / name).parent.mkdir(parents=True, exist_ok=True)",
+    "        (project / name).write_bytes(data)",
+    "        manifest['files'].append({'path': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})",
+    "        payloads[name] = data",
+    "    manifest['files'].sort(key=lambda item: item['path'].encode('ascii'))",
+    "    manifest_raw = (json.dumps(manifest, indent=2) + '\\\\n').encode('utf-8')",
+    "    manifest_path.write_bytes(manifest_raw)",
+    "    statement = {'format': package_plugin.PUBLISHER_FORMAT, 'pluginId': manifest['id'], 'pluginVersion': manifest['version'], 'publisherId': manifest['publisher']['id'], 'manifestSha256': hashlib.sha256(manifest_raw).hexdigest(), 'payloadInventorySha256': package_plugin.inventory_digest(manifest), 'packageFormat': package_plugin.PACKAGE_FORMAT, 'keyId': package_plugin.TEST_KEY_ID, 'createdAt': package_plugin.TEST_CREATED_AT, 'signatureAlgorithm': 'Ed25519'}",
+    "    entries = {'manifest.json': manifest_raw, 'META-INF/syntax/publisher.json': rfc8785.dumps(statement), 'META-INF/syntax/publisher.sig': bytes(64), **payloads}",
+    "    buffer = io.BytesIO()",
+    "    with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_STORED, allowZip64=False) as archive:",
+    "        archive.comment = b''",
+    "        for name, data in sorted(entries.items()):",
+    "            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))",
+    "            info.compress_type = zipfile.ZIP_STORED",
+    "            info.create_system = 3",
+    "            info.external_attr = (stat.S_IFREG | 0o644) << 16",
+    "            archive.writestr(info, data)",
+    "    package_bytes = buffer.getvalue()",
+    "    delta = len(package_bytes) - target",
+    "    if delta == 0:",
+    "        break",
+    "    lengths[-1] -= delta",
+    "    if lengths[-1] <= 0:",
+    "        raise RuntimeError('could not converge on exact archive size')",
+    "else:",
+    "    raise RuntimeError('exact package-size construction did not converge')",
+    "output.write_bytes(package_bytes)",
+    "print(len(package_bytes))"
+  ].join("\n");
+  const output = path.join(temp, "compressed-exact-limit.zip");
+  const built = spawnSync(process.env.PYTHON ?? "python3", ["-c", script, ROOT, project, output], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  assert.equal(built.status, 0, built.stderr || built.stdout);
+  assert.equal(Number(built.stdout.trim()), 25 * 1024 * 1024);
+  const inspected = inspectPackage(output);
+  assert.equal(inspected.status, 0, inspected.stderr || inspected.stdout);
+  assert.equal(JSON.parse(inspected.stdout).packageBytes, 25 * 1024 * 1024);
+});
