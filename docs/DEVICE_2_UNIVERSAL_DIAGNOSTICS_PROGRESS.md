@@ -158,6 +158,8 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Exact-head Actions workflow was not dispatched; current CI status remains pending with no check runs. The connected GitHub action set in this session does not expose workflow dispatch. Do not treat the previous 103-test run as evidence for this new regression.
 
 
+> **Historical checkpoint — superseded:** The no-dispatch/no-check-run statement below described an earlier SHA only. Subsequent exact-head CI runs are available; latest verified source/test head is `da3bee3f188c778be40fa40b7e1222da2431dea9`, CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409), **143 passed / 0 failed / 0 skipped**. See the latest qualification section at the end of this file.
+
 ### Exact-head CI dispatch blocker and source-level review — 27 December 2026
 
 - Reconfirmed live implementation branch head: `311b005a26128f160668d8918d979f24ec5c6c04`. PR #4 head matches this SHA; PR remains open, draft and unmerged.
