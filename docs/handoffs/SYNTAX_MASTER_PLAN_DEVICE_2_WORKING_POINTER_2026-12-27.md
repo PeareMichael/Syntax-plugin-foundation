@@ -157,3 +157,10 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - Cross-repository comparison script/workflow head: `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`; exact CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS.
 - Verified the known fixture parity and package/capability/protocol deltas against exact Device 1 baseline `0d3045c28aa98aa54447e26b4c11f8924f8a515a` and Device 2 candidate base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
 - D2-03 cross-repository automation is complete for the current two pinned draft profiles. The comparison is read-only and explicitly not contract acceptance.
+
+
+### D2-04 exact-head timeout and late-response regression — 27 December 2026
+
+- Source/test head `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; CI #256 [52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): SUCCESS, **132/132 tests**.
+- The new test covers host-delivered `REQUEST_TIMEOUT`, safe fixed error mapping, pending-request cleanup and rejection of a late response. It does not add a local SDK timer or invent host deadline semantics.
+- D2-04 plugin-side timeout/error/late-response test increment: verified; host-owned deadline, cancellation and real session semantics remain pending Device 1's accepted API.
