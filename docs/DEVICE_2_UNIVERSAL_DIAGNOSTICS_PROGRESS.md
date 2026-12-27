@@ -201,3 +201,15 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Immutable candidate snapshot remains at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`; no production pin, host code or protocol behaviour changed.
 - The separate implementation-branch CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2, passed the full Goal 1 suite **130/130** on source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
 - Host tests, package trust, admission, consent, installation, runtime, host report storage and physical-device acceptance remain blocked/not run. PR #4 remains open/draft/unmerged.
+
+
+## 27 December 2026 — SM-01 D2-01 re-audit and SDK terminal lifecycle regression
+
+- Recovered the Device 1 parallel completion plan. Device 2 remains an active SM-01 workstream; the maintenance-only direction is superseded.
+- D2-01 five-cycle re-audit is complete. Report: `docs/audits/SM01_DEVICE2_FIVE_CYCLE_EVIDENCE_REAUDIT_2026-12-27.md` in the canonical coordination branch. All five exact cycle CI runs and Node test counts were rechecked: 32, 44, 51, 55 and 59 passed respectively.
+- New SDK test: `lifecycle subscriptions after stop or disposal are no-ops`, covering both terminal states.
+- Exact source/test head: `4ffd47e551cea14f2bad30868d341bb84ca78085`; test blob `dff647633bb11f43b317c58454d98e32e6023afc`.
+- Exact-head CI #253 [52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654): SUCCESS, **131 tests passed, 0 failed, 0 skipped**. Contract/semantic, Diagnostics schema/privacy, Ajv, hostile ZIP, Commons Compress, deferred package/streaming, SDK/CLI/package/example/handoff/recovery and reproducibility checks passed.
+- Foundation Demo package SHA-256 `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Diagnostics package SHA-256 `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`. Both remain test-only; Diagnostics uses placeholder signature, publisher trust NOT_EVALUATED, host test BLOCKED and `hostInstallable=false`.
+- Device 2 H-0003 consumer review and candidate fixture restoration are recorded in the canonical pointer. Device 1 acknowledgement and owner acceptance remain pending.
+- PR #4 remains open/draft/unmerged. No host adapter, contract migration, signing, trust enrolment, APK build/install, publication, deployment or release.
