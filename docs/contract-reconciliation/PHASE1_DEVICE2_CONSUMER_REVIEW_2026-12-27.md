@@ -213,3 +213,11 @@ Device 2 rechecked the exact matrix against the immutable candidate snapshot and
 - Once the host implementation and route exist, exchange exact immutable pins and run paired cross-consumer, package, adapter and host tests. Do not infer readiness from CI #270.
 
 This is Device 2's consumer review response only. It is **not** Device 1 acknowledgement, owner acceptance, production pinning, host integration approval or release authority.
+
+
+## Superseding privacy and matched-readiness evidence — CI #283 — 27 December 2026
+
+- Latest exact plugin source/test head: `7fb810f43ff05f5f2f323d6876acbe43574a14f2`; exact-head CI #283 [52049694693](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049694693): **SUCCESS — 141 passed, 0 failed, 0 skipped**.
+- CI #283 includes the IPv6 and private/internal DNS report privacy cases in both semantic validation and simulated publisher rejection. New fixture blob: `979bc7510f596434908d13d6d3beda2a18fde8c8`.
+- This supersedes CI #270 as the latest plugin-side evidence. Package profile, immutable pins and Device 1 host baseline are unchanged.
+- Matched readiness remains **NOT READY**. Device 2 has strengthened its draft plugin-side evidence only. Device 1 acknowledgement/owner acceptance, accepted final package profile, package identity mapping, Diagnostics host broker/API and real host test route remain pending. No host integration or device acceptance is inferred from CI #283.
