@@ -489,3 +489,19 @@ test("dispose is idempotent and removes the transport subscription", () => {
   assert.equal(h.client.outstandingRequestCount, 0);
 });
 
+
+
+test("transport subscription failures do not expose arbitrary host error text", () => {
+  const secret = "Bearer seeded-subscription-secret";
+  const transport = {
+    send() {},
+    subscribe() { throw new Error(secret); }
+  };
+  assert.throws(
+    () => createPluginClient(transport),
+    error => error instanceof TypeError &&
+      error.message === "transport subscription failed." &&
+      !error.message.includes(secret) &&
+      !error.stack.includes(secret)
+  );
+});
