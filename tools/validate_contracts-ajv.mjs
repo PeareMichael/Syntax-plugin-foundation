@@ -19,7 +19,8 @@ const positive={
 const negative={
  "contracts/fixtures/manifest.invalid-unknown-field.json":"schemas/plugin-manifest.schema.json",
  "contracts/fixtures/protocol.invalid-unknown-method.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json"};
+ "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",
+ "contracts/fixtures/manifest.invalid-runtime-pair.json":"schemas/plugin-manifest.schema.json"};
 function readJson(rel){
  const raw=fs.readFileSync(path.join(root,rel),"utf8");
  if(raw.charCodeAt(0)===0xfeff) throw new Error("BOM forbidden: "+rel);
