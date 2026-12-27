@@ -216,3 +216,14 @@ The host remains authoritative for admission, trust, permissions, execution, evi
 - [ ] Approved APK is produced only after explicit build approval; physical-device acceptance remains a separate user-run gate.
 
 **Milestone completion is not declared** until the real host vertical slice and the reusable-template checks are evidenced. Source compilation, simulated tests, CI-only plugin tests and physical-device acceptance remain separate evidence categories.
+
+
+## 12. Master-plan supersession and latest Device 2 evidence — 27 December 2026
+
+This handoff remains useful for its architecture, ownership split and shared end-to-end target. For current phase order, gates, dependencies and evidence governance, it is **supporting history** and is superseded by the controlling [SYNTAX PMS Master Plan and Source of Truth](https://github.com/PeareMichael/Syntax/blob/milestone/device-1-host-autonomous-remaining-work-2026-12-26/docs/SYNTAX_PMS_MASTER_PLAN_AND_SOURCE_OF_TRUTH_2026-12-27.md), read at Device 1 plan commit `2201116c7d39984f50c73fb5fcf5e6bb1b815098`.
+
+The current Device 2 work branch is `device-2/universal-plugin-foundation-2026-12-26`; latest verified source/test commit is `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`. Exact-head CI [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831) passed **98 tests, 0 failed**. Recent SDK hardening covers untrusted host error-message redaction, request-ID factory exceptions and malformed host response objects. PR #4 remains open, draft and unmerged.
+
+The current [Device 1 ↔ Device 2 Contract Reconciliation Matrix](https://github.com/PeareMichael/Syntax-plugin-foundation/blob/device-2/universal-plugin-foundation-2026-12-26/docs/DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md) records the exact descriptor/schema/protocol/capability/package differences. Device 2 remains pinned to 0.2.0-draft / Host API 1.1.0; Device 1's production baseline remains 0.1.0-draft / API 1.0.0 pending owner acceptance. The newer diagnostics method/capability and stricter package-profile limits must not be silently treated as accepted by Device 1.
+
+All original handoff boundaries remain in force: Device 2 local and fake-adapter tests do not prove host install/runtime; no plugin-held GitHub credentials; no contract migration, signing, trust enrolment, APK build/install, merge, external publication, deployment or release without the required explicit approval.
