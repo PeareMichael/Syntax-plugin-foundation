@@ -78,3 +78,6 @@ Verified plan commit: `2201116c7d39984f50c73fb5fcf5e6bb1b815098` on Device 1 bra
 Current Device 2 development branch: `device-2/universal-plugin-foundation-2026-12-26`. Latest verified source/test head: `1661af0de574235a757463f89d5e76b34f7ff16d`; exact-head CI run [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059) passed **97/97 tests**. PR #4 remains draft/open/unmerged.
 
 The Device 2 candidate contract (`0.2.0-draft` / Host API `1.1.0`) is not yet reconciled with Device 1's recorded production baseline (`0.1.0-draft` / API `1.0.0`). Do not migrate the contract or invent host APIs until an accepted common pin and real host interfaces are supplied.
+
+
+For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Contract Reconciliation Matrix](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md). It records exact immutable pins and compatibility-impacting changes. Treat Phase 1 as blocked until the owner accepts one common contract; do not independently edit contract snapshots.
