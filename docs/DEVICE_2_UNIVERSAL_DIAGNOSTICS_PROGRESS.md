@@ -396,3 +396,13 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Device 2's Universal Diagnostics manifest requires Host API minimum 1.1.0. The inspected Device 1 runtime remains at 1.0.0. The package profile also remains incompatible: Device 2's stricter 61-payload/25 MiB/no-descriptor profile versus Device 1's recorded 200-payload/50 MiB/descriptor-permitted baseline.
 - Device 1 PR #20 remains open/draft; no explicit owner acceptance or common immutable production pin was found. The D2 compatibility matrix now records exact branches, commits, blobs and limits.
 - **Integration disposition: HOLD.** Do not start SM-02 or create a speculative adapter. Continue contract-independent Device 2 hardening only. Gate B remains **NOT READY** pending owner acceptance, common immutable pin, Diagnostics broker/provider implementation, runtime-enforced revocation, and actual controlled host test-install route.
+
+
+## Diagnostics per-launch isolation regression — CI #321 — 27 December 2026
+
+- Added a focused **SIMULATED / LOCAL ONLY** regression proving the one-report-attempt allowance is scoped to an SDK client/launch: a completed first launch cannot consume the allowance of a later launch with a fresh SDK client; each launch sends exactly one Diagnostics request.
+- Existing same-client duplicate test remains: repeated calls through one client return fixed `RESOURCE_LIMIT` and do not send a second transport request.
+- Exact source/test commit: `7e6841d746e90f857027e0b01edc74442f3bec0d`.
+- Exact-head full contract-conformance workflow [#321 / 52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): **SUCCESS**. Python schema/semantic and Diagnostics privacy validation, independent Ajv, deterministic hostile ZIP generation, Commons Compress structural probe, deferred package/streaming validation and complete `npm run verify:goal1` all passed.
+- This verifies Device 2 plugin/client behaviour only. It does not prove Device 1 creates a fresh SDK client for every actual runtime launch; that must be confirmed in host integration after the common contract and runtime route are accepted.
+- No contract, production dependency, package profile, signature, trust state or Device 1 source changed. PR #4 remains open/draft/unmerged. Device 2 Gate B remains NOT READY.
