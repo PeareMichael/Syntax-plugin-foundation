@@ -275,7 +275,7 @@ The exact Device 1 baseline and Device 2 draft candidate are compared in candida
 
 
 
-## Device 1 latest host/interface re-audit — 27 December 2026 23:3x UTC
+## Device 1 latest host/interface re-audit — 27 December 2026 (latest branch audit)
 
 **Purpose:** Re-check the actual Device 1 contract, host broker/runtime and lifecycle evidence before proposing any Device 2 integration. This is a read-only consumer audit; it does not accept or change either contract.
 
