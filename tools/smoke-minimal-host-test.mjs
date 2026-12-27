@@ -41,7 +41,7 @@ async function buildOnce(directory, label) {
     "--publisher-name", "SYNTAX Development Placeholder",
     "--entry-source", MINIMAL_SOURCE,
     "--out", project
-  ]);
+  ], { jsonOutput: false });
 
   const manifest = JSON.parse(await readFile(path.join(project, "manifest.json"), "utf8"));
   const generatedEntry = await readFile(path.join(project, "plugin/main.js"), "utf8");
@@ -52,7 +52,7 @@ async function buildOnce(directory, label) {
     "ui.panel.present@1"
   ]);
 
-  run(["validate", project]);
+  run(["validate", project], { jsonOutput: false });
   const built = JSON.parse(run(["package", project, "--out", archive, "--test-only-placeholder-signature"]));
   const inspected = JSON.parse(run(["inspect", archive]));
   const report = JSON.parse(run([
