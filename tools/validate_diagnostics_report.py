@@ -133,7 +133,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json", "invalid-ipv6-endpoint.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
