@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
@@ -139,6 +139,18 @@ async function create(args) {
   output = resolvedOutput;
 
   const source = await readFile(sourcePath);
+  // Deterministic race-window seam used only by the adversarial CLI test.
+  if (process.env.SYNTAX_TEST_OUTPUT_CHECK_MARKER && process.env.SYNTAX_TEST_OUTPUT_CHECK_RELEASE) {
+    await writeFile(process.env.SYNTAX_TEST_OUTPUT_CHECK_MARKER, "checked", { flag: "wx" });
+    while (true) {
+      try {
+        await access(process.env.SYNTAX_TEST_OUTPUT_CHECK_RELEASE);
+        break;
+      } catch {
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    }
+  }
   await mkdir(output, { recursive: false });
   try {
     if (process.env.SYNTAX_TEST_FAIL_AFTER_CREATE === "1") {
