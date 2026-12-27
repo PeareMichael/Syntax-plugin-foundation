@@ -97,22 +97,42 @@ test("method/result mismatch is rejected and reported", async () => {
   assert.deepEqual(violations, ["method-result-mismatch"]);
 });
 
-test("host error codes are preserved and unknown codes become INTERNAL_ERROR", async () => {
+test("host error codes are preserved but untrusted host messages are redacted", async () => {
   const h = harness();
   h.start();
+  const secret = "Bearer seeded-host-error-secret";
   const pending = h.client.presentPanel({ title: "Hello", body: "World" });
   h.emit({
     protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id, ok: false,
-    error: { code: "PERMISSION_DENIED", message: "Denied" }
+    error: { code: "PERMISSION_DENIED", message: secret }
   });
-  await assert.rejects(pending, error => error.code === "PERMISSION_DENIED");
+  await assert.rejects(pending, error =>
+    error.code === "PERMISSION_DENIED" &&
+    error.message === "The required capability is not granted." &&
+    !error.message.includes(secret) &&
+    !error.stack.includes(secret)
+  );
 
   const second = h.client.presentPanel({ title: "Hello", body: "World" });
   h.emit({
     protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[1].id, ok: false,
     error: { code: "NOT_A_REAL_CODE", message: "Unknown" }
   });
-  await assert.rejects(second, error => error.code === "INTERNAL_ERROR");
+  await assert.rejects(second, error =>
+    error.code === "INTERNAL_ERROR" &&
+    error.message === "An internal plugin or host error occurred."
+  );
+});
+
+test("host error messages exceeding the v1 bound are rejected", async () => {
+  const h = harness();
+  h.start();
+  const pending = h.client.presentPanel({ title: "Hello", body: "World" });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id, ok: false,
+    error: { code: "PERMISSION_DENIED", message: "x".repeat(241) }
+  });
+  await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
 });
 
 test("lifecycle.stop closes the session and rejects pending work", async () => {
