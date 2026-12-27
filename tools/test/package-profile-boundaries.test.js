@@ -27,7 +27,7 @@ async function setPayloadCount(project, count) {
   while (manifest.files.length < count) {
     const name = `plugin/boundary-${String(index++).padStart(3, "0")}.js`;
     if (existing.has(name)) continue;
-    const data = Buffer.from("export const boundary = true;\\n", "utf8");
+    const data = Buffer.from("export const boundary = true;\n", "utf8");
     await mkdir(path.dirname(path.join(project, name)), { recursive: true });
     await writeFile(path.join(project, name), data);
     manifest.files.push({
@@ -38,7 +38,7 @@ async function setPayloadCount(project, count) {
     existing.add(name);
   }
   manifest.files.sort((a, b) => Buffer.compare(Buffer.from(a.path, "ascii"), Buffer.from(b.path, "ascii")));
-  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\\n");
+  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 }
 
 function packageProject(project, output) {
