@@ -107,3 +107,16 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Implementation: `352835aed676bf763fda164b834018a6f16a947e`; test: `b8f53aa953c26c10e36617028c460097fee76862`.
 - Exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841) passed **99/99 tests** and all contract/schema/privacy, independent Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks.
 - Current tested source/test head: `b8f53aa953c26c10e36617028c460097fee76862`. Diagnostics remains a test-only placeholder package and host testing remains blocked.
+
+
+## 27 December 2026 — SDK panel-input exception containment
+
+- Reviewed exact-head CI run [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841): SUCCESS, **99/99 tests**, 0 failed, 0 skipped. All contract, Diagnostics schema/privacy, independent Ajv, hostile ZIP, deferred package/streaming and package reproduction checks passed.
+- Evidence-backed issue: `presentPanel(input)` validated ordinary values but destructured caller-supplied properties without containing exceptions from accessor properties or revoked/hostile Proxy objects. This could produce a synchronous throw rather than the SDK's Promise-based validation error.
+- Implementation commit: `5e8d83d3d3f1ab5a91dac8f984599893af820aa6`; public input inspection is now guarded and rejects such failures with fixed `INVALID_PARAMS` text. No untrusted exception text is returned.
+- Regression test commit: `28c2731f46e55d34dfb63a201366a037b0a2d756`; covers a throwing getter, a throwing Proxy getter and a revoked Proxy. Each case must reject asynchronously, dispatch no transport request and leave zero outstanding requests.
+- Exact-head CI [52032150004](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032150004) **SUCCESS**: **100 tests passed, 0 failed, 0 skipped**. Contract/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP structural probe, deferred package/streaming checks, starter/Diagnostics smoke and deterministic test-package reproduction passed.
+- Test-only Diagnostics package remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; placeholder signature only, publisher trust not evaluated, host test blocked, `hostInstallable=false`.
+- Branch head at this checkpoint: `28c2731f46e55d34dfb63a201366a037b0a2d756`. PR #4 remains open, draft and unmerged. No host adapter, contract change, signing, installation, merge, publication, deployment or release was performed.
+
+**Next:** continue bounded SDK/API conformance review from the verified head. Preserve the Device 1 accepted-contract and real-host-interface gate.
