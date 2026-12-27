@@ -4,14 +4,14 @@
   "generatedAt": "2026-12-27T03:29:57Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "0ce4429d40f328403d638a3d542469e0e413936c",
+  "sourceAndTestCommit": "4f3fd5c9b13fdf7d6fa85cbff5b1fb68fc99c219",
   "workflow": {
-    "runNumber": 304,
-    "runId": 52052635582,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52052635582",
+    "runNumber": 310,
+    "runId": 52053151834,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52053151834",
     "conclusion": "success",
     "tests": {
-      "passed": 144,
+      "passed": 154,
       "failed": 0,
       "skipped": 0
     }
@@ -83,7 +83,8 @@
       "MAC hardware identifiers",
       "named DNS endpoints including internal/local suffixes",
       "single-character URI schemes and file:/ paths",
-      "opaque URI schemes without slash delimiters, including javascript: and data:"
+      "opaque URI schemes without slash delimiters, including javascript: and data:",
+      "opaque javascript: and data: URI schemes"
     ],
     "validatorBlob": "b260f28221bdc7d669577918d0e5d1969eb52ece"
   },
@@ -113,9 +114,28 @@
       "unreferencedZipPaddingRejected": true,
       "unreferencedZipPaddingTest": "inspector rejects unreferenced bytes between local entries and before the central directory",
       "packageInspectorBlob": "7ec40d24bdc5cbb5918112026a1f9124d17d9aca",
-      "packageAdversarialTestBlob": "e05799f8dda7cc8ce9aeaeb7c01c9577b8e5eb7d"
+      "packageAdversarialTestBlob": "e05799f8dda7cc8ce9aeaeb7c01c9577b8e5eb7d",
+      "unreferencedLocalAreaGapsRejected": true,
+      "unreferencedLocalAreaTestPath": "tools/test/package-cli.test.js",
+      "unreferencedLocalAreaTestBlob": "e05799f8dda7cc8ce9aeaeb7c01c9577b8e5eb7d"
     },
-    "hostProfileAccepted": false
+    "hostProfileAccepted": false,
+    "negativeFixtureDisposition": {
+      "status": "REPLACED_BY_NAMED_PLUGIN_SIDE_NEGATIVE_TESTS; IMMUTABLE_FIXTURE_INDEX_UNCHANGED",
+      "testPath": "tools/test/manifest-cli.test.js",
+      "testBlob": "322967948c9bae470c6f2dabd4117bdd0c39e18c",
+      "cases": [
+        "manifest.invalid-runtime-pair (schema rejection)",
+        "manifest.invalid-path-trailing-slash",
+        "manifest.invalid-path-trailing-dot",
+        "manifest.invalid-path-reserved-device-name",
+        "manifest.invalid-path-case-collision",
+        "manifest.invalid-host-api-incompatible",
+        "manifest.invalid-host-api-maximum-exclusive",
+        "manifest.invalid-unknown-capability",
+        "manifest.invalid-unsupported-capability-version"
+      ]
+    }
   },
   "publisherPrivacyQualification": {
     "referenceModelOnly": true,
@@ -130,6 +150,8 @@
       "internal DNS endpoint suffix",
       "single-character URI scheme",
       "file URI scheme",
+      "opaque javascript URI scheme",
+      "opaque data URI scheme",
       "opaque javascript URI scheme",
       "opaque data URI scheme"
     ],
