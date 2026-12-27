@@ -6,6 +6,7 @@ real report, publish anything, or establish acceptance by Device 1.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 import sys
@@ -16,13 +17,14 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs/contracts/diagnostics-report-v1.schema.json"
 FIXTURES = ROOT / "docs/contracts/fixtures/diagnostics-report-v1"
+IPV6_CANDIDATE = re.compile(r"(?<![\\w.])\\[?([0-9A-Fa-f:.]{2,})\\]?(?![\\w.])")
 SENSITIVE_TEXT = re.compile(
     r"https?://|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|"
     r"\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
     r"\b[A-Z]:\\(?:[^\\\s]+\\)*[^\\\s]*|"
     r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|"
     r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|"
-    r"(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])|\b[A-Z][A-Z0-9+.-]{1,31}://|\\\\[^\\\s]+\\[^\\\s]+|\b(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+(?:COM|NET|ORG|IO|DEV|APP|CO|UK|GOV|EDU|INVALID|TEST)(?::\d{1,5})?\b",
+    r"(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])|\b[A-Z][A-Z0-9+.-]{1,31}://|\\\\[^\\\s]+\\[^\\\s]+|\b(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,63}(?::\d{1,5})?\b",
     re.IGNORECASE,
 )
 
@@ -36,8 +38,17 @@ def semantic_errors(report: dict) -> list[str]:
     errors: list[str] = []
 
     def inspect_strings(value, location="$"):
-        if isinstance(value, str) and SENSITIVE_TEXT.search(value):
-            errors.append(f"prohibited sensitive text at {location}")
+        if isinstance(value, str):
+            ipv6 = False
+            for candidate in IPV6_CANDIDATE.findall(value):
+                try:
+                    ipv6 = ipaddress.ip_address(candidate).version == 6
+                except ValueError:
+                    continue
+                if ipv6:
+                    break
+            if SENSITIVE_TEXT.search(value) or ipv6:
+                errors.append(f"prohibited sensitive text at {location}")
         elif isinstance(value, list):
             for index, item in enumerate(value):
                 inspect_strings(item, f"{location}[{index}]")
