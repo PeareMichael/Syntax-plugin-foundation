@@ -1,14 +1,14 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:25:10Z",
+  "generatedAt": "2026-12-27T03:26:36Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "9a062b574ace33f7e144c4ef1da487fc620593ab",
+  "sourceAndTestCommit": "093393e1a8b3cd73adb11dbe947b6a00fbf17151",
   "workflow": {
-    "runNumber": 292,
-    "runId": 52050287817,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050287817",
+    "runNumber": 295,
+    "runId": 52050438247,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050438247",
     "conclusion": "success",
     "tests": {
       "passed": 143,
