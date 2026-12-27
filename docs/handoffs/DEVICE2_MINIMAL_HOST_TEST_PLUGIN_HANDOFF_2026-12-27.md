@@ -142,3 +142,12 @@ No signing, publisher enrolment, trust-root change, plugin installation, capabil
 **Handoff disposition: HOLD — no joint integration proposal yet.** Device 2 may continue independent work against its immutable draft pin. Do not downgrade the Diagnostics API, weaken package checks, invent a bridge, alter Device 1, or treat CI as owner/device acceptance.
 
 Before SM-02, require explicit owner acceptance and one immutable common contract/package pin; Device 1 must implement and test the Diagnostics broker/provider, connect permission revocation to active runtime/in-flight requests, and provide the actual host bootstrap, trust/admission/consent and controlled test-install route. Device 2 Gate B remains **NOT READY**.
+
+
+## 9. Diagnostics launch-isolation regression — CI #321 — 27 December 2026
+
+- Added a simulated regression proving that a fresh SDK client for a later launch receives its own one-request allowance, while repeat calls through the same client remain blocked without a second transport request.
+- Exact source/test commit: `7e6841d746e90f857027e0b01edc74442f3bec0d`.
+- Exact-head CI [#321 / 52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): **SUCCESS**; full Goal 1 verification suite and all contract/schema/privacy/package checks passed.
+- This is Device 2 simulated client behaviour only. Device 1 must prove its actual host runtime creates and retires SDK clients at the correct launch/session boundary; no Android host execution is implied.
+- Current integration disposition remains **HOLD** under section 8. PR #4 remains draft/open/unmerged; no contract acceptance, signing, install, merge, publication or release is claimed.
