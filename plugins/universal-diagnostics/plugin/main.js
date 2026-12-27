@@ -19,7 +19,12 @@ const clientsWithReportAttempt = new WeakSet();
  * >}
  */
 export async function runUniversalDiagnostics(client, options = {}) {
-  const detailLevel = options?.detailLevel ?? "overview";
+  let detailLevel;
+  try {
+    detailLevel = options?.detailLevel ?? "overview";
+  } catch (error) {
+    return unavailable(error);
+  }
 
   if (!DETAIL_LEVELS.has(detailLevel)) {
     return unavailable(new SyntaxPluginError(
@@ -28,7 +33,20 @@ export async function runUniversalDiagnostics(client, options = {}) {
     ));
   }
 
-  if (!client || typeof client.presentDiagnosticsReport !== "function") {
+  if ((typeof client !== "object" && typeof client !== "function") || client === null) {
+    return unavailable(new SyntaxPluginError(
+      "SESSION_CLOSED",
+      "The host-provided diagnostics client is unavailable."
+    ));
+  }
+
+  let presentDiagnosticsReport;
+  try {
+    presentDiagnosticsReport = client.presentDiagnosticsReport;
+  } catch (error) {
+    return unavailable(error);
+  }
+  if (typeof presentDiagnosticsReport !== "function") {
     return unavailable(new SyntaxPluginError(
       "SESSION_CLOSED",
       "The host-provided diagnostics client is unavailable."
@@ -44,7 +62,7 @@ export async function runUniversalDiagnostics(client, options = {}) {
   clientsWithReportAttempt.add(client);
 
   try {
-    const response = await client.presentDiagnosticsReport(detailLevel);
+    const response = await presentDiagnosticsReport.call(client, detailLevel);
     if (!response || typeof response !== "object" ||
         Array.isArray(response) ||
         Object.keys(response).sort().join(",") !== "presentation,reportId" ||
