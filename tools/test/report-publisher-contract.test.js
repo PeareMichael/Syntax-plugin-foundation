@@ -382,6 +382,7 @@ test("CONTRACT REFERENCE / SIMULATED: non-HTTP URIs, UNC paths and named network
   const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
   const values = [
     "content://com.example.provider/private",
+    "x:/private/resource",
     "x://hidden/endpoint",
     "file:/private/diagnostics.json",
     "ftp://reports.example.com/private",

@@ -51,7 +51,7 @@
   "plugins": [
     {
       "pluginId": "org.example.syntax.foundation-demo",
-      "displayName": "x://hidden/endpoint",
+      "displayName": "Diagnostics x:/private/resource",
       "version": "0.1.0",
       "state": "enabled",
       "compatibilityState": "compatible",
