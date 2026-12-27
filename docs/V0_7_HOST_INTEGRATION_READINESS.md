@@ -98,3 +98,25 @@ Do not implement the V0.7 adapter until Device 1 supplies the accepted contract 
 - Exact-head CI #321 [52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): SUCCESS.
 - Documentation and compatibility audit are maintained on the current Device 2 working branch; source/test and documentation-only commits are tracked separately.
 - PR #4 remains open/draft/unmerged. No signing, trust enrolment, package installation, merge, release, publication or deployment occurred.
+
+
+## Superseding Device 1 recheck — 27 December 2026
+
+Device 1 PR #27 now contains a materially advanced PMS runtime candidate: production composition root, AndroidX JavaScriptSandbox adapter, broker/handler registry, trust/grant checks, one-shot explicit Run approval, startup fencing and stop/revoke lifecycle hooks. Exact PR head is `1e3e5adffa6072162772dd98fc839c2554fc492c`; PR remains open, draft and unmerged.
+
+This improves source-level host readiness, but does not close the Device 2 compatibility gate:
+- Host descriptor/catalogue remain `0.1.0-draft` / API `1.0.0`.
+- Broker allowlist and capability catalogue still omit `diagnostics.report.present@1`.
+- Device 2 candidate remains `0.2.0-draft` / API `1.1.0` and requires that Diagnostics capability.
+- Contract PR #20 remains draft; no accepted common production contract or package profile was found.
+- Device 1 CI is source/JVM evidence; instrumentation sources compile, but there is no emulator/physical-device acceptance. Signed validation APK creation is not device installation or plugin execution.
+
+**Gate checklist update**
+- Device 1 source runtime composition/broker/lifecycle candidate: SOURCE/CI EVIDENCE PRESENT; host acceptance remains open.
+- Common accepted contract and package profile: BLOCKED.
+- Diagnostics host method/provider, report validation/storage and native report UI: BLOCKED.
+- Controlled host test-install route and actual install/start/interact/diagnose/stop/remove: BLOCKED.
+- Device 2 local qualification: PASS at exact head `a4bfee2bcfe066044bf9c8fb91fa9dfd037ce058`, CI #322 / run `52189020932`; 157 tests passed, zero failed/skipped, full Goal 1 checks passed.
+- Five original improve/test cycles: VERIFIED COMPLETE locally; see `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`.
+
+**Disposition:** Device 2 Gate B remains NOT READY; SM-02 joint integration remains HOLD. No contract downgrade, speculative adapter, package-profile relaxation, merge, signing, installation, trust enrolment, publication or release.
