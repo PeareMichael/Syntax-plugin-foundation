@@ -227,3 +227,8 @@ The current Device 2 work branch is `device-2/universal-plugin-foundation-2026-1
 The current [Device 1 ↔ Device 2 Contract Reconciliation Matrix](https://github.com/PeareMichael/Syntax-plugin-foundation/blob/device-2/universal-plugin-foundation-2026-12-26/docs/DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md) records the exact descriptor/schema/protocol/capability/package differences. Device 2 remains pinned to 0.2.0-draft / Host API 1.1.0; Device 1's production baseline remains 0.1.0-draft / API 1.0.0 pending owner acceptance. The newer diagnostics method/capability and stricter package-profile limits must not be silently treated as accepted by Device 1.
 
 All original handoff boundaries remain in force: Device 2 local and fake-adapter tests do not prove host install/runtime; no plugin-held GitHub credentials; no contract migration, signing, trust enrolment, APK build/install, merge, external publication, deployment or release without the required explicit approval.
+
+
+## 13. Latest SDK API input validation — 27 December 2026
+
+The Device 2 SDK additionally validates the `presentPanel` input object before destructuring it. Null and undefined inputs now return a safe rejected `INVALID_PARAMS` promise; regression tests confirm there is no synchronous throw, transport dispatch or pending request. Tested source/test commit: `b8f53aa953c26c10e36617028c460097fee76862`; exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841) passed **99/99 tests**. The controlling PMS master plan and contract reconciliation matrix linked above remain in force. This does not unblock or claim real Device 1 host integration.
