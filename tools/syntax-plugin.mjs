@@ -122,7 +122,9 @@ async function create(args) {
   if (!description.trim() || description.length > 256) {
     throw new Error("Description must contain 1–256 non-whitespace characters.");
   }
-  if (output === ROOT || output === path.dirname(ROOT)) throw new Error("Refusing to use a repository-level output directory.");
+  if (output === path.dirname(ROOT) || output === ROOT || output.startsWith(ROOT + path.sep)) {
+    throw new Error("Refusing to write generated projects inside or above the repository.");
+  }
 
   const source = await readFile(sourcePath);
   await mkdir(output, { recursive: false });
