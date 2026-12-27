@@ -229,3 +229,12 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Exact-head CI is **pending/unverified**: no run appeared for this SHA in either push or pull_request lookup; workflow dispatch is configured but the connected GitHub tools expose no dispatch action. Do not treat the test as executed.
 - Remaining: complete inventory audit, generator/package race and symlink cases, archive inspector parity, universal-template adversarial conformance and SDK lifecycle fail-closed review.
 - Immutable pins and Device 1 separation unchanged. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+
+
+## SDK fail-closed response handling — 27 December 2026
+
+- Found that a response using a mismatched protocol version could be ignored while its matching SDK request remained pending indefinitely.
+- SDK now rejects only the matching pending request with a stable `INVALID_MESSAGE` error and clears its pending slot; added a regression for the pending-count and violation callback behaviour.
+- Source commit `e01c851599bf67c16f0e6877be04f1e7753743e7`, blob `38900662b6e8488819d0ec60440fab8d60070a90`; test commit `2581dfd5eb7c1fdada115e8d3c18733428deb17f`, blob `1f9ea4faba84f2cc26ce2357a28d1dfa6fd1b139`.
+- Exact-head CI and regression execution remain pending/unverified; no workflow run was available for the earlier head and no workflow-dispatch action is exposed by the connected GitHub tools.
+- Continue inventory consistency, universal-template adversarial and lifecycle fail-closed review after exact-head CI is available. Device 1 and all approval boundaries remain unchanged.
