@@ -332,7 +332,7 @@ export function createPluginClient(transport, options = {}) {
   try {
     unsubscribe = transport.subscribe(receive);
   } catch (error) {
-    throw new TypeError("transport subscription failed: " + (error instanceof Error ? error.message : "unknown error"));
+    throw new TypeError("transport subscription failed.");
   }
 
   const request = (method, params) => {
