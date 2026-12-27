@@ -285,3 +285,21 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - PR #4 read-back at repaired tested head: `e0ea22d7317f08417f5b4a7baab989b2108fbd2f`, open, draft, unmerged.
 - No production implementation repair, contract migration, Device 1 change, signing, trust enrolment, APK build/install, merge, deployment, publication or release.
 - Next bounded work: continue host-independent SDK/template conformance review from the repaired exact tested head; keep the immutable contract pins and Device 1 responsibilities unchanged.
+
+
+## SDK capability-version isolation and universal generator output-boundary hardening — CI #201 — 27 December 2026
+
+- Continued from the prior verified source/test baseline e0ea22d7317f08417f5b4a7baab989b2108fbd2f; the live branch/PR head was reconciled before changes.
+- SDK review found lifecycle start and permission-change events accepted any positive capability version, although the immutable capability catalogue pins all current capabilities to version 1. This allowed an unsupported version to be represented as a local grant.
+- Added an explicit SDK capability-to-version map sourced from the current pinned catalogue. lifecycle.start and lifecycle.permission_changed now accept only the exact supported version for that capability ID.
+- Added two SDK regression tests: an unpinned version in lifecycle.start cannot activate the client or dispatch; an unpinned granted=true permission change cannot add a grant or dispatch. Existing version-1 grants and permission changes remain covered.
+- Generator review found its output guard rejected only the repository root and its immediate parent, allowing generated starter directories inside the source repository. The guard now rejects any output path inside or above the repository before creating output.
+- Added a generator regression test proving a repository-local output path is rejected and no directory is created.
+- Source/test commits were written sequentially and read back from the live branch: SDK source 2f452432e51abf1ea4148d882bab8d780cca3c66; SDK tests 989b4f87785afcd756dd96216704b28c8ba620e9; generator 1cea1b930c4081b532e808a003d97b0edf062a82; final source/test head 9541282f086e7adc212a41a1aa5a06a9cd168504.
+- Final source/test blobs read back: SDK source 041d552b05ca19921f2211ebb266a3f77e4f9c22; SDK test 8e275a8f0a1807bc66d3c87c0aca7ee421626638; generator 44557db2ed8796b93ae0c88488495fc188a15964; universal-template test f45e52c05e8dd4102b28be8c71bd72b3670d0b25.
+- GitHub Actions run #201 / 52037089999, exact tested head 9541282f086e7adc212a41a1aa5a06a9cd168504: SUCCESS; all 27 workflow steps completed. Complete Node suite: 111 tests, 111 passed, 0 failed. SDK TypeScript consumer check (tsc --noEmit -p tsconfig.sdk.json) passed. Python Draft 2020-12 and semantic checks, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP generation, Commons Compress structural probe, deferred package/streaming checks, starter/package/Diagnostics and compatibility-report smoke checks passed.
+- Package/ZIP adversarial evidence remains local reference/structural verification only. It does not establish production signature verification, publisher trust, package extraction/activation, sandbox isolation or Android runtime acceptance.
+- Universal Diagnostics smoke retained deterministic test package digest 1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656; signature status remains TEST_PLACEHOLDER_NOT_A_SIGNATURE, publisher trust NOT_EVALUATED, host test BLOCKED, and hostInstallable=false.
+- No immutable contract/schema/fixture migration, Device 1 change, host API, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- PR #4 remains open, draft and unmerged. Device 1 remains a separate workstream.
+- Next bounded review: continue lifecycle revocation/fail-closed semantics, per-method capability isolation, manifest inventory consistency and generator/package boundary cases. Do not change the pinned contract or infer host acceptance.
