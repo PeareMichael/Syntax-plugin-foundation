@@ -120,3 +120,15 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Branch head at this checkpoint: `28c2731f46e55d34dfb63a201366a037b0a2d756`. PR #4 remains open, draft and unmerged. No host adapter, contract change, signing, installation, merge, publication, deployment or release was performed.
 
 **Next:** continue bounded SDK/API conformance review from the verified head. Preserve the Device 1 accepted-contract and real-host-interface gate.
+
+
+## 27 December 2026 — safe diagnostic conversion hardening
+
+- Further SDK review found that `toSafeDiagnostic(error)` could itself throw when given a hostile Proxy wrapping a `SyntaxPluginError`: the `instanceof` check or `error.code` access can invoke a throwing proxy trap.
+- Implementation commit: `7cd7d2abff0afc3b78d261c3a4f7eade5edcef9d`; conversion now contains inspection exceptions and returns the fixed `INTERNAL_ERROR` diagnostic.
+- Regression test commit: `1219d3a568a603b3301bea33be81c767f5f005b6`; covers a proxy that throws when `code` is read and a revoked proxy. Both must return the fixed safe diagnostic without throwing or exposing the seeded secret.
+- Implementation exact-head CI [52032277215](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032277215) **SUCCESS**: **100 tests passed, 0 failed, 0 skipped**.
+- Regression-test exact-head CI [52032288746](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032288746) **SUCCESS**: **101 tests passed, 0 failed, 0 skipped**. Full contract/semantic validation, Diagnostics schema/privacy, independent Ajv, hostile ZIP, deferred package/streaming and starter/Diagnostics package smoke checks passed.
+- Latest verified source/test head: `1219d3a568a603b3301bea33be81c767f5f005b6`. PR #4 remains open, draft and unmerged. No host integration, contract change, signing, installation, merge, publication, deployment or release.
+
+**Next:** continue bounded host-independent SDK review; retain the accepted Device 1 contract and production host-interface gate.
