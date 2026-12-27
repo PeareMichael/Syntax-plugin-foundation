@@ -65,6 +65,23 @@ test("SIMULATED / LOCAL ONLY: default invocation sends one overview request and 
   assert.equal(h.sent.length, 1);
 });
 
+test("SIMULATED / LOCAL ONLY: one diagnostics request is allowed per client launch", async () => {
+  const h = harness();
+  const firstPending = runUniversalDiagnostics(h.client);
+  assert.equal(h.sent.length, 1);
+
+  const duplicate = await runUniversalDiagnostics(h.client);
+  assert.equal(duplicate.status, "unavailable");
+  assert.equal(duplicate.diagnostic.code, "RESOURCE_LIMIT");
+  assert.equal(h.sent.length, 1);
+
+  reply(h, h.sent[0], acceptedResponse("opaque-once-only"));
+  assert.deepEqual(await firstPending, { status: "accepted", reportId: "opaque-once-only" });
+  const later = await runUniversalDiagnostics(h.client, { detailLevel: "detailed" });
+  assert.equal(later.diagnostic.code, "RESOURCE_LIMIT");
+  assert.equal(h.sent.length, 1);
+});
+
 test("SIMULATED / LOCAL ONLY: detailed mode is passed through without requesting other capabilities", async () => {
   const h = harness();
   const pending = runUniversalDiagnostics(h.client, { detailLevel: "detailed" });
