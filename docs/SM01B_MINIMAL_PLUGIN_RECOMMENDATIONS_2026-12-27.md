@@ -31,3 +31,14 @@ No host API, transport, runtime, trust, consent, installer or lifecycle authorit
 A concurrent branch update was visible during the post-baseline recheck: the live workflow now includes `plugins/**` and `tools/smoke-minimal-host-test.mjs`. Therefore D2-SM01B-01's original omission finding is no longer treated as an outstanding defect. Its remaining acceptance condition is to verify that the relevant workflow actually triggers on a plugin-source/test change and passes at that exact commit. The workflow still needs the dedicated Universal Diagnostics smoke path listed explicitly because it is independently invoked by `npm test`.
 
 The live branch head advanced to this documentation commit while the audit was in progress; no source changes are inferred from that movement. Exact-head CI is still required after the planned minimal-plugin test and smoke-filter changes.
+
+
+## Final disposition — exact-head requalification CI #320 — 27 December 2026
+
+- D2-SM01B-01: the live workflow includes `plugins/**`, `tools/smoke-minimal-host-test.mjs`, `tools/smoke-universal-diagnostics.mjs` and `tools/test/**`. A focused minimal-plugin test change triggered CI #320 at exact source/test commit `127016ba190742684eea7201a1e33263b61d26ea`; workflow **SUCCESS**. Path-trigger acceptance is therefore verified for plugin test changes.
+- D2-SM01B-02: strengthened minimal-plugin regression test verifies exactly one `presentPanel` call, exact bounded payload and zero diagnostics/storage/network method calls. Full suite passed in CI #320.
+- D2-SM01B-03: plugin-local README is present and read-back verified; it records placeholder identity, single capability, lack of host bootstrap and real-host blocker.
+- Minimal plugin qualification is **COMPLETE at Device 2 local/CI layer only**. Its package remains test-only, placeholder-signed, publisher trust not evaluated, and `hostInstallable=false`.
+- Universal Diagnostics local/plugin-side candidate and package smoke are covered by the same complete `npm run verify:goal1` CI #320 rerun; previous exact package digest and CI #314 handoff evidence remain recorded. Diagnostics continues to use only `diagnostics.report.present@1`.
+- Current documentation-only branch head after read-back updates: `4fc249581b585f324b4c521dcd8f22be850554ae`. The source/test head exercised by CI #320 remains `127016ba190742684eea7201a1e33263b61d26ea`; only documentation commits followed it.
+- PR #4 remains open, draft and unmerged. Device 2 Gate B / matched readiness remains **NOT READY** until owner acceptance of the common contract/package profile and Device 1's actual host interface, trust/admission, consent and controlled test-install evidence.
