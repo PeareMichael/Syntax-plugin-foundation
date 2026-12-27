@@ -319,3 +319,24 @@ The next valid integration checkpoint requires all of the following:
 - Added a simulated test that a fresh SDK client for a later launch receives its own single-report allowance; repeat calls through the same client remain blocked. This guards against a process-global one-shot implementation.
 - **Host-side open question:** Device 1 must prove its actual runtime/client lifecycle maps one SDK client to one explicit foreground plugin launch and disposes/revokes it correctly. The Device 2 test is not Android lifecycle evidence.
 - This new test does not change the integration hold: Device 1's inspected 1.0.0 runtime broker still lacks the Diagnostics method; the 1.1.0 Diagnostics branch remains draft, and the common contract/package pin is not accepted.
+
+
+## Device 1 runtime recheck — PR #27 candidate, 27 December 2026
+
+Re-audit after Device 1's newer PMS runtime work:
+
+- Device 1 PR #27 branch `device-1/personal-pms-browser-updater-followup-2026-12-27`, head `1e3e5adffa6072162772dd98fc839c2554fc492c`, remains open/draft/unmerged.
+- This branch now contains an integrated PMS runtime composition root, AndroidX JavaScriptSandbox adapter, broker/handler registry, one-shot Run approval, trust/grant rechecks, startup generation fencing and stop/revoke lifecycle hooks. Its source/CI progress is materially newer than the previously reviewed isolated runtime branch.
+- PR #27's latest recorded exact-head Android/JVM evidence is commit `381df6c7ee2587a4f5a7184a41254aa1ab324575`, 325 tests passing; instrumentation sources compiled only. No emulator/physical-device test ran. A signed validation APK workflow later succeeded on `1e3e5adffa6072162772dd98fc839c2554fc492c`, but the artifact was not installed or used to execute a plugin.
+- The exact PR #27 host descriptor remains `0.1.0-draft` / API `1.0.0`; catalogue remains `1.0.0-draft`. Host broker methods are `ui.panel.present`, `storage.get`, `storage.put`, `storage.delete`, `health.summary.read`; no `diagnostics.report.present` method or capability is present.
+- Device 2 remains pinned to `0.2.0-draft` / API `1.1.0`, requiring `diagnostics.report.present@1`. PR #20 remains a draft proposal and no owner acceptance/migration was found.
+
+**Updated decision:** acknowledge the new host runtime implementation evidence, but retain integration HOLD. The current runtime branch is not a compatible Diagnostics host contract. Do not downgrade the Device 2 contract, substitute `health.summary.read`, weaken the package profile or build an adapter against an absent method. Resume interface mapping only after the host publishes an explicitly accepted compatible contract and the Diagnostics provider/native report path.
+
+## Latest Device 2 source/test evidence
+
+- Exact source/test head `a4bfee2bcfe066044bf9c8fb91fa9dfd037ce058`; CI #322 / run `52189020932`: SUCCESS.
+- SDK/CLI suite: 157 passed, 0 failed, 0 skipped; Python contract/semantic validation, Diagnostics schema/privacy validation, independent Ajv, hostile ZIP/Commons Compress/deferred package checks and complete Goal 1 smoke passed.
+- Added hostile Diagnostics acknowledgement Proxy/getter regression: malformed/throwing host response objects become fixed `INTERNAL_ERROR` and do not leak attacker-controlled text.
+- Diagnostics package digest remains `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`; placeholder signature, trust not evaluated, host test blocked, not host-installable.
+- Full five-cycle commit/run/count ledger: `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`.
