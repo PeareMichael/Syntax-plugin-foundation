@@ -22,7 +22,7 @@ SENSITIVE_TEXT = re.compile(
     r"\b[A-Z]:\\(?:[^\\\s]+\\)*[^\\\s]*|"
     r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|"
     r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|"
-    r"(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])",
+    r"(?:^|[\s=:])(?:/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])",
     re.IGNORECASE,
 )
 
@@ -122,7 +122,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
