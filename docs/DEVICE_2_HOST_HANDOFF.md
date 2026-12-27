@@ -166,3 +166,12 @@ Device 2 continues bounded, host-independent template/SDK conformance and docume
 
 
 **Detailed contract delta matrix:** [Device 1 ↔ Device 2 Contract Reconciliation Matrix](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md) (added 27 December 2026, commit `de59c3ae5fe49c5747ec6caf26db38416242cfad`). It records exact descriptor/schema/protocol/package/capability blob pins and the breaking package-profile differences. Use it for Phase 1 review; it does not accept or migrate the contract.
+
+
+## 10. Latest Device 2 conformance evidence — 27 December 2026
+
+- Current SDK source/test head: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`.
+- Added safe containment for malformed host response objects that throw during validation, plus a hostile-object regression test. The affected request and any outstanding requests fail closed with fixed safe diagnostics; no transport callback exception or pending-request leak is allowed.
+- Exact-head CI [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831): SUCCESS, **98 tests passed, 0 failed**; contract/schema/privacy checks, independent Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks passed.
+- Cross-device contract deltas and immutable blob pins are documented in [DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md). Phase 1 remains blocked pending owner acceptance; no contract snapshot or host API was changed.
+- Device 2 candidate remains plugin-side only. Real host admission, trust, consent, installation, runtime, diagnostics report generation/storage and physical-device acceptance remain Device 1 / owner gates. No APK build/install, signing, trust enrolment, merge, publication, deployment or release.
