@@ -161,3 +161,12 @@ Therefore continue independent Device 2 hardening only. No speculative adapter, 
 - Hardened hostile property access on the Diagnostics options and injected client boundaries; added Proxy/getter regressions for fixed safe errors and secret non-disclosure.
 - Latest Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance record updated to the exact source/test commit and run.
 - Test package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable.
+
+
+## 11. Final local Gate B preparation and SDK queue hardening — 27 December 2026
+
+- Exact source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`; exact-head CI #328 / run `52190239832`: SUCCESS, 159 passed, 0 failed, 0 skipped; full Goal 1 checks passed.
+- Bounded SDK inbound re-entrant queue to 64 messages. Overflow is fail-closed: session inactive/ended, pending requests rejected with `RESOURCE_LIMIT`, grants and listeners cleared, transport detached. Regression covers 80-message re-entrant flood and no reactivation.
+- Local Device 2 Gate B preparation is complete. The five original cycles are reconciled; security/compatibility audit, handoff and provenance are current.
+- Host-side acceptance is still blocked: Device 1 PR #27 remains draft on API 1.0.0 and lacks `diagnostics.report.present@1`; no accepted common API/package profile or real-device lifecycle test is evidenced. Do not start joint integration, downgrade API or weaken package rules.
+- PR #4 remains open/draft/unmerged. Test package remains placeholder-signed, publisher trust not evaluated and hostInstallable false.
