@@ -218,3 +218,24 @@ test("SIMULATED / LOCAL ONLY: a fresh SDK client for a later launch gets its own
   assert.equal(firstLaunch.sent.length, 1);
   assert.equal(laterLaunch.sent.length, 1);
 });
+
+test("SIMULATED / LOCAL ONLY: hostile acknowledgement proxies and getters fail closed without leaking host text", async () => {
+  const secret = "Bearer hostile-diagnostics-acknowledgement-secret";
+  const hostileProxy = new Proxy({}, {
+    ownKeys() { throw new Error(secret); }
+  });
+  const hostileGetter = Object.defineProperties({}, {
+    reportId: { enumerable: true, get() { throw new Error(secret); } },
+    presentation: { enumerable: true, value: "accepted" }
+  });
+
+  for (const response of [hostileProxy, hostileGetter]) {
+    const result = await runUniversalDiagnostics({
+      async presentDiagnosticsReport() { return response; }
+    });
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.diagnostic.code, "INTERNAL_ERROR");
+    assert.equal(result.diagnostic.message, "An internal plugin or host error occurred.");
+    assert.equal(JSON.stringify(result).includes(secret), false);
+  }
+});
