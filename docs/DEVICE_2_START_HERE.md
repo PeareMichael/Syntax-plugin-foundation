@@ -209,3 +209,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Package builder now rejects output destinations inside the plugin source project. Regression coverage confirms no archive is created and the project remains valid afterwards.
 - PR #4 remains open, draft and unmerged. No Device 1 integration, signing, trust enrolment, APK build/install, publication, deployment, merge or release.
 - Next: continue lifecycle revocation/fail-closed and manifest inventory consistency review. Preserve Device 1 separation and pinned contracts.
+
+
+## Latest Device 2 verification — CI #206 — 27 December 2026
+
+- Exact tested source/test head: 664c62b8b171eb575b553436feecca6fbca1820c; [CI #206 / 52037750955](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52037750955) passed all 27 workflow steps.
+- Goal 1 Node suite: 114 passed, 0 failed; SDK TypeScript consumer check passed. Python contract/semantic, Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress structural, deferred package/streaming and all starter/package/Diagnostics/compatibility smoke checks passed.
+- SDK regression verifies revoking storage.private rejects storage requests but does not cancel or disable an unrelated still-granted UI method.
+- Generator now resolves the real output parent before enforcing repository containment; symlinked-parent escape regression passed.
+- PR #4 remains open, draft, unmerged and mergeable. Device 1 remains separate. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Manifest inventory consistency audit across generator, validator, package builder and archive inspector remains in progress.
