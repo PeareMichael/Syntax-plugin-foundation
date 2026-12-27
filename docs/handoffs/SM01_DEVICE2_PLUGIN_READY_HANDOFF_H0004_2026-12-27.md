@@ -77,3 +77,10 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 5. Identify any Device 2 fixture/API corrections and the next authorised interface checkpoint.
 
 **No production integration is claimed.** Device 2 has not changed Device 1 source, signed or enrolled a publisher, built/installed an APK, installed a plugin, merged a PR, published, deployed or released anything.
+
+
+## Cross-repository compatibility automation follow-up — 27 December 2026
+
+- Candidate branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`, tested workflow head `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`.
+- Exact CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS; the new cross-repository comparison step passed against Device 1 baseline commit `0d3045c28aa98aa54447e26b4c11f8924f8a515a` and Device 2 candidate snapshot base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- The comparison is read-only and confirms the reviewed package/capability/fixture deltas; it does not accept or migrate the production contract.
