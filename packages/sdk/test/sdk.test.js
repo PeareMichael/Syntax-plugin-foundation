@@ -120,7 +120,7 @@ test("host error codes are preserved but untrusted host messages are redacted", 
   });
   await assert.rejects(second, error =>
     error.code === "INTERNAL_ERROR" &&
-    error.message === "An internal plugin or host error occurred."
+    error.message === "The host returned an unrecognised error code."
   );
 });
 
