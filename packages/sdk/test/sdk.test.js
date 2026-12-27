@@ -1091,3 +1091,44 @@ test("dispose from a lifecycle callback drops queued re-entrant transport messag
   assert.equal(client.isActive, false);
   assert.equal(client.outstandingRequestCount, 0);
 });
+
+
+test("re-entrant inbound message queue is bounded and overflow terminates the client", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  let nestedFloodStarted = false;
+  let secondListenerCalls = 0;
+
+  h.client.onLifecycle(event => {
+    if (event.event !== "lifecycle.start" || nestedFloodStarted) return;
+    nestedFloodStarted = true;
+    // A hostile/re-entrant transport attempts to enqueue more messages than the
+    // SDK's fixed queue bound while the current lifecycle event is being delivered.
+    for (let i = 0; i < 80; i++) h.emit(null);
+  });
+  h.client.onLifecycle(() => { secondListenerCalls += 1; });
+
+  h.start();
+
+  assert.equal(h.client.isActive, false);
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.equal(h.subscriberCount, 0);
+  assert.equal(secondListenerCalls, 0);
+  assert.deepEqual(violations, ["inbound-message-queue-overflow"]);
+  await assert.rejects(
+    h.client.presentPanel({ title: "Closed", body: "Queue overflow" }),
+    error => error.code === "SESSION_CLOSED"
+  );
+
+  // Detached transports and late callbacks cannot reactivate the terminated client.
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "late-session-context-0001"
+    }
+  });
+  assert.equal(h.client.isActive, false);
+  assert.deepEqual(violations, ["inbound-message-queue-overflow"]);
+});
