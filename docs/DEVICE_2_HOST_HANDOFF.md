@@ -163,3 +163,6 @@ Device 1 currently has separate PMS metadata integration (PR #22, branch head `7
 ### Next action
 
 Device 2 continues bounded, host-independent template/SDK conformance and documentation. Device 1 owns host admission, consent, trust, installer, runtime, broker, host diagnostics/report validation and physical acceptance. No APK build/install, signing, trust enrolment, merge, external publication, deployment or release is authorised by this handoff.
+
+
+**Detailed contract delta matrix:** [Device 1 ↔ Device 2 Contract Reconciliation Matrix](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md) (added 27 December 2026, commit `de59c3ae5fe49c5747ec6caf26db38416242cfad`). It records exact descriptor/schema/protocol/package/capability blob pins and the breaking package-profile differences. Use it for Phase 1 review; it does not accept or migrate the contract.
