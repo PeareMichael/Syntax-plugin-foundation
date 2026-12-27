@@ -189,3 +189,14 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - PR #4 read-back at repaired tested head: `e0ea22d7317f08417f5b4a7baab989b2108fbd2f`, open, draft, unmerged.
 - No production implementation repair, contract migration, Device 1 change, signing, trust enrolment, APK build/install, merge, deployment, publication or release.
 - Next bounded work: continue host-independent SDK/template conformance review from the repaired exact tested head; keep the immutable contract pins and Device 1 responsibilities unchanged.
+
+
+## Latest verified Device 2 continuation — CI #201 — 27 December 2026
+
+- Exact tested source/test head: 9541282f086e7adc212a41a1aa5a06a9cd168504; CI run [#201 / 52037089999](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52037089999) passed all 27 workflow steps.
+- Goal 1 Node suite: 111 passed, 0 failed; SDK TypeScript consumer check passed. Python contract/semantic, Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress structural, deferred package/streaming, starter/package/Diagnostics and compatibility-report smoke checks passed.
+- SDK lifecycle grants now require exact pinned capability versions. Regression tests cover unsupported versions in both start and permission-grant events.
+- Universal generator now rejects output paths inside or above the source repository; regression test confirms no directory is created.
+- Latest PR #4 branch head at this checkpoint: 9541282f086e7adc212a41a1aa5a06a9cd168504; PR #4 remains open, draft and unmerged.
+- This is Device 2 local/CI evidence only. Device 1 host integration, host admission, trust, signing, APK build/install and physical-device acceptance remain separate and unclaimed. No merge, publication, deployment or release.
+- Continue with lifecycle revocation/fail-closed semantics, capability isolation and manifest/package inventory adversarial review. Preserve the immutable contract and all approval boundaries.
