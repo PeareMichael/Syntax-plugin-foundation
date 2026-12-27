@@ -23,8 +23,9 @@ POSITIVE = {
 NEGATIVE_SCHEMA = {
  "contracts/fixtures/manifest.invalid-unknown-field.json":"schemas/plugin-manifest.schema.json",
  "contracts/fixtures/protocol.invalid-unknown-method.json":"schemas/plugin-protocol.schema.json",
- "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json"}
-NEGATIVE_SEMANTIC = ["contracts/fixtures/manifest.invalid-duplicate-capability-id.json","contracts/fixtures/manifest.invalid-api-range.json","contracts/fixtures/manifest.invalid-entry-not-in-inventory.json"]
+ "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",
+ "contracts/fixtures/manifest.invalid-runtime-pair.json":"schemas/plugin-manifest.schema.json"}
+NEGATIVE_SEMANTIC = ["contracts/fixtures/manifest.invalid-duplicate-capability-id.json","contracts/fixtures/manifest.invalid-api-range.json","contracts/fixtures/manifest.invalid-entry-not-in-inventory.json","contracts/fixtures/manifest.invalid-path-trailing-slash.json","contracts/fixtures/manifest.invalid-path-trailing-dot.json","contracts/fixtures/manifest.invalid-path-reserved-device-name.json","contracts/fixtures/manifest.invalid-path-case-collision.json","contracts/fixtures/manifest.invalid-host-api-incompatible.json","contracts/fixtures/manifest.invalid-host-api-maximum-exclusive.json","contracts/fixtures/manifest.invalid-unknown-capability.json","contracts/fixtures/manifest.invalid-unsupported-capability-version.json"]
 
 def unique_pairs(pairs):
     result = {}
