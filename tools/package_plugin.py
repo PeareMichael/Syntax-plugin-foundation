@@ -392,6 +392,11 @@ def inspect_package(package: Path) -> dict:
                 fail("payload expansion ratio exceeds 100:1")
             mode = info.external_attr >> 16
             kind = stat.S_IFMT(mode)
+            # DOS directory attributes are independent of the Unix mode bits.
+            # A crafted entry can otherwise look like a regular file by name
+            # while carrying the directory flag in the low attribute byte.
+            if info.external_attr & 0x10:
+                fail("ZIP directory attributes are not permitted")
             if kind not in (0, stat.S_IFREG):
                 fail("ZIP special-file entries are not permitted")
             if name.startswith("plugin/") and not canonical_payload_path(name):
