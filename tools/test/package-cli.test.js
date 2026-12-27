@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, rm, access } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rm, access, mkdir, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -80,6 +80,45 @@ async function mutateRawZip(source, destination, mode) {
   }
   await writeFile(destination, bytes);
 }
+
+test("payload reads reject final-file and parent-directory symlink swaps", async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-payload-nofollow-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const toolsDir = path.join(ROOT, "tools");
+  const external = path.join(temp, "external");
+  await mkdir(external);
+  await writeFile(path.join(external, "secret.js"), "outside");
+  const script = String.raw`
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from package_plugin import PackageError, read_project_payload
+try:
+    read_project_payload(Path(sys.argv[2]), "plugin/main.js")
+except PackageError as error:
+    print("REJECTED:" + str(error))
+else:
+    print("ACCEPTED")
+    raise SystemExit(3)
+`;
+  const invoke = project => spawnSync(process.env.PYTHON ?? "python3", [
+    "-c", script, toolsDir, project
+  ], { cwd: ROOT, encoding: "utf8" });
+
+  const finalLinkProject = path.join(temp, "final-link-project");
+  await mkdir(path.join(finalLinkProject, "plugin"), { recursive: true });
+  await symlink(path.join(external, "secret.js"), path.join(finalLinkProject, "plugin/main.js"));
+  const finalLink = invoke(finalLinkProject);
+  assert.equal(finalLink.status, 0, finalLink.stderr || finalLink.stdout);
+  assert.match(finalLink.stdout, /REJECTED:payload path could not be opened safely/);
+
+  const parentLinkProject = path.join(temp, "parent-link-project");
+  await mkdir(parentLinkProject);
+  await symlink(external, path.join(parentLinkProject, "plugin"), "dir");
+  const parentLink = invoke(parentLinkProject);
+  assert.equal(parentLink.status, 0, parentLink.stderr || parentLink.stdout);
+  assert.match(parentLink.stdout, /REJECTED:payload path could not be opened safely/);
+});
 
 test("package creation is deterministic for identical project source", async t => {
   const { temp, project } = await fixture(t);
