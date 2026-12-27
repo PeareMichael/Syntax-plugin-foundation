@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-27T03:19:25Z",
+  "status": "NOT_READY",
+  "scope": "Device 2 plugin-side evidence compared with Device 1 host baseline; not an acceptance or release record.",
+  "device2": {
+    "repository": "PeareMichael/Syntax-plugin-foundation",
+    "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
+    "sourceAndTestHead": "7fb810f43ff05f5f2f323d6876acbe43574a14f2",
+    "pullRequest": 4,
+    "pullRequestState": "OPEN",
+    "pullRequestDraft": true,
+    "pullRequestMerged": false,
+    "latestCi": {
+      "runNumber": 283,
+      "runId": 52049694693,
+      "conclusion": "SUCCESS",
+      "passed": 141,
+      "failed": 0,
+      "skipped": 0,
+      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049694693"
+    },
+    "contractCandidate": "syntax.plugin-host@0.2.0-draft",
+    "contractSourceCommit": "293baa3555d3292b93427fbc203b01d3415c805f",
+    "contractOwnerAccepted": false,
+    "productionPin": false,
+    "provenanceManifest": "docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json"
+  },
+  "dimensions": {
+    "universalPluginFoundation": {
+      "status": "PASS_PLUGIN_SIDE",
+      "evidence": "CI #283 and full Goal 1 suite; no host acceptance implied."
+    },
+    "packageProfileBoundaries": {
+      "status": "PASS_DRAFT_CANDIDATE_ONLY",
+      "evidence": "61 payload files/64 ZIP entries; 62 payload rejection; per-file 5 MiB and aggregate expanded 25 MiB boundary tests. Compressed package >25 MiB boundary test added and pending latest CI."
+    },
+    "diagnosticsPlugin": {
+      "status": "PASS_PLUGIN_SIDE",
+      "evidence": "One report attempt per SDK client; permission denial/revocation, timeout, malformed acknowledgement and safe error mapping tests."
+    },
+    "diagnosticsReportPrivacy": {
+      "status": "PASS_REFERENCE_VALIDATION",
+      "evidence": "Schema-valid semantic-negative fixtures for paths, credentials, URI schemes, IPv4, IPv6, MAC and named endpoints."
+    },
+    "publisherSimulation": {
+      "status": "PASS_REFERENCE_ONLY",
+      "evidence": "Exact report digest approval, destination binding, idempotency, receipt reuse, concurrency and pre-provider privacy rejection."
+    },
+    "artifactReproducibility": {
+      "status": "PASS_CI_REFERENCE_PACKAGES",
+      "evidence": "CI-generated deterministic packages; SHA-256 values pinned in provenance manifest."
+    },
+    "fiveCycleEvidence": {
+      "status": "PARTIAL_HOST_ACCEPTANCE_BLOCKED",
+      "evidence": "Five-cycle plugin-side evidence audited; real host install/lifecycle acceptance not performed."
+    },
+    "finalPackageProfile": {
+      "status": "BLOCKED_PENDING_DEVICE1_OWNER_ACCEPTANCE"
+    },
+    "hostApiAndTestRoute": {
+      "status": "BLOCKED_PENDING_DEVICE1_IMPLEMENTATION"
+    },
+    "pairedAdapterAndHostTests": {
+      "status": "BLOCKED"
+    },
+    "physicalDeviceAcceptance": {
+      "status": "NOT_PERFORMED"
+    }
+  },
+  "blockers": [
+    "Device 1 consumer acknowledgement of H-0003/H-0004 and explicit owner acceptance are pending.",
+    "Device 1 has not supplied an accepted final package profile or production contract pin.",
+    "packageName/host package identity mapping remains unresolved.",
+    "Accepted Diagnostics host API, broker enforcement/revocation semantics and real host test route are not supplied.",
+    "Device 1 host implementation and paired host/adapter tests are not available."
+  ],
+  "nextGates": [
+    "Device 1 acknowledges the consumer review and H-0004 producer handoff.",
+    "Device 1 explicitly accepts or requests changes to the package profile and resolves package identity mapping.",
+    "Device 1 supplies accepted Diagnostics API, dispatch/revocation semantics and real test route.",
+    "Both devices exchange exact immutable pins and execute paired package, adapter and host tests.",
+    "Only after paired evidence and explicit owner approval may the final package profile and production pin be accepted."
+  ],
+  "prohibitions": {
+    "mergePullRequest4": false,
+    "hostIntegrationBeforeAcceptedApiAndTestRoute": false,
+    "inferHostAcceptanceFromPluginTests": false,
+    "signingInstallationApkPublicationDeploymentOrRelease": false
+  }
+}
