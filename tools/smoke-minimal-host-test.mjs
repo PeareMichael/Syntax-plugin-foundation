@@ -25,7 +25,7 @@ function run(args) {
   if (result.status !== 0) {
     throw new Error("SYNTAX plugin CLI failed (" + args[0] + "): " + (result.stderr || result.stdout));
   }
-  return JSON.parse(result.stdout);
+  return result.stdout;
 }
 
 async function buildOnce(directory, label) {
@@ -53,19 +53,21 @@ async function buildOnce(directory, label) {
   ]);
 
   run(["validate", project]);
-  const built = run(["package", project, "--out", archive, "--test-only-placeholder-signature"]);
-  const inspected = run(["inspect", archive]);
-  const report = run([
+  const built = JSON.parse(run(["package", project, "--out", archive, "--test-only-placeholder-signature"]));
+  const inspected = JSON.parse(run(["inspect", archive]));
+  const report = JSON.parse(run([
     "report", archive,
     "--host-test-status", "blocked",
     "--blocker", BLOCKER
-  ]);
+  ]));
   const bytes = await readFile(archive);
   const digest = createHash("sha256").update(bytes).digest("hex");
 
   assert.equal(built.packageSha256, digest);
   assert.equal(inspected.packageSha256, digest);
   assert.equal(report.packageSha256, digest);
+  assert.equal(report.pluginId, PLUGIN.id);
+  assert.equal(report.pluginVersion, "0.1.0");
   assert.equal(report.hostTestStatus, "BLOCKED");
   assert.equal(report.hostBlocker, BLOCKER);
   assert.equal(report.hostInstallable, false);
