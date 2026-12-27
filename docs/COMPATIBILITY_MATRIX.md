@@ -310,3 +310,12 @@ The next valid integration checkpoint requires all of the following:
 - exact-head paired conformance evidence, followed by separately authorised device acceptance.
 
 **Disposition:** Device 1 has made meaningful host-side progress, but the interfaces are not yet integration-ready. Device 2 Gate B remains **NOT READY**; SM-02 remains blocked. All observations above are draft/branch evidence, not owner acceptance or device execution.
+
+
+### Device 2 Diagnostics launch-boundary regression — CI #321
+
+- Source/test commit: `7e6841d746e90f857027e0b01edc74442f3bec0d`.
+- Exact-head CI [#321 / 52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): **SUCCESS**; complete Goal 1 suite and contract/schema/privacy/package verification passed.
+- Added a simulated test that a fresh SDK client for a later launch receives its own single-report allowance; repeat calls through the same client remain blocked. This guards against a process-global one-shot implementation.
+- **Host-side open question:** Device 1 must prove its actual runtime/client lifecycle maps one SDK client to one explicit foreground plugin launch and disposes/revokes it correctly. The Device 2 test is not Android lifecycle evidence.
+- This new test does not change the integration hold: Device 1's inspected 1.0.0 runtime broker still lacks the Diagnostics method; the 1.1.0 Diagnostics branch remains draft, and the common contract/package pin is not accepted.
