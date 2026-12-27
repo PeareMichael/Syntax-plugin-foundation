@@ -51,8 +51,12 @@ def main() -> int:
             for candidate in payload_root.rglob("*"):
                 if candidate.is_symlink():
                     errors.append("E_PAYLOAD_SYMLINK: " + str(candidate.relative_to(project)))
+                elif candidate.is_dir():
+                    continue
                 elif candidate.is_file():
                     actual.add(candidate.relative_to(project).as_posix())
+                else:
+                    errors.append("E_PAYLOAD_SPECIAL_FILE: " + str(candidate.relative_to(project)))
 
         if actual != set(declared):
             missing = sorted(set(declared) - actual)
