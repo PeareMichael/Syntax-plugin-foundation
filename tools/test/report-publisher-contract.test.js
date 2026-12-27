@@ -16,7 +16,7 @@ function digest(report) {
   return createHash("sha256").update(JSON.stringify(report), "utf8").digest("hex");
 }
 function sensitiveText(value) {
-  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s])(?:[A-Z]:\\|\\\\)[^\s]+|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])/i.test(value);
+  return /https?:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s])(?:[A-Z]:\\|\\\\)[^\s]+|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])/i.test(value);
 }
 function validUtcTimestamp(value) {
   if (typeof value !== "string") return false;
@@ -371,4 +371,21 @@ test("CONTRACT REFERENCE / SIMULATED: failed publication can retry the same boun
   assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
   assert.equal(retry.status, "published");
   assert.equal(attempts, 2);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: bare IP endpoints and hardware MAC addresses are rejected before publication", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  for (const displayName of ["Plugin endpoint 192.168.1.44", "Device adapter 02:1A:2B:3C:4D:5E"]) {
+    const report = clone(BASE_REPORT);
+    report.plugins[0].displayName = displayName;
+    const result = await host.publish({
+      report,
+      destinationId: DESTINATION,
+      idempotencyKey: digest(report),
+      approval: approvalFor(report)
+    });
+    assert.deepEqual(result, { status: "failed", code: "REPORT_REJECTED" });
+  }
+  assert.equal(providerCalls.length, 0);
 });
