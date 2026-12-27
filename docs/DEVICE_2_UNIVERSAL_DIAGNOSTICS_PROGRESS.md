@@ -168,3 +168,13 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Type-surface follow-up: `PluginLifecycleEvent.event` remains typed as generic `string`, and `params` as `Readonly<Record<string, unknown>>`. Consider a discriminated event union with event-specific readonly params and a readonly capability-entry array in a separate tested change; this is API ergonomics/type precision, not a demonstrated runtime defect.
 - **Required next action:** manually dispatch the active workflow from [GitHub Actions](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/workflows/contract-conformance.yml) on the implementation branch at the exact head above (or provide an authorised Actions-write dispatch route). Then verify the run's checked-out SHA, all job steps and full Goal 1 count; repair and rerun any failures. Do not report success until exact-head evidence is read back.
 - Boundaries unchanged: no Device 1 source or host authority, contract migration, signing, trust enrolment, APK build/install, publication, deployment, release or merge. PR #4 remains draft/open/unmerged.
+
+
+### Follow-up verification attempt — 27 December 2026
+
+- Rechecked exact-head workflow runs for both `push` and `pull_request`: no runs returned. Rechecked combined commit status: no statuses returned.
+- The workflow definition at the requested source head confirms `workflow_dispatch` and the complete Goal 1 pipeline. Tool discovery confirms this session has run inspection/rerun actions but no dispatch action; no run exists to rerun. **CI remains NOT RUN / NOT VERIFIED** for the lifecycle snapshot regression and full Goal 1 suite.
+- Additional read-only review covered all five lifecycle event schemas, explicit per-event snapshot copies, state/grant transitions before listener fan-out, immutable start-event capability entries, listener exception isolation, the regression test and readonly TypeScript surface. No demonstrated runtime defect found; no speculative implementation edit made without test execution.
+- The lifecycle event declaration still uses a generic event string and readonly unknown-valued params record. A discriminated event union is a potential type-precision enhancement, not a blocker or demonstrated defect; defer until a separately tested API change.
+- A concurrent documentation update changed the progress file blob after the first attempted write; the stale-blob write was rejected with HTTP 409 and no content was overwritten. The live file was fetched again before this update.
+- PR #4 remains required to stay open, draft and unmerged. All Device 1/host authority and approval boundaries remain unchanged.
