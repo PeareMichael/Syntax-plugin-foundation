@@ -138,6 +138,51 @@ def canonical_payload_path(name: str) -> bool:
     return True
 
 
+def read_project_payload(project: Path, relative: str) -> bytes:
+    """Read a payload through no-follow directory descriptors to prevent path swaps."""
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY") or os.open not in os.supports_dir_fd:
+        fail("this platform does not support race-resistant payload path opening")
+    parts = PurePosixPath(relative).parts
+    if not parts or parts[0] != "plugin" or len(parts) < 2:
+        fail("unsafe payload path: " + relative)
+
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
+    descriptors = []
+    try:
+        current = os.open(project, directory_flags)
+        descriptors.append(current)
+        for part in parts[:-1]:
+            current = os.open(part, directory_flags, dir_fd=current)
+            descriptors.append(current)
+        payload_fd = os.open(parts[-1], file_flags, dir_fd=current)
+        descriptors.append(payload_fd)
+        if not stat.S_ISREG(os.fstat(payload_fd).st_mode):
+            fail("payload is not a regular file: " + relative)
+
+        chunks = []
+        total = 0
+        while True:
+            chunk = os.read(payload_fd, min(65536, MAX_FILE + 1 - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+            if total > MAX_FILE:
+                fail("payload file exceeds 5 MiB: " + relative)
+        return b"".join(chunks)
+    except PackageError:
+        raise
+    except OSError:
+        fail("payload path could not be opened safely: " + relative)
+    finally:
+        for descriptor in reversed(descriptors):
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+
+
 def zip_info(name: str) -> zipfile.ZipInfo:
     info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
     info.compress_type = zipfile.ZIP_STORED
@@ -170,11 +215,8 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
         relative = item["path"]
         if not canonical_payload_path(relative):
             fail("unsafe payload path: " + relative)
-        source = (project / Path(*PurePosixPath(relative).parts)).resolve()
-        if not source.is_relative_to(project) or not source.is_file() or source.is_symlink():
-            fail("missing or unsafe payload file: " + relative)
-        data = source.read_bytes()
-        if len(data) > MAX_FILE or len(data) != item["size"]:
+        data = read_project_payload(project, relative)
+        if len(data) != item["size"]:
             fail("payload size mismatch or per-file limit exceeded: " + relative)
         if hashlib.sha256(data).hexdigest() != item["sha256"]:
             fail("payload SHA-256 mismatch: " + relative)
