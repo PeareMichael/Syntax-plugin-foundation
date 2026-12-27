@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:09:12Z",
+  "generatedAt": "2026-12-27T03:11:43Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "4635b28e07c8a4ed83a97b5cbb76011f819b5d55",
+  "sourceAndTestCommit": "ac79241f6ffeaeb64fa6d0e833fb7629bab40f07",
   "workflow": {
-    "runNumber": 267,
-    "runId": 52048609776,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048609776",
+    "runNumber": 270,
+    "runId": 52048880212,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048880212",
     "conclusion": "success",
     "tests": {
-      "passed": 138,
+      "passed": 140,
       "failed": 0,
       "skipped": 0
     }
@@ -63,7 +63,11 @@
     "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
     "semanticNegativeFixtures": {
       "invalid-ipv4-endpoint.json": "bf61f0d3a5743bb070cd6ea7bb3ee5b151d36a56",
-      "invalid-mac-address.json": "9664ce1fc0a27bca6151246539f3e1facfd5cdeb"
+      "invalid-mac-address.json": "9664ce1fc0a27bca6151246539f3e1facfd5cdeb",
+      "invalid-content-uri.json": "e37c8d61a5acd397114e7d3cfbc455e218f69a4a",
+      "invalid-ftp-url.json": "38442be0541ba0aaa4f4a26ce62d6e0a37a0e9c8",
+      "invalid-unc-path.json": "a41546dd730cb149cc64c4dd2f33f0c457de32a8",
+      "invalid-network-endpoint.json": "1ef8a61fb69caca172bc0e4b82900841e682cf1b"
     }
   },
   "packageProfileQualification": {
@@ -75,8 +79,24 @@
       "acceptedZipEntries": 64,
       "rejectedPayloadFiles": 62,
       "rejectedBeforeArchiveCreation": true,
-      "testPath": "tools/test/package-profile-boundaries.test.js"
+      "testPath": "tools/test/package-profile-boundaries.test.js",
+      "perFileSizeBytes": 5242880,
+      "acceptedPerFileBytes": 5242880,
+      "rejectedPerFileBytes": 5242881
     },
     "hostProfileAccepted": false
+  },
+  "publisherPrivacyQualification": {
+    "referenceModelOnly": true,
+    "rejectedBeforeProviderInvocation": [
+      "bare IPv4 endpoint",
+      "MAC hardware identifier",
+      "content URI scheme",
+      "FTP URI scheme",
+      "UNC path",
+      "named DNS endpoint with port"
+    ],
+    "realProviderCalled": false,
+    "credentialsUsed": false
   }
 }
