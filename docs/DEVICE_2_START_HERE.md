@@ -219,3 +219,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Generator now resolves the real output parent before enforcing repository containment; symlinked-parent escape regression passed.
 - PR #4 remains open, draft, unmerged and mergeable. Device 1 remains separate. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Manifest inventory consistency audit across generator, validator, package builder and archive inspector remains in progress.
+
+
+## Manifest inventory audit — special filesystem entry rejection — 27 December 2026
+
+- Cross-tool review confirmed existing rejection of duplicate paths, NFC/case-fold collisions, non-canonical/unsorted inventories, archive/inventory set mismatch, entry-point mismatch, and payload size/hash drift.
+- Found and repaired a validator gap: non-symlink special filesystem entries (for example FIFOs) inside `plugin/` were silently ignored by payload enumeration. `tools/validate_manifest.py` now fails closed with `E_PAYLOAD_SPECIAL_FILE`; `tools/test/manifest-cli.test.js` adds an untracked-FIFO regression.
+- Validator change commit `adee46b501dde90dc3bf65c758ed416ff9884f9d`, blob `821c6bbdb8ccf7d9e51595f30f4e461f21acbcb2`; final source/test head `570c269cfa6559610fcaae74d8c713ae2b8fa31d`, test blob `fd84f448c24a6e26bf5cf3edaa9e6b4454955df0`.
+- Exact-head CI is **pending/unverified**: no run appeared for this SHA in either push or pull_request lookup; workflow dispatch is configured but the connected GitHub tools expose no dispatch action. Do not treat the test as executed.
+- Remaining: complete inventory audit, generator/package race and symlink cases, archive inspector parity, universal-template adversarial conformance and SDK lifecycle fail-closed review.
+- Immutable pins and Device 1 separation unchanged. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
