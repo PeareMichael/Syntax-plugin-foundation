@@ -295,3 +295,14 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - Exact-head CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
 - D2-07 and D2-08 now explicitly reject single-character URI schemes (`x://`), single-slash file URIs (`file:/`), and their matching path disclosures. The Python semantic validator and simulated publisher both passed the added cases. The report privacy provenance now pins ten schema-valid semantic-negative fixture blobs.
 - This is plugin-side report/publisher validation only. No Device 1 host report generation, broker, provider or runtime is tested or accepted. Immutable contract pins and final host-profile blocker remain unchanged; PR #4 remains open/draft/unmerged.
+
+
+## Latest URI privacy / exact-head reconciliation — CI #301 — 27 December 2026
+
+- Latest source/test commit: \`da3bee3f188c778be40fa40b7e1222da2431dea9\`.
+- Exact-head CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- Semantic and simulated publisher privacy now cover single-character URI schemes and \`file:\` URIs, as well as HTTP(S), FTP/content URI, IPv4/IPv6, MAC, Windows/UNC paths and bounded DNS/internal endpoints. Publisher rejection occurs before provider invocation.
+- Latest live PR #4 head: \`814e399e371c582dca093d977a840aeadf648095\`, **OPEN / DRAFT / UNMERGED**. Compare from the tested source/test commit to this head shows seven documentation/provenance files only; no source, test, workflow, schema or package-tooling changes follow the tested commit.
+- D2-05 exact compressed archive acceptance/rejection, aggregate expanded-size, per-file size, payload count and ZIP-entry boundaries remain passing against immutable Device 2 \`0.2.0-draft\` only. D2-09 provenance now records the current privacy fixtures and publisher checks.
+- Matched readiness remains **NOT READY**. Device 1 coordination ledger still marks Device 2 consumer review PENDING; H-0003/H-0004 acknowledgement and owner acceptance remain outstanding. Final host package profile, accepted host APIs and executable host test route remain blocked.
+
