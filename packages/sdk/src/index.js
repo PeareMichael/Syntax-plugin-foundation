@@ -320,7 +320,21 @@ export function createPluginClient(transport, options = {}) {
     let processingId;
     let processingItem;
     try {
-    if (!isRecord(message) || message.protocol !== PROTOCOL) {
+    if (!isRecord(message)) {
+      reportViolation("invalid-envelope");
+      return;
+    }
+    if (message.protocol !== PROTOCOL) {
+      const mismatchedItem = message.type === "response" && typeof message.id === "string"
+        ? pending.get(message.id)
+        : undefined;
+      if (mismatchedItem) {
+        pending.delete(message.id);
+        mismatchedItem.reject(new SyntaxPluginError(
+          "INVALID_MESSAGE",
+          "The host response protocol is not supported."
+        ));
+      }
       reportViolation("invalid-envelope");
       return;
     }
