@@ -95,3 +95,12 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 - Evidence state: source/test/declaration/design files have been read back from the branch. Exact-head CI is **pending / not yet observed**; there are currently zero workflow runs and zero check runs for this SHA. Do not cite the previous 103-test run as validation of this new change.
 - Next: run exact-head full CI, inspect logs and test totals, repair any failures, then update this pointer with verified results.
 - PR #4 remains open, draft and unmerged. Do not merge or alter host-contract, signing, trust, APK, installation or release boundaries.
+
+
+### Documentation read-back after lifecycle snapshot work
+
+- Progress evidence update commit: `97104dca9c3b83d1912e9fe786dee497c014f3c0`.
+- Start Here evidence update commit: `9699dc38965e26b1d8fcd51a391f8dea13f1f4d7`.
+- Both documentation files were fetched again from the implementation branch and their lifecycle-snapshot evidence and CI-pending warnings were verified.
+- **Current branch HEAD is now the Start Here documentation commit** `9699dc38965e26b1d8fcd51a391f8dea13f1f4d7`. The latest code/test change remains source `3a8e94e13aa680aad6146830ebd723296910e4f4` plus regression test `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
+- No workflow dispatch capability is available in the connected GitHub actions for this session. The workflow file permits `workflow_dispatch`, but no dispatch was submitted. The new exact-head CI is therefore still pending, not failed and not passed. Run it from the repository Actions page using the SYNTAX Plugin Contract Conformance workflow, or after an authorised workflow trigger is available.
