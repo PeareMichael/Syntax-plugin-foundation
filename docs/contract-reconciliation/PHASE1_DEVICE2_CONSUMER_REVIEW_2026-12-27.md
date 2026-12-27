@@ -287,3 +287,11 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - D2-07/D2-08 privacy includes IPv4/IPv6, MAC, URI, Windows/UNC path, and bounded named DNS/internal endpoint rejection before simulated provider invocation. D2-09 package provenance records exact digests and CI #295.
 - D2-10 matched readiness remains **NOT READY**. Device 1 coordination ledger still records Device 2 consumer review as PENDING; H-0003/H-0004 acknowledgement and owner acceptance remain outstanding. Final host package profile, accepted host APIs and host test route remain blocked.
 
+
+
+## Latest URI privacy edge-case verification — CI #301 — 27 December 2026
+
+- Exact source/test head: `da3bee3f188c778be40fa40b7e1222da2431dea9`.
+- Exact-head CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- D2-07 and D2-08 now explicitly reject single-character URI schemes (`x://`), single-slash file URIs (`file:/`), and their matching path disclosures. The Python semantic validator and simulated publisher both passed the added cases. The report privacy provenance now pins ten schema-valid semantic-negative fixture blobs.
+- This is plugin-side report/publisher validation only. No Device 1 host report generation, broker, provider or runtime is tested or accepted. Immutable contract pins and final host-profile blocker remain unchanged; PR #4 remains open/draft/unmerged.
