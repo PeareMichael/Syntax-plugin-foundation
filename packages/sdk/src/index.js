@@ -453,7 +453,7 @@ export function createPluginClient(transport, options = {}) {
     }
   };
   const receive = message => {
-    if (disposed || ended || queueOverflowed) return;
+    if (queueOverflowed) return;
     if (processingMessages && incomingMessages.length >= MAX_QUEUED_MESSAGES) {
       failClosedOnQueueOverflow();
       return;
