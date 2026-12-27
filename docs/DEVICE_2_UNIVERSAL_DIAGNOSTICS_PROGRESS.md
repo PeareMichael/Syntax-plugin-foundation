@@ -373,3 +373,15 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Full handoff: `docs/handoffs/DEVICE2_MINIMAL_HOST_TEST_PLUGIN_HANDOFF_2026-12-27.md`.
 - Five-cycle interpretation is unchanged: Cycles 1, 2 and 4 verified complete; Cycle 3 local preparation complete but real host install remains blocked; Cycle 5 local hardening complete but host acceptance remains blocked. Device 2 Gate B is not declared complete.
 - Device 1 remains sole owner of production contract acceptance, host package profile, publisher trust/admission, consent, installation, runtime, capability enforcement and host report validation/storage. No Device 1 source or contract pin was changed. No signing, trust enrolment, installation, APK build/signing, merge, publication, deployment or release occurred.
+
+
+## Latest minimal-plugin requalification and exact-head CI — #320 — 27 December 2026
+
+- Exact source/test commit: `127016ba190742684eea7201a1e33263b61d26ea`.
+- Strengthened `tools/test/minimal-host-test.test.js` to explicitly label the test **SIMULATED / LOCAL ONLY** and provide spy methods for diagnostics, storage and network access. The test now proves the minimal plugin invokes exactly one bounded `presentPanel` call and invokes none of the other exposed methods.
+- The change triggered the full contract-conformance workflow through the `tools/test/**` path filter, confirming the path filter is active for minimal-plugin test changes.
+- Exact-head CI #320 [52188182558](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188182558): **SUCCESS**. Python contract/schema/semantic validation, Diagnostics report schema/privacy fixtures, independent Ajv, hostile ZIP generation, Commons Compress structural probe, deferred package/streaming validation and the complete `npm run verify:goal1` suite all passed.
+- The test-only package smoke remains deterministic and explicitly reports `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`. No package was installed or published.
+- Current branch/PR head at this checkpoint: `127016ba190742684eea7201a1e33263b61d26ea`; PR #4 remains open, draft and unmerged.
+- Minimal plugin local qualification is complete. Universal Diagnostics local/plugin-side verification remains complete under the existing exact-head CI #314 evidence and the full suite rerun #320. Compatibility handoff is updated separately below.
+- Gate B / matched readiness remains **NOT READY** until Device 1 and the owner accept one common immutable contract and package profile and provide the real host interfaces and executable test-install route. No real Android host test, signing, trust enrolment, installation, publication, merge or release is claimed.
