@@ -334,3 +334,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Test commit: `f1b5ed255f7a4b9983991d4f3b09cac918cef33d`; test file read-back blob: `fc3bae20bab65e35736d4e54e9d49b84e54763b2`.
 - Exact-head GitHub Actions run [#235 / 52044210243](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044210243) has started and was still **in progress** at the latest check. No test result is claimed yet.
 - This change adds adversarial coverage only; no production inspector, contract, SDK or host behaviour was changed. Preserve all existing pins and Device 1 ownership/approval boundaries.
+
+
+## Central ZIP extra-field test correction — CI #235 diagnosis / #236 pending — 27 December 2026
+
+- CI #235 / run `52044210243` failed only in the newly added adversarial test `inspector rejects malformed central ZIP extra-field lengths`; the other workflow steps before the Goal 1 suite passed.
+- Exact failure: the truncated-central-extra mutation caused the ZIP parser to reject the archive earlier with `E_PACKAGE: invalid ZIP archive: Bad magic number for central directory`. The test incorrectly required a narrower internal diagnostic string; this was an assertion over-specificity, not evidence that the malformed archive was accepted.
+- Corrected the test to assert the stable public contract: both malformed central-extra variants must be rejected with the package-inspection error prefix. No production code was changed.
+- Corrected test commit: `612153db22f067ab24b9763bf83e542635768f0e`; test-file blob read-back: `0aef42b443c2fad08f025681be3352eafd85bcb8`.
+- Exact-head CI #236 / run `52044310190`: **in progress** at latest check. Python contract checks and Diagnostics schema/privacy checks passed; Node setup and remaining steps had not completed. Do not claim the corrected suite passed until the workflow finishes.
+- Baselines and immutable contract pins remain unchanged. PR #4 remains draft/open/unmerged. No host integration, signing, trust enrolment, APK build/install, publication, deployment, merge or release.
