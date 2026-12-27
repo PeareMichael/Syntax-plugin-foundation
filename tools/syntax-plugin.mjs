@@ -99,7 +99,7 @@ async function create(args) {
   const description = option("--description", defaults.description);
   const publisherId = option("--publisher-id", "org.example.publisher");
   const publisherName = option("--publisher-name", "Example Publisher");
-  const output = path.resolve(option("--out", "./my-syntax-plugin"));
+  let output = path.resolve(option("--out", "./my-syntax-plugin"));
   const templateRoot = path.join(ROOT, "templates", template);
   const sourcePath = path.resolve(option("--entry-source", path.join(templateRoot, "plugin/main.js")));
   const capabilities = await resolveCapabilities(option("--capabilities-json", undefined),
