@@ -126,3 +126,12 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 - D2-10: five-cycle evidence remains audited; host lifecycle remains blocked and Goal 1 is not declared complete.
 - All artifacts remain test-only: placeholder signature, publisher trust NOT_EVALUATED, host test BLOCKED, `hostInstallable=false`.
 - No Device 1 source, host authority, immutable contract pin, PR state, signing, installation, APK, publication, deployment or release was changed.
+
+
+## Exact PR-head reconciliation and CI transient — 27 December 2026
+
+- Live PR #4 is OPEN / DRAFT / UNMERGED. Its head branch is `device-2/universal-plugin-foundation-2026-12-26`, exact PR head `d13636805350dc3b5cb51ca38f70c6061ad0208a`; base remains `device-2/diagnostics-test-prep`.
+- The tested source/test head is `a6ba5b1407476dd566ba263a507e022c94976a4c`; CI #260 [52047635657](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047635657) is SUCCESS, 135/135.
+- Comparing tested source/test head to current PR head shows six later files only: five documentation updates and the JSON artifact provenance record. No source, test, workflow, schema or package-tooling files changed after the tested head.
+- Earlier CI #257 [52047570579](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047570579) failed at the Commons Compress setup because Maven Central returned HTTP 429 while resolving `exec-maven-plugin:3.5.1`; it did not reach the structural probe. The subsequent CI #258 [52047572810](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047572810) passed the same structural stage and full suite (132/132), followed by CI #259 (133/133) and #260 (135/135). Treat #257 as transient dependency-rate-limit failure, not a source regression.
+- Current implementation branch tip/PR head `d13636805350dc3b5cb51ca38f70c6061ad0208a`; latest tested source/test commit `a6ba5b1407476dd566ba263a507e022c94976a4c`.
