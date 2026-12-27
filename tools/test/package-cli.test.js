@@ -92,7 +92,7 @@ async function mutateRawZip(source, destination, mode) {
       const extraLength = bytes.readUInt16LE(first + 28);
       const compressedSize = bytes.readUInt32LE(first + 18);
       insertion = first + 30 + nameLength + extraLength + compressedSize;
-      assert.ok(insertion < localOffsets[1]);
+      assert.equal(insertion, localOffsets[1]);
     }
     const shifted = Buffer.concat([bytes.subarray(0, insertion), gap, bytes.subarray(insertion)]);
     if (mode === "gap-between-local-entries") {
