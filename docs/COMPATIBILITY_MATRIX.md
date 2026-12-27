@@ -340,3 +340,11 @@ Re-audit after Device 1's newer PMS runtime work:
 - Added hostile Diagnostics acknowledgement Proxy/getter regression: malformed/throwing host response objects become fixed `INTERNAL_ERROR` and do not leak attacker-controlled text.
 - Diagnostics package digest remains `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`; placeholder signature, trust not evaluated, host test blocked, not host-installable.
 - Full five-cycle commit/run/count ledger: `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`.
+
+
+## Superseding Device 2 security hardening — CI #324
+
+- Exact source/test head `d219891493b09ff9068f0d19a05aff126292ba55`; exact-head CI #324 / `52189348526`: SUCCESS, **158 passed / 0 failed / 0 skipped**.
+- Diagnostics now catches hostile getters on both the caller-supplied options object and the injected SDK client's `presentDiagnosticsReport` property; no untrusted property access escapes as a rejected promise. New proxy/getter tests assert fixed `INTERNAL_ERROR` output and no secret leakage.
+- Latest Diagnostics package SHA-256 is `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance updated to this exact source/test commit and run. The previous `2da343...` digest belongs to the prior source version.
+- Device 1 PR #27 contract/method mismatch and integration HOLD are unchanged.
