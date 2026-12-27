@@ -87,3 +87,14 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Host runtime, real install, capability enforcement, host Diagnostics execution and physical-device acceptance remain **BLOCKED**. No APK, signing, trust enrolment, merge, external publication, deployment or release.
 
 **Next:** continue bounded host-independent SDK/template review under the master plan. Do not invent Device 1 host semantics or alter the immutable contract snapshot.
+
+
+## 27 December 2026 — hostile host-object containment
+
+- SDK inbound response processing now contains exceptions thrown by malformed host response objects, including hostile accessor/proxy behaviour. Affected pending requests are rejected with fixed `INVALID_MESSAGE` text; no untrusted exception text is exposed and pending requests are not stranded.
+- Regression test verifies callback non-throwing behaviour, safe rejection, zero outstanding requests and no secret leakage.
+- Source/test commits: `695e400eed00030f4cd688b0d6a921e1d959b92a`, `d5de6510d46a909e4756c2dcde8a91236ba410cf`, `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`.
+- Intermediate CI on `695e400...` failed because the try/catch closure was incomplete; corrected in `d5de651...`. The corrected implementation passed 97/97; final exact-head CI [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831) passed **98/98**.
+- Exact current source/test head: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`. Diagnostics package digest remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`, but is test-only, placeholder-signed, untrusted and not host-installable.
+- Contract review: `docs/DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md` contains the exact cross-device deltas; Phase 1 remains blocked pending owner acceptance of one common contract pin.
+- PR #4 remains open, draft and unmerged. No APK, signing, installation, trust enrolment, merge, publication, deployment or release.
