@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T03:21:42Z",
+  "generatedAt": "2026-12-27T03:25:07Z",
   "status": "NOT_READY",
   "scope": "Device 2 plugin-side evidence compared with Device 1 host baseline; not an acceptance or release record.",
   "device2": {
     "repository": "PeareMichael/Syntax-plugin-foundation",
     "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-    "sourceAndTestHead": "d1d30990e248a82a614bec565c248a7a45e9c884",
+    "sourceAndTestHead": "9a062b574ace33f7e144c4ef1da487fc620593ab",
     "pullRequest": 4,
     "pullRequestState": "OPEN",
     "pullRequestDraft": true,
     "pullRequestMerged": false,
     "latestCi": {
-      "runNumber": 288,
-      "runId": 52049953248,
+      "runNumber": 292,
+      "runId": 52050287817,
       "conclusion": "SUCCESS",
-      "passed": 142,
+      "passed": 143,
       "failed": 0,
       "skipped": 0,
-      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049953248"
+      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050287817"
     },
     "contractCandidate": "syntax.plugin-host@0.2.0-draft",
     "contractSourceCommit": "293baa3555d3292b93427fbc203b01d3415c805f",
@@ -33,7 +33,7 @@
     },
     "packageProfileBoundaries": {
       "status": "PASS_DRAFT_CANDIDATE_ONLY",
-      "evidence": "61 payload files/64 ZIP entries accepted; 62 payloads rejected; 5 MiB per file accepted and +1 byte rejected; 25 MiB expanded payload accepted and +1 byte rejected; compressed ZIP >25 MiB rejected at preflight. Immutable 0.2.0-draft candidate only."
+      "evidence": "61 payload files/64 ZIP entries accepted; 62 payloads rejected; 5 MiB per file accepted and +1 byte rejected; 25 MiB expanded payload accepted and +1 byte rejected; compressed archive exactly 25 MiB accepted and greater than 25 MiB rejected before ZIP parsing. Immutable 0.2.0-draft candidate only."
     },
     "diagnosticsPlugin": {
       "status": "PASS_PLUGIN_SIDE",
