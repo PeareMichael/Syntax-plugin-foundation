@@ -175,3 +175,11 @@ Device 2 continues bounded, host-independent template/SDK conformance and docume
 - Exact-head CI [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831): SUCCESS, **98 tests passed, 0 failed**; contract/schema/privacy checks, independent Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks passed.
 - Cross-device contract deltas and immutable blob pins are documented in [DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md). Phase 1 remains blocked pending owner acceptance; no contract snapshot or host API was changed.
 - Device 2 candidate remains plugin-side only. Real host admission, trust, consent, installation, runtime, diagnostics report generation/storage and physical-device acceptance remain Device 1 / owner gates. No APK build/install, signing, trust enrolment, merge, publication, deployment or release.
+
+
+## 11. Latest SDK API validation — 27 December 2026
+
+- Hardened `presentPanel` so `null` and `undefined` inputs are rejected asynchronously with fixed `INVALID_PARAMS` rather than throwing synchronously during parameter destructuring.
+- Added regression coverage for both invalid values and verified no transport dispatch or pending request is created.
+- Current tested source/test head: `b8f53aa953c26c10e36617028c460097fee76862`; exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841) passed **99/99 tests**.
+- The detailed Device 1/Device 2 contract delta matrix has been refreshed to this source/test head. Contract Phase 1 remains pending owner acceptance; no production contract migration or host API implementation is claimed.
