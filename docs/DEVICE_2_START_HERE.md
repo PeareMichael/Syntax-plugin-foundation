@@ -134,3 +134,19 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Both files were read back from the branch after writing.
 - **Validation boundary:** the GitHub Actions workflow cannot be manually dispatched with the available actions in this session; exact-head CI and test execution are therefore **PENDING / NOT VERIFIED**. Do not add this change to the passing 99-test count until the full Goal 1 workflow passes on the new head.
 - PR #4 remains open, draft and unmerged. No host contract migration, signing, trust enrollment, APK build, installation, publication or release was performed.
+
+
+## Type-safe lifecycle event contract — 27 December 2026
+
+- Continued the host-independent SDK review and closed the TypeScript precision gap previously noted in the lifecycle snapshot review.
+- Updated `packages/sdk/src/index.d.ts` so `PluginLifecycleEvent` is a discriminated union for all five contract lifecycle events: start, stop, permission changed, host state changed and update pending.
+- Event parameters are now event-specific and deeply readonly, including the start-event granted-capability array and its entries. The literal event discriminator enables exhaustive switch handling and safe narrowing without changing runtime protocol behaviour.
+- Added consumer compile-time assertions in `packages/sdk/test/type-consumer.ts` for all event variants, exhaustive narrowing, the host-state union and rejection of mutation of the readonly start-event capability list.
+- Declaration commit: `c70a7634a99fee626d5fc8d2ccf372ea138993bf`; type-consumer test commit / exact tested source-and-test head: `e569f8aab2bc7ff38c8927cfd8252292abc65d84`.
+- Both files were fetched back from the implementation branch after writing; their blob identities were confirmed.
+- Exact-head CI [run #193 / 52036196093](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52036196093): **SUCCESS** on `e569f8aab2bc7ff38c8927cfd8252292abc65d84`. SDK TypeScript typecheck passed; full Node suite **105 passed, 0 failed**; starter, package, Diagnostics, deterministic reproduction and compatibility-report smoke checks passed. Python contract/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP structural checks and deferred package/streaming checks also passed.
+- No repair was required. This validates Device 2 declaration/consumer compilation and local/plugin-side conformance only; it does not establish Device 1 host lifecycle behaviour or real Android execution.
+- PR #4 was read back after the update: head `e569f8aab2bc7ff38c8927cfd8252292abc65d84`, **open, draft and unmerged**.
+- Device 2 contract candidate and fixture pins remain unchanged. Contract reconciliation still requires owner acceptance; Device 1 host integration remains a separate blocked gate. Diagnostics package remains placeholder-signed, publisher trust not evaluated, host test blocked and `hostInstallable=false`.
+- No contract/schema/fixture migration, host adapter, signing, trust enrolment, APK build/install, merge, external publication, deployment or release was performed.
+- Next: continue bounded host-independent SDK/template conformance review, prioritising concrete capability-boundary and lifecycle regression cases. Do not invent host APIs or alter the immutable contract snapshot.
