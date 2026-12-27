@@ -162,7 +162,7 @@ The schema is supplemented by semantic checks for:
 - available update version being exposed only when the update is available and verified;
 - unique plugin IDs, per-plugin capability IDs and grouped error categories;
 - plugin count summaries being consistent with the installed inventory;
-- prohibited sensitive text (URLs, email addresses, bearer credentials, private-key markers and filesystem paths) being rejected from all report strings.
+- prohibited sensitive text (URLs, email addresses, bearer credentials, private-key markers, filesystem paths, bare IPv4 endpoints and MAC hardware identifiers) being rejected from all report strings.
 
 The valid overview/detailed and invalid privacy/consistency fixtures live in `docs/contracts/fixtures/diagnostics-report-v1/`. Both the Python Draft 2020-12 validator and independent Ajv validator must exercise the schema fixtures; the dedicated `tools/validate_diagnostics_report.py` runs semantic/privacy checks. Passing these local validators proves only the draft contract and fixtures, not a real Device 1 report generator or Android UI.
 
