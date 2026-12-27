@@ -113,3 +113,8 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 - Source-level review found no demonstrated runtime defect in the immutable lifecycle snapshot. A TypeScript precision follow-up (event-discriminated union and deeply readonly start-event capability list) is noted in the progress record.
 - Dispatch the workflow manually from [Actions](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/workflows/contract-conformance.yml) against the exact branch head, then verify checked-out SHA, all job steps and complete Goal 1 result before acceptance.
 - PR #4 remains open, draft and unmerged; Device 1 and all signing, installation, APK, publication, deployment and release boundaries remain unchanged.
+
+
+### Follow-up exact-head CI status — 27 December 2026
+
+Rechecked both push and pull-request workflow runs and combined commit status for the requested Device 2 head: none exist. The workflow supports manual dispatch and includes full Goal 1, but no dispatch action is available in this session and there is no existing run to rerun. Lifecycle snapshot source/test review found no demonstrated runtime defect. Exact-head CI remains **not run/not verified**; manually dispatch against the requested head and inspect all job/test evidence before claiming acceptance. Keep PR #4 open, draft and unmerged.
