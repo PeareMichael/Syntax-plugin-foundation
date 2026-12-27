@@ -248,3 +248,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - The Diagnostics package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable. No Device 1 runtime acceptance is inferred.
 - Documentation-only read-back head is separate from the exact tested source/test SHA. PR #4 remains open, draft and unmerged. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Continue remaining inventory and universal-template adversarial checks, plus lifecycle fail-closed review.
+
+
+## Package payload no-follow hardening — CI #213 — 27 December 2026
+
+- Repaired a package-builder TOCTOU risk: payload reads now traverse the project tree through directory descriptors with `O_NOFOLLOW`, verify the final opened descriptor is a regular file and enforce the per-file byte limit during the read. Unsupported platforms fail closed.
+- Regression test rejects both a final payload symlink and a symlinked parent directory.
+- Builder source commit `221c0fbe7e81ee89ffe2388af399ef7b0472810f`, blob `7bdfe70a9c80accb9b94b430ad4a64c91bd57027`; tested source/test head `83e8788638917ad2ced39e0dce5986accca65a35`, test blob `aa6e33fa09e94c2ed41216985bfbd240aa8bf4cb`.
+- [CI #213 / 52039703099](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52039703099) succeeded: all 27 workflow steps, **117 passed, 0 failed**. Both symlink-swap regression cases passed.
+- Archive-inspector reviewed parity checks remain intact; additional malformed-archive corpus coverage and universal template output-creation race review remain open. SDK lifecycle review continues; no new defect reproduced in this pass.
+- Device 1 remains separate. The local Diagnostics package is not signed/trusted/installable and no host/runtime acceptance is inferred. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
