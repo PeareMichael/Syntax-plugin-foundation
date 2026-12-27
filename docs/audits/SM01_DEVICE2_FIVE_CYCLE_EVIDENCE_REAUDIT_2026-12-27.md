@@ -100,3 +100,11 @@ No contract migration, host source edit, signing, trust enrolment, APK build/ins
 - Exact candidate-preparation workflow head `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`; CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS.
 - The script verifies equality of negative fixture inventories, preservation/addition of positive fixtures, exact Diagnostics-only capability/method additions, manifest/package resource-limit deltas, directory/data-descriptor profile changes and publisher-statement schema identity.
 - Output is explicitly `READ_ONLY_DRAFT_COMPATIBILITY_COMPARISON_NOT_ACCEPTANCE`. No host contract or candidate snapshot changed. This completes the automated comparison portion of D2-03 while owner contract acceptance remains pending.
+
+
+## D2-04 host-delivered timeout and late-response regression — CI #256
+
+- Added a plugin-side test for host-delivered `REQUEST_TIMEOUT`: the pending request rejects with the fixed safe message, untrusted host text/stack is not exposed, pending count returns to zero, and a later success response is rejected as `unknown-or-late-response`.
+- The test does not introduce an SDK-local deadline or decide host timeout ownership; it verifies the SDK response to a host-delivered timeout under the existing protocol.
+- Exact source/test head: `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; test file blob `009ef9123f6509af100cdf591ce494f169ed46a7`.
+- Exact-head CI [#256 / 52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): SUCCESS, **132 passed, 0 failed, 0 skipped**. Full contract/Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress, deferred package/streaming, full Goal 1 and package smoke steps passed.
