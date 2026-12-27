@@ -84,3 +84,11 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 - Candidate branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`, tested workflow head `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`.
 - Exact CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS; the new cross-repository comparison step passed against Device 1 baseline commit `0d3045c28aa98aa54447e26b4c11f8924f8a515a` and Device 2 candidate snapshot base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
 - The comparison is read-only and confirms the reviewed package/capability/fixture deltas; it does not accept or migrate the production contract.
+
+
+## D2-04 host-delivered timeout and late-response regression — CI #256
+
+- Added a plugin-side test for host-delivered `REQUEST_TIMEOUT`: the pending request rejects with the fixed safe message, untrusted host text/stack is not exposed, pending count returns to zero, and a later success response is rejected as `unknown-or-late-response`.
+- The test does not introduce an SDK-local deadline or decide host timeout ownership; it verifies the SDK response to a host-delivered timeout under the existing protocol.
+- Exact source/test head: `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; test file blob `009ef9123f6509af100cdf591ce494f169ed46a7`.
+- Exact-head CI [#256 / 52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): SUCCESS, **132 passed, 0 failed, 0 skipped**. Full contract/Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress, deferred package/streaming, full Goal 1 and package smoke steps passed.
