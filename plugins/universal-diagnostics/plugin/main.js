@@ -2,6 +2,7 @@ import { SyntaxPluginError, toSafeDiagnostic } from "@syntax/plugin-sdk";
 
 const DETAIL_LEVELS = new Set(["overview", "detailed"]);
 const REPORT_ID = /^[A-Za-z0-9._-]{1,64}$/;
+const clientsWithReportAttempt = new WeakSet();
 
 /**
  * Ask the SYNTAX host to present its own privacy-filtered diagnostics report.
@@ -33,6 +34,14 @@ export async function runUniversalDiagnostics(client, options = {}) {
       "The host-provided diagnostics client is unavailable."
     ));
   }
+
+  if (clientsWithReportAttempt.has(client)) {
+    return unavailable(new SyntaxPluginError(
+      "RESOURCE_LIMIT",
+      "Only one diagnostics report request is permitted per plugin launch."
+    ));
+  }
+  clientsWithReportAttempt.add(client);
 
   try {
     const response = await client.presentDiagnosticsReport(detailLevel);
