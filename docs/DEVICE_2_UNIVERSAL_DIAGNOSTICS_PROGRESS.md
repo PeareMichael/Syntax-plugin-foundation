@@ -1,0 +1,52 @@
+# SYNTAX Universal Diagnostics — Device 2 progress checkpoint
+
+**Status:** DEVICE 2 PLUGIN-SIDE CANDIDATE VERIFIED; SYNTAX HOST TEST BLOCKED  
+**Repository:** `PeareMichael/Syntax-plugin-foundation`  
+**Task branch:** `device-2/diagnostics-test-prep`  
+**Verified source/test/tooling commit:** `fd6046f8bc61c5bd690c96117f9f627fb7547edb`  
+**Documentation refresh:** 26 December 2026; branch head before this refresh `0187d9d6af8af0a13b252d3850e4d2be203ae1b9`  
+**Full verification:** [GitHub Actions run 52001716871](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52001716871) — SUCCESS
+
+## Candidate identity and immutable contract
+
+- Plugin: `org.example.syntax.universal-diagnostics` v`0.1.0` (development placeholder).
+- Publisher: `org.example.syntax.development` (placeholder; not enrolled or trusted).
+- Requested capability: `diagnostics.report.present` v1 only.
+- Contract source pin: `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`.
+- Contract: `syntax.plugin-host 0.2.0-draft`; protocol `syntax.plugin/1`; host API `1.1.0`.
+- Fixture blob: `6cd090451842b570551f11acedbfa0e1605712de`.
+
+## Completed and verified
+
+- [x] Plugin candidate is dependency-injected through the existing SDK client; no host bootstrap, transport or runtime was invented.
+- [x] Requests only the default-deny diagnostics capability and accepts only an opaque report ID plus accepted acknowledgement.
+- [x] Nine candidate tests pass and are explicitly labelled **SIMULATED / LOCAL ONLY**.
+- [x] Manifest validates against pinned Draft 2020-12 schema and semantic capability/API/runtime/inventory rules.
+- [x] Payload inventory size and SHA-256 match the manifest.
+- [x] Full `npm run verify:goal1` completed successfully on exact source/test/tooling commit `fd6046f8bc61c5bd690c96117f9f627fb7547edb`.
+- [x] Full SDK/CLI/package/example/handoff suite: **68 passed, 0 failed, 0 skipped**.
+- [x] Python Draft 2020-12 and semantic checks, independent Ajv validation/fixtures, hostile ZIP generation and structural probes, starter and Foundation Demo smoke checks passed.
+- [x] Diagnostics test-only packaging smoke passed: validate → package with explicit placeholder-signature option → inspect → blocked compatibility report → byte-for-byte deterministic rebuild.
+- [x] Test-only package SHA-256: `29e442ae0d50998cc2ce74aa6f90ec1fac45d21a275522a3d5c8e884f7362c5e`.
+- [x] CI output explicitly recorded `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
+- [x] Transient test package was removed after CI; no package artifact was installed or published.
+
+## Host integration — still blocked
+
+- [ ] Accepted compatible Device 1 contract pin and reviewed host handoff.
+- [ ] Production Android runtime composition root and plugin entrypoint wired into the host.
+- [ ] Concrete host bridge, session/correlation and timeout/cancellation semantics.
+- [ ] Host-owned capability grant/denial/revocation and lifecycle enforcement.
+- [ ] Production package admission, publisher trust and explicit consent path.
+- [ ] Host diagnostics UI and privacy-filtered report presentation.
+- [ ] Controlled executable test-install route and actual install → start → interact → diagnose → stop → remove evidence.
+
+Device 1's experimental runtime branch `work/syntax-android-plugin-runtime-isolation-v0.1` at `719b7a63dee753a28fc62eedc24fbc1372286c9a` is not an accepted production host API. Its CI run `52000650391` passed JVM tests and compiled instrumentation sources only; no emulator or physical-device execution occurred. Its own review records unwired production composition, missing package-source/consent integration, alpha JavaScriptEngine dependency and outstanding device/resource/hostile-script validation.
+
+Device 1 contract reconciliation branch `device-1/plugin-contract-reconciliation-2026-12-26` at `7edd3331473f76f55c4aa02b848b81b4951a19e8` remains a proposal retaining host contract `0.1.0-draft` / API `1.0.0`; Device 2 remains pinned to `0.2.0-draft` / API `1.1.0`. Draft PR [#20](https://github.com/PeareMichael/Syntax/pull/20) remains open, unmerged and unaccepted.
+
+**Decision:** No adapter or host-backed tests are implemented until Device 1 supplies the accepted compatible API and real executable host-test path. Fake-transport tests remain SDK/plugin-local evidence only. Signing, publisher enrolment, installation, merge, publication, deployment and release were not performed or authorised.
+
+## Next action
+
+Continue bounded, host-independent SDK/plugin quality review only where a concrete defect is evidenced. Otherwise preserve this verified candidate and wait for the Device 1 handoff; do not invent V0.8 scope or a host API.

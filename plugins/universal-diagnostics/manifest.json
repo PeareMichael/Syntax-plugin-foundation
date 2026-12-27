@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 1,
+  "id": "org.example.syntax.universal-diagnostics",
+  "version": "0.1.0",
+  "name": "SYNTAX Universal Diagnostics",
+  "description": "User-initiated host-presented diagnostics request; local development candidate only.",
+  "publisher": {
+    "id": "org.example.syntax.development",
+    "displayName": "SYNTAX Development Placeholder"
+  },
+  "entry": "plugin/main.js",
+  "runtime": {
+    "name": "syntax-js-sandbox",
+    "version": "1"
+  },
+  "hostApi": {
+    "minimum": "1.1.0",
+    "maximumExclusive": "2.0.0"
+  },
+  "requestedCapabilities": [
+    {
+      "id": "diagnostics.report.present",
+      "version": 1,
+      "reason": "Request the host to present its own privacy-filtered diagnostics report after an explicit user action."
+    }
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "plugin/main.js",
+      "size": 2243,
+      "sha256": "33a7cbcf926b96df98fd47edb4ff3c70414651a591415972b5cac1a42911e9cd"
+    }
+  ],
+  "dataSchemaVersion": 1
+}
