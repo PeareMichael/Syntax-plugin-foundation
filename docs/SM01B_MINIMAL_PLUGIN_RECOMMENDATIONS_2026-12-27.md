@@ -24,3 +24,10 @@
 ## Explicit boundaries
 
 No host API, transport, runtime, trust, consent, installer or lifecycle authority is inferred. No production contract or immutable fixture is changed. Package generation remains local/test-only with placeholder signature, untrusted publisher and `hostInstallable=false`. Device 1 retains all real host and Android acceptance ownership. PR #4 remains draft/open/unmerged.
+
+
+## Live recheck and recommendation disposition — 27 December 2026
+
+A concurrent branch update was visible during the post-baseline recheck: the live workflow now includes `plugins/**` and `tools/smoke-minimal-host-test.mjs`. Therefore D2-SM01B-01's original omission finding is no longer treated as an outstanding defect. Its remaining acceptance condition is to verify that the relevant workflow actually triggers on a plugin-source/test change and passes at that exact commit. The workflow still needs the dedicated Universal Diagnostics smoke path listed explicitly because it is independently invoked by `npm test`.
+
+The live branch head advanced to this documentation commit while the audit was in progress; no source changes are inferred from that movement. Exact-head CI is still required after the planned minimal-plugin test and smoke-filter changes.
