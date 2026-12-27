@@ -58,6 +58,12 @@ def semantic_errors(report: dict) -> list[str]:
     severity_total = sum(summary["severityCounts"].values())
     if severity_total != summary["recentCount"]:
         errors.append("severityCounts must sum to recentCount")
+    observed_severity_counts = {
+        severity: sum(1 for item in recent if item["severity"] == severity)
+        for severity in ("info", "warning", "error")
+    }
+    if summary["severityCounts"] != observed_severity_counts:
+        errors.append("severityCounts must exactly match the severities in recentErrors")
 
     runtime_counts = report["sections"]["pluginRuntime"]["counts"]
     if runtime_counts["installed"] < len(report["plugins"]):
@@ -116,7 +122,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
