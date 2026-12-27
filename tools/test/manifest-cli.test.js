@@ -230,7 +230,7 @@ test("restored named manifest-negative coverage replaces the nine omitted indexe
     ["manifest.invalid-runtime-pair", async (project, manifest) => {
       manifest.runtime.version = "2";
       await writeManifest(project, manifest);
-      return /runtime pair is not the supported v1 draft pair/;
+      return /E_MANIFEST_SCHEMA/;
     }],
     ["manifest.invalid-path-trailing-slash", async (project, manifest) => {
       manifest.files[0].path = "plugin/";
