@@ -183,3 +183,48 @@ Device 2 continues bounded, host-independent template/SDK conformance and docume
 - Added regression coverage for both invalid values and verified no transport dispatch or pending request is created.
 - Current tested source/test head: `b8f53aa953c26c10e36617028c460097fee76862`; exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841) passed **99/99 tests**.
 - The detailed Device 1/Device 2 contract delta matrix has been refreshed to this source/test head. Contract Phase 1 remains pending owner acceptance; no production contract migration or host API implementation is claimed.
+
+
+## 12. SM-01 current Device 2 integration handoff — 27 December 2026
+
+**Current Device 2 source/test head:** `4ffd47e551cea14f2bad30868d341bb84ca78085`  
+**PR #4:** OPEN / DRAFT / UNMERGED.  
+**Exact-head CI:** [run 52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654) — SUCCESS; **131 passed, 0 failed, 0 skipped**.
+
+### Plugin-side artifacts prepared for future host testing
+
+| Artifact | Identity | SHA-256 | Trust / host status |
+|---|---|---|---|
+| Foundation Demo | `org.example.syntax.foundation-demo` v`0.1.0` | `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` | Test package; not signed/trusted/installable |
+| Universal Diagnostics | `org.example.syntax.universal-diagnostics` v`0.1.0` | `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656` | Placeholder signature; trust NOT_EVALUATED; host test BLOCKED; `hostInstallable=false` |
+
+Diagnostics declares only `diagnostics.report.present@1`. It requests a host-generated privacy-filtered report and receives only an opaque report ID plus accepted status. Report contents remain host-side.
+
+### Exact host-side facts still required
+
+Device 1 must provide accepted source/API references for:
+1. runtime engine/version, plugin module entrypoint and bootstrap/teardown;
+2. actual host bridge and transport API mapping to `send(message)` / `subscribe(listener)` or a documented alternative;
+3. request/session correlation, maximum outstanding requests, host deadlines, cancellation and late-response handling;
+4. lifecycle event order, stop/restart/crash/update behaviour and grant/revocation delivery;
+5. host package admission, publisher trust, user consent and controlled test-install route;
+6. host-generated Diagnostics report source, validation, privacy filtering, storage and native presentation;
+7. exact host build/runtime test command and evidence.
+
+No Device 2 adapter is implemented against the proposed transport until Device 1 confirms the actual interface and the production contract is accepted.
+
+### Phase 1 contract review
+
+- Device 2 consumer review H-0003 is published at `docs/contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md` in the canonical coordination branch. Device 1 acknowledgement and owner contract acceptance remain pending.
+- Nine omitted candidate negative manifest vectors have been restored on separate branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`, exact head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`; CI #252 passed 91 Python checks and all package/structural checks.
+- Immutable candidate snapshot `contract/0.2.0-draft-snapshot` remains unchanged at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`. The candidate-preparation branch is not a production pin or migration.
+
+### Latest SDK lifecycle regression
+
+The SDK already returns a no-op unsubscribe function after session termination. Added explicit regression coverage for registration after both `lifecycle.stop` and `dispose()`. Exact-head CI #253 passed 131/131. This does not define host timeout or cancellation policy.
+
+### Host test acceptance remains blocked
+
+All real-host steps in §5 remain BLOCKED until Device 1 supplies the actual host path and runs the exact package through admission/consent → install → start → interact → Diagnostics → stop → remove. Fake transport, schema validation, local package inspection and CI do not substitute for this evidence.
+
+No signing, publisher enrolment, APK build/install, production host adapter, contract migration, merge, publication, deployment or release was performed.
