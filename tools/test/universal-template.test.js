@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
+import { access, mkdtemp, readFile, rename, rm, symlink, writeFile, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -269,6 +269,69 @@ test("LOCAL GENERATOR: symlinked output parents cannot redirect writes into the 
     assert.match(result.stderr, /Refusing to write generated projects inside or above the repository/);
     await assert.rejects(access(output));
   } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+});
+
+test("LOCAL GENERATOR: swapping a checked symlink parent cannot redirect output into the repository", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "syntax-generator-parent-swap-"));
+  const safeParent = path.join(temporary, "safe-parent");
+  const alias = path.join(temporary, "output-parent");
+  const oldAlias = path.join(temporary, "output-parent-original");
+  const outputName = ".syntax-generator-parent-swap-" + process.pid;
+  const output = path.join(alias, outputName);
+  const safeOutput = path.join(safeParent, outputName);
+  const repositoryOutput = path.join(ROOT, outputName);
+  const marker = path.join(temporary, "checked");
+  const release = path.join(temporary, "release");
+  let child;
+  try {
+    await mkdir(safeParent);
+    await symlink(safeParent, alias, "dir");
+    child = spawn(process.execPath, [CLI, "create", "--template", "universal", "--out", output], {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        SYNTAX_TEST_OUTPUT_CHECK_MARKER: marker,
+        SYNTAX_TEST_OUTPUT_CHECK_RELEASE: release
+      },
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", chunk => { stdout += chunk; });
+    child.stderr.setEncoding("utf8").on("data", chunk => { stderr += chunk; });
+    const exited = new Promise(resolve => child.once("close", (code, signal) => resolve({ code, signal })));
+
+    let ready = false;
+    for (let attempt = 0; attempt < 500; attempt += 1) {
+      try {
+        await access(marker);
+        ready = true;
+        break;
+      } catch {
+        const status = await Promise.race([
+          exited.then(value => ({ exited: value })),
+          new Promise(resolve => setTimeout(() => resolve(null), 10))
+        ]);
+        if (status?.exited) throw new Error("generator exited before the race window: " + JSON.stringify(status.exited) + " " + stderr);
+      }
+    }
+    assert.equal(ready, true, "generator did not reach the post-validation race window");
+
+    await rename(alias, oldAlias);
+    await symlink(ROOT, alias, "dir");
+    await writeFile(release, "continue");
+    const status = await exited;
+    assert.equal(status.code, 0, stderr || stdout);
+    await access(path.join(safeOutput, "manifest.json"));
+    await assert.rejects(access(repositoryOutput));
+  } finally {
+    if (child && child.exitCode === null) {
+      child.kill("SIGKILL");
+      await new Promise(resolve => child.once("close", resolve));
+    }
+    await rm(repositoryOutput, { recursive: true, force: true });
     await rm(temporary, { recursive: true, force: true });
   }
 });
