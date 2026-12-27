@@ -113,7 +113,7 @@ test("draft package profile accepts a 5 MiB payload and rejects 5 MiB plus one b
 
 test("draft package inspector accepts exactly 25 MiB expanded payload and rejects 25 MiB plus one byte", async t => {
   const { temp, project } = await createProject(t);
-  const script = String.raw\`
+  const script = String.raw`
 import hashlib, json, os, random, stat, sys, zipfile
 from pathlib import Path
 import rfc8785
@@ -159,7 +159,7 @@ if mode == "over":
     payloads[name] = data
 
 manifest["files"].sort(key=lambda item: item["path"].encode("ascii"))
-manifest_raw = (json.dumps(manifest, indent=2) + "\\n").encode("utf-8")
+manifest_raw = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
 manifest_path.write_bytes(manifest_raw)
 statement = {
     "format": package_plugin.PUBLISHER_FORMAT,
@@ -189,7 +189,7 @@ with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compressleve
         info.flag_bits = 0
         archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
 print(output.stat().st_size)
-\`;
+`;
   const python = process.env.PYTHON ?? "python3";
   const exactPath = path.join(temp, "expanded-exact-limit.zip");
   const exactBuild = spawnSync(python, ["-c", script, ROOT, project, exactPath, "exact"], {
