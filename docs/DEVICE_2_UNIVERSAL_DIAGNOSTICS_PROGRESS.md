@@ -188,3 +188,16 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Type declaration remains intentionally broad: `PluginLifecycleEvent.event: string` and `params: Readonly<Record<string, unknown>>`. A discriminated union keyed to the five supported lifecycle event names and their readonly parameter shapes would improve compile-time correctness; this is type precision, not a demonstrated runtime failure. Defer as a separately tested API change.
 - CI blocker unchanged: workflow supports `workflow_dispatch`, includes all contract/schema/hostile-ZIP/package checks and complete Goal 1 suite, but connected GitHub actions have no dispatch operation and no run exists to rerun. **Exact-head CI is NOT RUN / NOT VERIFIED.** Manual dispatch against the implementation branch is still required; inspect the run's checked-out SHA, all steps, and Goal 1 totals before acceptance.
 - No Device 1 files, host contracts, trust roots, signing, APK build/installation, merge, publication, deployment or release changed.
+
+
+## 27 December 2026 — Phase 1 contract review and candidate fixture restoration
+
+- Recovered the controlling Device 1 master plan and parallel plan. Device 2 remains active under SM-01 matched readiness; maintenance-only is superseded.
+- Completed Device 2 consumer review of Device 1 matrix: `docs/contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md` (canonical coordination branch H-0003). The 0.1.0 host baseline and 0.2.0 candidate remain draft and unpromoted; owner acceptance is pending.
+- Restored one schema-negative and eight semantic-negative manifest fixtures on separate candidate-preparation branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`.
+- Exact candidate branch head: `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`; fixture-set blob `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`; Python validator blob `7f84454dba4cb74fe2e49e3d300fc9b42692816e`; Ajv validator blob `efa22bc11ebef685c88943187c4d4699ecb3a470`.
+- Exact candidate CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS. Python Draft 2020-12/semantic validator **91 checks passed**; all nine restored vectors triggered their intended rejection rules; independent Ajv and fixture-index parity passed; 44-case hostile ZIP generation, Commons Compress structural probe and deferred package/streaming checks passed.
+- The incompatible-host fixture uses minimum API 1.2.0; the exclusive-upper-bound fixture uses maximumExclusive 1.1.0, exactly equal to candidate host API, so both are valid-schema semantic negatives for API 1.1.0.
+- Immutable candidate snapshot remains at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`; no production pin, host code or protocol behaviour changed.
+- The separate implementation-branch CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2, passed the full Goal 1 suite **130/130** on source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
+- Host tests, package trust, admission, consent, installation, runtime, host report storage and physical-device acceptance remain blocked/not run. PR #4 remains open/draft/unmerged.
