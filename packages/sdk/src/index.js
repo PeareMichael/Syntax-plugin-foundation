@@ -490,6 +490,9 @@ export function createPluginClient(transport, options = {}) {
     },
     onLifecycle(listener) {
       if (typeof listener !== "function") throw new TypeError("listener must be a function");
+      // A stopped or disposed client cannot deliver another lifecycle event. Do not retain
+      // callbacks registered after that boundary.
+      if (disposed || ended) return () => false;
       lifecycleListeners.add(listener);
       return () => lifecycleListeners.delete(listener);
     },
