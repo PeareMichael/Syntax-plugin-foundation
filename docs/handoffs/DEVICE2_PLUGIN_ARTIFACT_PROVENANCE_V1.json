@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 1,
+  "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
+  "generatedAt": "2026-12-27T03:00:07Z",
+  "repository": "PeareMichael/Syntax-plugin-foundation",
+  "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
+  "sourceAndTestCommit": "a6ba5b1407476dd566ba263a507e022c94976a4c",
+  "workflow": {
+    "runNumber": 260,
+    "runId": 52047635657,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047635657",
+    "conclusion": "success",
+    "tests": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "contract": {
+    "id": "syntax.plugin-host",
+    "version": "0.2.0-draft",
+    "sourceRepository": "PeareMichael/Syntax",
+    "sourceCommit": "293baa3555d3292b93427fbc203b01d3415c805f",
+    "hostApi": "1.1.0",
+    "fixtureSetGitBlob": "6cd090451842b570551f11acedbfa0e1605712de",
+    "ownerAccepted": false,
+    "productionPinned": false
+  },
+  "artifacts": [
+    {
+      "id": "org.example.syntax.foundation-demo",
+      "version": "0.1.0",
+      "kind": "generic-reference-test-package",
+      "sha256": "df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b",
+      "reproducible": "verified-in-CI",
+      "signature": "TEST_PLACEHOLDER_NOT_A_SIGNATURE",
+      "publisherTrust": "NOT_EVALUATED",
+      "hostTest": "BLOCKED",
+      "hostInstallable": false
+    },
+    {
+      "id": "org.example.syntax.universal-diagnostics",
+      "version": "0.1.0",
+      "kind": "diagnostics-reference-test-package",
+      "capabilities": [
+        "diagnostics.report.present@1"
+      ],
+      "sha256": "2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da",
+      "reproducible": "verified-byte-for-byte-across-separate-output-directories-in-CI",
+      "signature": "TEST_PLACEHOLDER_NOT_A_SIGNATURE",
+      "publisherTrust": "NOT_EVALUATED",
+      "hostTest": "BLOCKED",
+      "hostInstallable": false
+    }
+  ],
+  "limitations": [
+    "Package bytes were generated transiently by CI; this provenance record preserves their exact digests, not downloadable package files.",
+    "The contract is a draft candidate and has not been accepted by the owner or promoted to a production pin.",
+    "The final Device 1 package profile is not accepted; package tooling is qualified only against the immutable Device 2 draft snapshot.",
+    "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed."
+  ]
+}
