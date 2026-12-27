@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -255,4 +255,20 @@ test("LOCAL GENERATOR: output paths inside or above the repository are rejected"
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Refusing to write generated projects inside or above the repository/);
   await assert.rejects(access(project));
+});
+
+
+test("LOCAL GENERATOR: symlinked output parents cannot redirect writes into the repository", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "syntax-generator-symlink-boundary-"));
+  const alias = path.join(temporary, "repository-alias");
+  const output = path.join(alias, ".syntax-generator-symlink-escape-" + process.pid);
+  try {
+    await symlink(ROOT, alias, "dir");
+    const result = run(["create", "--template", "universal", "--out", output]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Refusing to write generated projects inside or above the repository/);
+    await assert.rejects(access(output));
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
 });
