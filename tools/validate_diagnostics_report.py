@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "docs/contracts/diagnostics-report-v1.schema.json"
 FIXTURES = ROOT / "docs/contracts/fixtures/diagnostics-report-v1"
-IPV6_CANDIDATE = re.compile(r"(?<![\\w.])\\[?([0-9A-Fa-f:.]{2,})\\]?(?![\\w.])")
+IPV6_CANDIDATE = re.compile(r"(?<![\w.])\[?([0-9A-Fa-f:.]{2,})\]?(?![\w.])")
 SENSITIVE_TEXT = re.compile(
     r"https?://|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|"
     r"\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
