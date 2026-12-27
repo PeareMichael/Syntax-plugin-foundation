@@ -258,3 +258,12 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - D2-05 now includes compressed archive, aggregate expanded payload, per-file size, payload count and ZIP-entry boundaries, all against the immutable Device 2 \`0.2.0-draft\` candidate only. D2-07/D2-08 privacy includes IPv6 and internal DNS endpoint handling; D2-09 provenance is updated to CI #288.
 - Matched readiness remains **NOT READY**. Device 1's canonical ledger still records the Device 2 consumer review as PENDING; H-0003/H-0004 acknowledgement and explicit owner acceptance remain outstanding. Final host profile, accepted host APIs and host test route remain blocked.
 
+
+
+## Exact compressed-package ceiling qualified — CI #292 — 27 December 2026
+
+- Latest source/test head: `9a062b574ace33f7e144c4ef1da487fc620593ab`.
+- Exact-head CI #292 [52050287817](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050287817): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- D2-05 now proves both sides of the compressed package limit: an archive exactly 25 MiB is accepted, while an archive greater than 25 MiB is rejected before ZIP parsing. The same suite still passes exact 25 MiB expanded-payload acceptance and +1-byte rejection, per-file and file-count boundaries.
+- CI #290 failed because the new exact-size fixture emitted invalid strict JSON; the fixture now emits the exact manifest bytes without an unnecessary trailing escape sequence. CI #292 verifies the corrected test. The failed attempt remains visible in history.
+- The tested package profile remains immutable Device 2 `0.2.0-draft` only. No final host profile or Device 1 acceptance is claimed; PR #4 remains open/draft/unmerged.
