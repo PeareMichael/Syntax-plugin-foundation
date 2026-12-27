@@ -238,3 +238,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Source commit `e01c851599bf67c16f0e6877be04f1e7753743e7`, blob `38900662b6e8488819d0ec60440fab8d60070a90`; test commit `2581dfd5eb7c1fdada115e8d3c18733428deb17f`, blob `1f9ea4faba84f2cc26ce2357a28d1dfa6fd1b139`.
 - Exact-head CI and regression execution remain pending/unverified; no workflow run was available for the earlier head and no workflow-dispatch action is exposed by the connected GitHub tools.
 - Continue inventory consistency, universal-template adversarial and lifecycle fail-closed review after exact-head CI is available. Device 1 and all approval boundaries remain unchanged.
+
+
+## Exact-head CI #211 — 27 December 2026
+
+- Tested source/test head `2581dfd5eb7c1fdada115e8d3c18733428deb17f`; [CI #211 / 52038996705](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52038996705) **SUCCESS**, all 27 workflow steps passed.
+- Goal 1 Node suite: **116 passed, 0 failed**. New FIFO/special-file validator regression and mismatched-protocol SDK pending-request cleanup regression both passed.
+- Python contract/semantic, Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress structural, deferred package/streaming, SDK TypeScript and starter/package/Diagnostics/compatibility smoke checks passed.
+- The Diagnostics package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable. No Device 1 runtime acceptance is inferred.
+- Documentation-only read-back head is separate from the exact tested source/test SHA. PR #4 remains open, draft and unmerged. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Continue remaining inventory and universal-template adversarial checks, plus lifecycle fail-closed review.
