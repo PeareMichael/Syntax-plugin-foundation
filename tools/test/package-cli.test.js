@@ -83,11 +83,16 @@ async function mutateRawZip(source, destination, mode) {
     else if (mode === "local-compression") bytes.writeUInt16LE(99, local + 8);
     else if (mode === "local-crc") bytes.writeUInt32LE(0x12345678, local + 14);
     else if (mode === "local-name") bytes[local + 30] ^= 0x01;
-    else if (mode === "local-extra-truncated") bytes.writeUInt16LE(1, local + 28);
-    else if (mode === "local-extra-length") {
-      bytes.writeUInt16LE(4, local + 28);
-      bytes.writeUInt16LE(0xcafe, local + 30);
-      bytes.writeUInt16LE(0xffff, local + 32);
+    else if (mode === "local-extra-truncated" || mode === "local-extra-length") {
+      const nameLength = bytes.readUInt16LE(local + 26);
+      const extra = local + 30 + nameLength;
+      if (mode === "local-extra-truncated") {
+        bytes.writeUInt16LE(1, local + 28);
+      } else {
+        bytes.writeUInt16LE(4, local + 28);
+        bytes.writeUInt16LE(0xcafe, extra);
+        bytes.writeUInt16LE(0xffff, extra + 2);
+      }
     }
   } else if (mode === "overlapping-local-entries") {
     const centralSignature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
