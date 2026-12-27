@@ -1,5 +1,6 @@
 const PROTOCOL = "syntax.plugin/1";
 const MAX_PENDING = 16;
+const MAX_QUEUED_MESSAGES = 64;
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 const SEMVER_PATTERN = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const ERROR_CODES = new Set([
@@ -426,7 +427,37 @@ export function createPluginClient(transport, options = {}) {
   // observed the current event so callbacks cannot see lifecycle order inverted.
   const incomingMessages = [];
   let processingMessages = false;
+  let queueOverflowed = false;
+  let unsubscribe;
+  const failClosedOnQueueOverflow = () => {
+    if (queueOverflowed) return;
+    queueOverflowed = true;
+    incomingMessages.length = 0;
+    active = false;
+    ended = true;
+    grants.clear();
+    rejectPending(null, new SyntaxPluginError(
+      "RESOURCE_LIMIT",
+      "The inbound host message queue exceeded its limit."
+    ));
+    lifecycleListeners.clear();
+    reportViolation("inbound-message-queue-overflow");
+    if (typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
+  };
   const receive = message => {
+    if (disposed || ended || queueOverflowed) return;
+    if (processingMessages && incomingMessages.length >= MAX_QUEUED_MESSAGES) {
+      failClosedOnQueueOverflow();
+      return;
+    }
     incomingMessages.push(message);
     if (processingMessages) return;
     processingMessages = true;
@@ -437,9 +468,19 @@ export function createPluginClient(transport, options = {}) {
     }
   };
 
-  let unsubscribe;
   try {
     unsubscribe = subscribeTransport.call(transport, receive);
+    // A transport may synchronously re-enter receive() during subscription.
+    // If that exhausted the bounded queue before subscribe returned, detach now.
+    if (ended && typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
   } catch (error) {
     throw new TypeError("transport subscription failed.");
   }
