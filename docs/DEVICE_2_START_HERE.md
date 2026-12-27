@@ -336,11 +336,20 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - This change adds adversarial coverage only; no production inspector, contract, SDK or host behaviour was changed. Preserve all existing pins and Device 1 ownership/approval boundaries.
 
 
-## Central ZIP extra-field test correction — CI #235 diagnosis / #236 pending — 27 December 2026
+## Central ZIP extra-field test correction — CI #235 / #236 closeout — 27 December 2026
 
-- CI #235 / run `52044210243` failed only in the newly added adversarial test `inspector rejects malformed central ZIP extra-field lengths`; the other workflow steps before the Goal 1 suite passed.
-- Exact failure: the truncated-central-extra mutation caused the ZIP parser to reject the archive earlier with `E_PACKAGE: invalid ZIP archive: Bad magic number for central directory`. The test incorrectly required a narrower internal diagnostic string; this was an assertion over-specificity, not evidence that the malformed archive was accepted.
-- Corrected the test to assert the stable public contract: both malformed central-extra variants must be rejected with the package-inspection error prefix. No production code was changed.
-- Corrected test commit: `612153db22f067ab24b9763bf83e542635768f0e`; test-file blob read-back: `0aef42b443c2fad08f025681be3352eafd85bcb8`.
-- Exact-head CI #236 / run `52044310190`: **in progress** at latest check. Python contract checks and Diagnostics schema/privacy checks passed; Node setup and remaining steps had not completed. Do not claim the corrected suite passed until the workflow finishes.
-- Baselines and immutable contract pins remain unchanged. PR #4 remains draft/open/unmerged. No host integration, signing, trust enrolment, APK build/install, publication, deployment, merge or release.
+- CI #235 / run `52044210243` failed only because the new malformed-central-extra test expected a narrower internal parser message than the stable public package error. The malformed archive was rejected; this was an assertion over-specificity, not an acceptance defect.
+- Corrected test commit: `612153db22f067ab24b9763bf83e542635768f0e`; test-file blob read-back: `0aef42b443c2fad08f025681be3352eafd85bcb8`. No production code changed.
+- Exact-head CI #236 / run `52044310190`, retry attempt 2: **SUCCESS** on exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`; complete Goal 1 suite **130 passed, 0 failed, 0 skipped**. Python contract validator (82 checks), Diagnostics schema/privacy, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming, generator/package smoke and deterministic package reproduction passed.
+- Attempt 1 failed only because Maven Central returned HTTP 429 resolving `exec-maven-plugin:3.5.1`; failed-job-only retry succeeded without source changes.
+- Host boundary unchanged: Diagnostics signature is a placeholder, publisher trust is not evaluated, host test remains blocked and `hostInstallable=false`. PR #4 remains open/draft/unmerged. No host integration, signing, trust enrolment, APK build/install, publication, deployment, merge or release.
+
+## Phase 1 consumer review and candidate fixture restoration — 27 December 2026
+
+- Read the Device 1 master plan, parallel completion plan, coordination protocol and canonical ledger. Device 2 remains an active workstream under SM-01; the maintenance-only direction is superseded.
+- Published Device 2 consumer review H-0003 in the canonical coordination branch: `docs/contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md`; Device 1 acknowledgement and owner contract decision remain pending.
+- Independently confirmed nine omitted negative manifest vectors in the 0.2.0-draft candidate fixture set. Candidate-specific host API vectors were corrected to test Host API 1.1.0 (minimum 1.2.0 and exclusive maximum 1.1.0).
+- Candidate-preparation branch: `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`; exact tested head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`.
+- CI [#252 / 52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): **SUCCESS**. Python validator **91 checks passed**, including all nine restored negative vectors with exact expected rejection reasons; independent Ajv schema/index parity passed; deterministic 44-case hostile ZIP corpus, Commons Compress structural probe and deferred package/streaming checks passed.
+- Candidate snapshot `contract/0.2.0-draft-snapshot` remains unchanged at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`. The work branch is a separate proposal, not a production contract pin or accepted migration.
+- Continue Cycle 5 compatibility/hardening and plugin-readiness work. Host trust, consent, install, runtime and report storage remain Device 1 responsibilities.
