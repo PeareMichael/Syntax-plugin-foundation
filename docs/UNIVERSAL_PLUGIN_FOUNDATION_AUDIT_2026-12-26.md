@@ -303,3 +303,17 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - No immutable contract/schema/fixture migration, Device 1 change, host API, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - PR #4 remains open, draft and unmerged. Device 1 remains a separate workstream.
 - Next bounded review: continue lifecycle revocation/fail-closed semantics, per-method capability isolation, manifest inventory consistency and generator/package boundary cases. Do not change the pinned contract or infer host acceptance.
+
+
+## Package builder source/output isolation — CI #203 — 27 December 2026
+
+- Continued the package-generation adversarial review from the exact CI #201-tested head 9541282f086e7adc212a41a1aa5a06a9cd168504.
+- Found that the package builder accepted a destination path inside the plugin source project. Although the package inventory was validated before writing, placing the ZIP under the payload tree would mutate the project and introduce an undeclared file.
+- Updated tools/package_plugin.py to reject any resolved package output path inside the resolved plugin project before validation or file creation.
+- Added a regression test in tools/test/package-cli.test.js that attempts to write under plugin/, confirms the operation is rejected and no archive is created, then re-validates the untouched source project.
+- Package builder blob read-back: 3c6b984d00eada3ec52cf613635397dcae3a5b8c; package test blob read-back: a37117c79fb99dd62df7dee311d7480d8a3d049b.
+- Exact tested source/test head: 076dc69a47e2ac23ee5f3e89d11d216560856a73.
+- GitHub Actions run #203 / 52037247922: SUCCESS, all 27 workflow steps completed. Complete Goal 1 suite: 112 tests, 112 passed, 0 failed. SDK TypeScript consumer check passed. Python contract/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, starter/package/Diagnostics and compatibility-report smoke checks passed.
+- This remains local/CI package-generation evidence. No real signature verification, publisher trust, host extraction/activation, sandbox isolation or Android host acceptance is established.
+- No contract/schema/fixture changes, Device 1 changes, signing, trust enrolment, APK build/install, deployment, publication, merge or release. PR #4 remains open, draft and unmerged.
+- Next bounded review: lifecycle revocation/fail-closed semantics and manifest inventory consistency across generation, validation, packaging and inspection.
