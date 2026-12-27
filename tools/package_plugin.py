@@ -405,7 +405,6 @@ def inspect_package(package: Path) -> dict:
             fail("explicit ZIP directory entries are not permitted")
 
         for info in infos:
-            validate_local_header(archive, info)
             if has_zip64_extra(info.extra):
                 fail("ZIP64 extra fields are not permitted")
             name = info.filename
@@ -421,6 +420,7 @@ def inspect_package(package: Path) -> dict:
                 fail("unsupported ZIP general-purpose flags")
             if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 fail("unsupported ZIP compression method")
+            validate_local_header(archive, info)
             if info.file_size > MAX_FILE and name.startswith("plugin/"):
                 fail("payload file exceeds 5 MiB")
             if info.file_size and info.file_size / max(1, info.compress_size) > MAX_RATIO:
