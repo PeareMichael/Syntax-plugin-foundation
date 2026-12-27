@@ -388,16 +388,20 @@ export function createPluginClient(transport, options = {}) {
 
   const client = {
     presentPanel(input) {
-      if (!isRecord(input)) {
-        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input must be an object."));
+      try {
+        if (!isRecord(input)) {
+          return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input must be an object."));
+        }
+        const { title, body, severity = "info" } = input;
+        if (typeof title !== "string" || title.length < 1 || title.length > 80 ||
+            typeof body !== "string" || body.length > 8192 ||
+            !["info", "success", "warning", "error"].includes(severity)) {
+          return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel title, body or severity is invalid."));
+        }
+        return request("ui.panel.present", { title, body, severity, actions: [] });
+      } catch {
+        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input is invalid."));
       }
-      const { title, body, severity = "info" } = input;
-      if (typeof title !== "string" || title.length < 1 || title.length > 80 ||
-          typeof body !== "string" || body.length > 8192 ||
-          !["info", "success", "warning", "error"].includes(severity)) {
-        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel title, body or severity is invalid."));
-      }
-      return request("ui.panel.present", { title, body, severity, actions: [] });
     },
     getHealthSummary() {
       return request("health.summary.read", {});
