@@ -221,6 +221,46 @@ function validLifecycleEvent(message) {
   }
 }
 
+function snapshotLifecycleEvent(message) {
+  let params;
+  switch (message.event) {
+    case "lifecycle.start":
+      params = {
+        hostApiVersion: message.params.hostApiVersion,
+        pluginVersion: message.params.pluginVersion,
+        grantedCapabilities: Object.freeze(message.params.grantedCapabilities.map(item =>
+          Object.freeze({ id: item.id, version: item.version })
+        )),
+        sessionContext: message.params.sessionContext
+      };
+      break;
+    case "lifecycle.stop":
+      params = { reason: message.params.reason };
+      break;
+    case "lifecycle.permission_changed":
+      params = {
+        capabilityId: message.params.capabilityId,
+        version: message.params.version,
+        granted: message.params.granted
+      };
+      break;
+    case "lifecycle.host_state_changed":
+      params = { state: message.params.state };
+      break;
+    case "lifecycle.update_pending":
+      params = { targetVersion: message.params.targetVersion };
+      break;
+    default:
+      throw new TypeError("Unsupported lifecycle event.");
+  }
+  return Object.freeze({
+    protocol: PROTOCOL,
+    type: "event",
+    event: message.event,
+    params: Object.freeze(params)
+  });
+}
+
 function validateStorageValue(value, depth = 1) {
   if (!validJsonValue(value, depth) || !validStorageValue(value)) {
     throw new SyntaxPluginError("INVALID_PARAMS", "Storage value must be strict JSON within the v1 nesting and member limits.");
@@ -345,8 +385,9 @@ export function createPluginClient(transport, options = {}) {
       }
     }
 
+    const lifecycleSnapshot = snapshotLifecycleEvent(message);
     for (const listener of lifecycleListeners) {
-      try { listener(message); } catch { reportViolation("lifecycle-listener-error"); }
+      try { listener(lifecycleSnapshot); } catch { reportViolation("lifecycle-listener-error"); }
     }
     } catch {
       const safeFailure = new SyntaxPluginError("INVALID_MESSAGE", "The host message could not be processed.");
