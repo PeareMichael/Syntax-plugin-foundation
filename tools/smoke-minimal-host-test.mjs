@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "tools/syntax-plugin.mjs");
+const MINIMAL_SOURCE = path.join(ROOT, "plugins/minimal-host-test/plugin/main.js");
 const BLOCKER = "Device 1 accepted contract, publisher trust/admission, consent and controlled host test-install/runtime path are not yet available.";
 const PLUGIN = Object.freeze({
   id: "org.example.syntax.host-test",
@@ -38,10 +39,14 @@ async function buildOnce(directory, label) {
     "--description", PLUGIN.description,
     "--publisher-id", "org.example.syntax.development",
     "--publisher-name", "SYNTAX Development Placeholder",
+    "--entry-source", MINIMAL_SOURCE,
     "--out", project
   ]);
 
   const manifest = JSON.parse(await readFile(path.join(project, "manifest.json"), "utf8"));
+  const generatedEntry = await readFile(path.join(project, "plugin/main.js"), "utf8");
+  const expectedEntry = await readFile(MINIMAL_SOURCE, "utf8");
+  assert.equal(generatedEntry, expectedEntry, "generated package must contain the dedicated minimal plugin source");
   assert.equal(manifest.id, PLUGIN.id);
   assert.deepEqual(manifest.requestedCapabilities.map(item => item.id + "@" + item.version), [
     "ui.panel.present@1"
@@ -84,7 +89,7 @@ async function main() {
     assert.ok(first.bytes.equals(second.bytes), "minimal test package must be byte-for-byte reproducible");
     assert.equal(first.digest, second.digest);
 
-    console.log("PASS minimal host-test plugin: create → validate → package → inspect → blocked compatibility report");
+    console.log("PASS dedicated minimal host-test source: create → validate → package → inspect → blocked compatibility report");
     console.log("PASS least-privilege capability: ui.panel.present@1 only");
     console.log("PASS byte-for-byte reproduction across independent output directories");
     console.log("MINIMAL_TEST_PLUGIN_ID=" + PLUGIN.id);
