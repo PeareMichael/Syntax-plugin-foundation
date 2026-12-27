@@ -181,3 +181,12 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - PR #4: OPEN / DRAFT / UNMERGED. No merge or retargeting.
 - Latest read-back blobs: Start Here `955ab21539b4baf06babc447686edb8e91b857d8`; progress `4753ca98b1cebf33d4defac837c168088091bf42`; host handoff `e5680ec996dd5e5b9665ebf2d3d08cbe18f4d0d7`; compatibility matrix `963af5b1400227470eab2cea343ccc3d0282e7c0`.
 - Device 1 consumer acknowledgement for H-0003/H-0004 and owner contract acceptance remain pending.
+
+
+## Cross-plan sequencing clarification — 27 December 2026
+
+- Device 1's SYNTAX 0.2.3 installer/updates and full UI queue remains Device 1's highest-priority milestone. Device 2 does not edit or expand Device 1 browser/installer/UI or host authority.
+- The newer 27 December Parallel Device Completion & Joint Integration Plan explicitly supersedes the earlier Device 2 maintenance-only direction and assigns Device 2 the bounded SM-01 D2-01 through D2-10 plugin-side readiness work in parallel.
+- Therefore Device 2 continues the defined plugin-side SDK, template, package, Diagnostics, report/privacy, compatibility, tests and handoff work; this is not permission for unbounded new framework scope, host runtime implementation, contract migration or SM-02 integration before matched readiness.
+- Current Device 2 evidence: source/test head `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`, CI #256 SUCCESS 132/132; cross-repository draft comparison CI #255 SUCCESS. PR #4 remains open/draft/unmerged.
+- Device 1 consumer acknowledgement for H-0003/H-0004 and explicit owner contract acceptance remain pending.
