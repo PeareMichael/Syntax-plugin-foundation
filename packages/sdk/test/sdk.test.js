@@ -1093,14 +1093,16 @@ test("dispose from a lifecycle callback drops queued re-entrant transport messag
 });
 
 
-test("re-entrant inbound message queue is bounded and overflow terminates the client", async () => {
+test("re-entrant inbound message queue is bounded, rejects pending work and terminates the client", async () => {
   const violations = [];
   const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Pending", body: "Must be rejected on overflow" });
   let nestedFloodStarted = false;
   let secondListenerCalls = 0;
 
   h.client.onLifecycle(event => {
-    if (event.event !== "lifecycle.start" || nestedFloodStarted) return;
+    if (event.event !== "lifecycle.host_state_changed" || nestedFloodStarted) return;
     nestedFloodStarted = true;
     // A hostile/re-entrant transport attempts to enqueue more messages than the
     // SDK's fixed queue bound while the current lifecycle event is being delivered.
@@ -1108,8 +1110,15 @@ test("re-entrant inbound message queue is bounded and overflow terminates the cl
   });
   h.client.onLifecycle(() => { secondListenerCalls += 1; });
 
-  h.start();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event",
+    event: "lifecycle.host_state_changed", params: { state: "degraded" }
+  });
 
+  await assert.rejects(pending, error =>
+    error.code === "RESOURCE_LIMIT" &&
+    error.message === "The inbound host message queue exceeded its limit."
+  );
   assert.equal(h.client.isActive, false);
   assert.equal(h.client.outstandingRequestCount, 0);
   assert.equal(h.subscriberCount, 0);
