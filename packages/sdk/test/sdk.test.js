@@ -720,3 +720,27 @@ test("transport subscription failures do not expose arbitrary host error text", 
       !error.stack.includes(secret)
   );
 });
+
+
+test("lifecycle listeners registered after session stop are not retained", () => {
+  const h = harness();
+  h.start();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.stop",
+    params: { reason: "host_shutdown" }
+  });
+  let calls = 0;
+  const unsubscribe = h.client.onLifecycle(() => { calls += 1; });
+  assert.equal(typeof unsubscribe, "function");
+  assert.equal(unsubscribe(), false);
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.host_state_changed",
+    params: { state: "ready" }
+  });
+  assert.equal(calls, 0);
+  assert.equal(h.client.isActive, false);
+});
