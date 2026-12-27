@@ -98,3 +98,12 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Exact current source/test head: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`. Diagnostics package digest remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`, but is test-only, placeholder-signed, untrusted and not host-installable.
 - Contract review: `docs/DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md` contains the exact cross-device deltas; Phase 1 remains blocked pending owner acceptance of one common contract pin.
 - PR #4 remains open, draft and unmerged. No APK, signing, installation, trust enrolment, merge, publication, deployment or release.
+
+
+## 27 December 2026 — panel input validation
+
+- `presentPanel` now validates its argument before destructuring, so `null` and `undefined` produce a rejected `INVALID_PARAMS` promise instead of a synchronous TypeError.
+- Added a regression test confirming both inputs fail safely without dispatch or pending-request creation.
+- Implementation: `352835aed676bf763fda164b834018a6f16a947e`; test: `b8f53aa953c26c10e36617028c460097fee76862`.
+- Exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841) passed **99/99 tests** and all contract/schema/privacy, independent Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks.
+- Current tested source/test head: `b8f53aa953c26c10e36617028c460097fee76862`. Diagnostics remains a test-only placeholder package and host testing remains blocked.
