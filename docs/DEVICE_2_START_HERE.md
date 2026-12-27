@@ -292,3 +292,14 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Latest tested source/test head remains `69fabf2bc964b7f2619eddace8aed53e047bf14a`. Documentation commits below are not claimed as separately executed source/test heads.
 - PR #4 remains **open, draft and unmerged**. Device 1 remains separate; no host acceptance is inferred. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Next bounded review: continue SDK hostile transport and teardown/late-message cases against the existing contract, and audit ZIP offset/prepended-data and local/central ZIP64 parity edges. Repair only reproducible defects and rerun exact-head CI.
+
+
+## SDK late-response-after-disposal regression — CI #231 — 27 December 2026
+
+- Added a focused SDK transport regression retaining the host callback after unsubscribe, disposing the client with one outstanding panel request, then delivering a valid late response. The request remains rejected with `SESSION_CLOSED`, the client stays inactive, outstanding count remains zero, the callback does not throw, and the fixed `unknown-or-late-response` diagnostic is recorded.
+- No SDK production-code change was needed; the existing disposal and late-response handling passed the adversarial case.
+- Exact tested source/test head: `f51afa5ef98112959a64c30b1015e0d34ed457fc`.
+- Exact-head CI [run #231 / 52042386910](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52042386910): **SUCCESS**, all 27 workflow steps passed; Goal 1 suite **124 passed, 0 failed**. Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, SDK TypeScript check and all starter/package/Diagnostics/compatibility smoke checks passed.
+- Previous CI #230 remains successful on ZIP local-entry overlap and malformed-extra-field regressions: 123 passed, 0 failed. CI #229's single failure was the corrected test-fixture offset issue documented above.
+- PR #4 remains **open, draft and unmerged**. Device 1 remains separate; no host acceptance is inferred. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Next bounded review: extend hostile SDK transport cases around callback exceptions, send-response re-entrancy and teardown ordering; continue ZIP offset/prepended-data and local/central ZIP64 parity review. Preserve existing protocol semantics and change production code only for reproduced defects.
