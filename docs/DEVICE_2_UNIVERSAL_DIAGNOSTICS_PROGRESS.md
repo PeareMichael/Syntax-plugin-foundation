@@ -213,3 +213,13 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Foundation Demo package SHA-256 `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Diagnostics package SHA-256 `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`. Both remain test-only; Diagnostics uses placeholder signature, publisher trust NOT_EVALUATED, host test BLOCKED and `hostInstallable=false`.
 - Device 2 H-0003 consumer review and candidate fixture restoration are recorded in the canonical pointer. Device 1 acknowledgement and owner acceptance remain pending.
 - PR #4 remains open/draft/unmerged. No host adapter, contract migration, signing, trust enrolment, APK build/install, publication, deployment or release.
+
+
+## 27 December 2026 — D2-03 cross-repository automation and D2-04 timeout hardening
+
+- D2-03: added `tools/compare_contract_snapshots.py` on candidate-preparation branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`; CI checks out exact Device 1 baseline commit `0d3045c28aa98aa54447e26b4c11f8924f8a515a` and compares it with Device 2 candidate base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Exact comparison CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS. It confirms fixture parity, Diagnostics-only method/capability additions, resource ceiling deltas, directory/data-descriptor differences and identical publisher-statement schema. Output is READ_ONLY / NOT ACCEPTANCE.
+- D2-04: added a test for host-delivered `REQUEST_TIMEOUT`, fixed safe error mapping, pending-request cleanup and late-response rejection. No SDK-local timer or host timeout policy added.
+- Exact SDK source/test head `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; test blob `009ef9123f6509af100cdf591ce494f169ed46a7`.
+- Exact-head CI #256 [52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): SUCCESS, **132 passed, 0 failed, 0 skipped**; full Goal 1, contract/Diagnostics/Ajv, hostile ZIP, Commons Compress, deferred package/streaming and reproducibility checks passed.
+- H-0003 consumer review, H-0004 plugin-ready handoff and D2-01 five-cycle re-audit are read-back verified in the canonical Device 2 coordination branch. Device 1 consumer acknowledgement and owner acceptance remain pending.
