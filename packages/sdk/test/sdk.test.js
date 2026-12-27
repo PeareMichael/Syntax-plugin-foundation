@@ -41,6 +41,21 @@ test("client waits for lifecycle.start before making requests", async () => {
   assert.equal(h.sent.length, 0);
 });
 
+test("panel input rejects null and undefined without synchronous throws", async () => {
+  const h = harness();
+  for (const input of [null, undefined]) {
+    let pending;
+    assert.doesNotThrow(() => {
+      pending = h.client.presentPanel(input);
+    });
+    await assert.rejects(pending, error =>
+      error.code === "INVALID_PARAMS" && error.message === "Panel input must be an object."
+    );
+  }
+  assert.equal(h.sent.length, 0);
+  assert.equal(h.client.outstandingRequestCount, 0);
+});
+
 test("panel request uses the exact v1 envelope and resolves a matching response", async () => {
   const h = harness();
   h.start();
