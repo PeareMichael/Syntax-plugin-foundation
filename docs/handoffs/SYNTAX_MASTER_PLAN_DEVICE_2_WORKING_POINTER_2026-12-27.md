@@ -67,3 +67,24 @@ Device 2 cannot directly edit Device 1's canonical ledger unless an authorized, 
 - Implementation branch/head: `device-2/universal-plugin-foundation-2026-12-26` / `ccd9853c9d9784013b1a6356e07d072ac4703440`.
 - Exact-head CI: [run 52030812244](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52030812244), SUCCESS; 96 tests passed, 0 failed.
 - Consumer action: Device 1 independently verifies the report, live PR/CI refs and branch/path, then records ACCEPTED, REJECTED or NEEDS_CHANGES in the canonical ledger. Until then, Phase 0 cross-device reconciliation remains open and Phase 1 contract pinning remains blocked.
+
+
+---
+
+## Refreshed Phase 0 producer handoff — H-0002 refresh (27 December 2026, 00:39 UTC)
+
+**Producer status:** HANDED_OFF_PENDING_CONSUMER. Device 1 consumer acceptance is not claimed.
+
+- **Refreshed audit:** [Phase 0 Device 2 Plugin Foundation Baseline Audit](../audits/PHASE0_DEVICE2_PLUGIN_FOUNDATION_BASELINE_2026-12-27.md).
+- **Audit report commit:** `5a2d0f2a57ad93097473b0bec91971ec1f430d79`.
+- **Audit report blob:** `82ed44b867a2d5d549f33832d3de6994530d0546`.
+- **Canonical coordination branch:** `milestone/device-2-plugin-foundation-autonomous-remaining-work-2026-12-26`; this pointer refresh follows the audit commit above. The feature/PR branch is separate.
+- **Implementation branch and exact live HEAD:** `device-2/universal-plugin-foundation-2026-12-26` / `d311a63c00bb05becb95c8e1840782062a407136`.
+- **PR #4:** [open / draft / unmerged](https://github.com/PeareMichael/Syntax-plugin-foundation/pull/4); exact head `d311a63c00bb05becb95c8e1840782062a407136`, base `device-2/diagnostics-test-prep`.
+- **Exact-head CI:** [run 52032701911](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032701911), SUCCESS; `contract-conformance` job ID `160882738311`; **103 tests passed, 0 failed**. Workflow log identifies the exact source commit as `d311a63c00bb05becb95c8e1840782062a407136`.
+- **Latest improvement:** guarded SDK transport interface inspection and receiver-preserving captured `send`/`subscribe` methods; tests cover hostile accessors/Proxies, revoked Proxy and adapter receiver preservation.
+- **Host boundary:** Diagnostics test package remains placeholder-signed, publisher trust NOT_EVALUATED, host test BLOCKED and `hostInstallable=false`. This is plugin-side CI only.
+- **Consumer action:** Device 1 must fetch/read back this exact audit and pointer, independently verify the branch/PR/source/test/CI evidence, reconcile the Device 2 gap matrix against its own completed host audit, and record ACCEPTED / REJECTED / NEEDS_CHANGES in the Device 1 canonical ledger.
+- **Phase status:** Shared Phase 0 remains IN PROGRESS — NOT COMPLETE pending Device 1 consumer verification. Phase 1 remains BLOCKED_ON_PHASE_0. The Device 1 host baseline `0.1.0-draft` / API `1.0.0` and Device 2 candidate `0.2.0-draft` / API `1.1.0` are not reconciled or promoted.
+
+This pointer is a navigation/handoff record, not a second roadmap. The Device 1 master plan remains authoritative. No merge, contract migration, signing, publisher enrolment, APK build, installation, publication, deployment or release was performed.
