@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:00:07Z",
+  "generatedAt": "2026-12-27T03:09:12Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "a6ba5b1407476dd566ba263a507e022c94976a4c",
+  "sourceAndTestCommit": "4635b28e07c8a4ed83a97b5cbb76011f819b5d55",
   "workflow": {
-    "runNumber": 260,
-    "runId": 52047635657,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047635657",
+    "runNumber": 267,
+    "runId": 52048609776,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048609776",
     "conclusion": "success",
     "tests": {
-      "passed": 135,
+      "passed": 138,
       "failed": 0,
       "skipped": 0
     }
@@ -58,5 +58,25 @@
     "The contract is a draft candidate and has not been accepted by the owner or promoted to a production pin.",
     "The final Device 1 package profile is not accepted; package tooling is qualified only against the immutable Device 2 draft snapshot.",
     "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed."
-  ]
+  ],
+  "reportContractQualification": {
+    "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
+    "semanticNegativeFixtures": {
+      "invalid-ipv4-endpoint.json": "bf61f0d3a5743bb070cd6ea7bb3ee5b151d36a56",
+      "invalid-mac-address.json": "9664ce1fc0a27bca6151246539f3e1facfd5cdeb"
+    }
+  },
+  "packageProfileQualification": {
+    "candidate": "syntax.plugin-host@0.2.0-draft",
+    "maximumPayloadFiles": 61,
+    "maximumZipEntries": 64,
+    "boundaryTests": {
+      "acceptedPayloadFiles": 61,
+      "acceptedZipEntries": 64,
+      "rejectedPayloadFiles": 62,
+      "rejectedBeforeArchiveCreation": true,
+      "testPath": "tools/test/package-profile-boundaries.test.js"
+    },
+    "hostProfileAccepted": false
+  }
 }
