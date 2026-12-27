@@ -357,3 +357,19 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - The 0.2.0-draft snapshot remains immutable; \`ownerAccepted=false\`, \`productionPinned=false\`, and \`hostProfileAccepted=false\`. H-0003/H-0004 acknowledgement, explicit owner acceptance, accepted host APIs and executable host test route remain outstanding. D2-10 matched readiness remains **NOT READY**.
 - Intermediate CI #306–#309 failures were test-fixture/assertion construction issues during the new negative-case work; the corrected exact head is CI #310 above. These failed runs are retained in GitHub Actions history and are not counted as passing evidence.
 
+
+
+## New minimal host-test plugin and Diagnostics continuation — CI #314 — 27 December 2026
+
+- Added a dedicated ordinary non-Diagnostics plugin at `plugins/minimal-host-test/plugin/main.js`, exported as `runMinimalHostTest(client)`. It uses only the injected SDK client and requests only `ui.panel.present@1`; it performs one bounded panel presentation and defines no host bootstrap or transport.
+- Added `tools/test/minimal-host-test.test.js`; the focused test verifies exactly one expected panel call through the injected client.
+- Added `tools/smoke-minimal-host-test.mjs` and wired it into `npm test` / `npm run verify:goal1`. The smoke generates from the universal template, validates the manifest and inventory, packages with the explicit test-only placeholder option, inspects the archive, emits a blocked compatibility report, and requires byte-identical output across independent directories.
+- Minimal plugin identity: `org.example.syntax.host-test` v`0.1.0`; package SHA-256: `2c3596eb262b440e0693a61aed3c1bc0c0e678e0723c473b02e1060adb9ac32e`.
+- Minimal package status: `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust `NOT_EVALUATED`; host test `BLOCKED`; `hostInstallable=false`. The archive is transient CI output and is not installed or published.
+- The same exact-head workflow reran the Universal Diagnostics package smoke: deterministic package SHA-256 remains `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`; schema/privacy fixtures and local packaging passed. Diagnostics remains placeholder-signed and host-blocked.
+- Workflow `.github/workflows/contract-conformance.yml` now triggers on `plugins/**` and the dedicated minimal-plugin smoke script, so future changes to this plugin are included in exact-head verification.
+- Exact tested branch head: `cecd7bd8e71ca5f7bd87f9997852fd292a0c700f`; CI #314 [52187847441](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52187847441): **SUCCESS — 155 passed, 0 failed, 0 skipped**. Python schema/semantic checks, Diagnostics privacy, independent Ajv, hostile ZIP/Commons Compress, deferred package checks, SDK TypeScript, all unit tests and all package smoke checks passed.
+- The first smoke attempt exposed that the CLI `create` and `validate` commands emit human-readable output rather than JSON. The smoke was corrected to parse only the JSON-producing package/inspect/report commands. CI #314 is the passing exact-head result; earlier failed attempts are not counted.
+- Full handoff: `docs/handoffs/DEVICE2_MINIMAL_HOST_TEST_PLUGIN_HANDOFF_2026-12-27.md`.
+- Five-cycle interpretation is unchanged: Cycles 1, 2 and 4 verified complete; Cycle 3 local preparation complete but real host install remains blocked; Cycle 5 local hardening complete but host acceptance remains blocked. Device 2 Gate B is not declared complete.
+- Device 1 remains sole owner of production contract acceptance, host package profile, publisher trust/admission, consent, installation, runtime, capability enforcement and host report validation/storage. No Device 1 source or contract pin was changed. No signing, trust enrolment, installation, APK build/signing, merge, publication, deployment or release occurred.
