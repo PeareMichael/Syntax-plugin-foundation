@@ -381,3 +381,14 @@ The Diagnostics boundary now catches hostile getters on the options object and i
 Latest Universal Diagnostics test package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; updated provenance record pins this digest, source commit and CI run. The earlier `2da343...` digest is for the previous plugin source version. Signature remains a test placeholder; trust is not evaluated; host installability is false.
 
 This does not change the Device 1 compatibility HOLD: PR #27's current host contract/catalogue and broker still do not expose `diagnostics.report.present@1`.
+
+
+## Device 2 Gate B local preparation closeout — CI #328
+
+Device 2's local/plugin-side preparation is complete at source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`. Exact-head CI #328 / `52190239832` succeeded: **159 passed, 0 failed, 0 skipped**, with full Goal 1 schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package and smoke checks.
+
+Latest SDK hardening bounds the re-entrant inbound transport queue to 64 and fails closed on overflow, rejecting pending requests, clearing grants/listeners and detaching transport. The regression floods 80 re-entrant messages while a request is pending and proves the client cannot reactivate. See `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
+
+The five-cycle ledger is complete; compatibility matrix, readiness checklist, handoff and exact artifact provenance are updated. Diagnostics artifact digest: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+
+**Boundary:** Device 2 local Gate B preparation is complete; matched host Gate B acceptance is not. Device 1 PR #27 remains draft and its host contract is API 1.0.0, with no `diagnostics.report.present@1` broker/capability. Device 2 requires API 1.1.0. No physical-device lifecycle/revocation proof or full install/run/diagnose/stop/remove evidence exists. Keep SM-02 on HOLD and do not weaken or downgrade the contract.
