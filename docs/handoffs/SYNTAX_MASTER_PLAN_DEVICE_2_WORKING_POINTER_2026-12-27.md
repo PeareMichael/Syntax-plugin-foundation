@@ -124,3 +124,12 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - The immutable candidate snapshot remains `1f9d3233befd44851fcf4e8e934891b8f6a022ea`; no contract migration or production pin. Device 1 consumer acknowledgement and owner acceptance remain pending.
 - Device 2 full Goal 1 CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2: SUCCESS, 130/130 tests on exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
 - Implementation branch documentation commits now record the result; current implementation branch head is to be resolved from the live ref, not inferred from a prior test commit.
+
+
+## SM-01 D2-01 five-cycle evidence re-audit — complete (27 December 2026)
+
+- Report: [SM-01 Device 2 Five-Cycle Evidence Re-audit](../audits/SM01_DEVICE2_FIVE_CYCLE_EVIDENCE_REAUDIT_2026-12-27.md).
+- Report commit: `85b53012109c10dbfda4364252ad24acfaa4cfa7`; read-back blob: `8e0d3211f0a01084bff68cce6f656cdaf5fd135d`.
+- All five cycle closeout CI runs were fetched and their job logs inspected: V0.2 32/32, V0.3 44/44, V0.4 51/51, V0.5 55/55, V0.6 59/59; all exact source commits and job conclusions match the cycle records.
+- Current implementation source/test head `4ffd47e551cea14f2bad30868d341bb84ca78085`; CI #253 [52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654) SUCCESS, **131/131 tests**, including new post-stop/post-dispose lifecycle subscription semantics regression.
+- D2-01: COMPLETE. D2-02 through D2-10 remain in SM-01 according to the report's ownership/dependency table. Real host acceptance remains blocked pending Device 1.
