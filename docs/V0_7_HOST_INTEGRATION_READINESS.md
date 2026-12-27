@@ -52,3 +52,49 @@ Do not invent a runtime, entrypoint, bridge, installer, trust store, capability 
 - [ ] Exact source commits, CI runs, package digest and host build/device evidence recorded.
 
 **V0.7 status:** PLANNED / BLOCKED ON DEVICE 1 HOST EVIDENCE. This plan does not mark Goal 1 complete, authorise signing, or authorise a release or installation.
+
+## 6. Fresh Device 1 re-audit and Gate B preparation — 27 December 2026
+
+This section supersedes the older host-state summary above where it described Device 1 as having no runtime implementation at all. A separate runtime/broker candidate now exists, but it is not yet a compatible, integrated or device-accepted host.
+
+### Freshly observed Device 1 work
+
+- PR #20 `device-1/plugin-contract-reconciliation-2026-12-26` remains open/draft. It records 0.1.0-draft/API 1.0.0 versus 0.2.0-draft/API 1.1.0 and does not record owner acceptance.
+- PR #24 `device-1/lifecycle-permission-gate-2026-12-27` at `8c30d0d009ccd1d805e08495a50949de4caf5bf7` has reported passing JVM and contract CI, including 233 JVM tests. It adds fail-closed permission metadata transitions and serialized Allow/Deny/Revoke. Its own remaining-gaps section says runtime-session termination and in-flight broker revocation enforcement are not yet proven.
+- Separate runtime candidate `work/diagnostics-host-runtime-v0.1` at `4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf` contains a JavaScriptSandbox/MessagePort broker on the 0.1.0/API 1.0.0 contract. It has no proven integration with PR #24's newer permission gate or the PMS app composition root.
+- The inspected runtime broker method allowlist does not include `diagnostics.report.present`.
+- Device 1's `contract/diagnostics-report-v1` branch has a 0.2.0/API 1.1.0 draft Diagnostics specification, but that is not an implemented or accepted host provider.
+- Package-profile mismatch remains: Device 2's 61-payload / 25 MiB / no-data-descriptor candidate versus Device 1's 200-payload / 50 MiB / descriptors-permitted baseline.
+
+### Gate B checklist — Device 2 plugin readiness
+
+| Gate B evidence | Status | Notes |
+|---|---|---|
+| Universal plugin foundation, SDK and CLI | <badge color="success">Local evidence complete</badge> | Preserve existing V0.6 and five-cycle records. |
+| Minimal ordinary plugin | <badge color="success">Local/CI complete</badge> | Exact-head CI #320 passed; test-only placeholder package only. |
+| Diagnostics plugin source and least-privilege manifest | <badge color="success">Local/CI complete</badge> | Only `diagnostics.report.present@1`; no report body returned to plugin. |
+| Diagnostics safe errors, denial, revocation and one-request behaviour | <badge color="success">Local/CI complete</badge> | Fake transport explicitly labelled SIMULATED / LOCAL ONLY. |
+| Fresh-client-per-launch regression | <badge color="success">CI #321 passed</badge> | Proves SDK-client-scoped allowance in Device 2 tests only; host lifecycle mapping remains unproven. |
+| Package tooling, hostile ZIP and reproducibility | <badge color="success">Local/CI complete</badge> | Draft profile only; package remains not installable. |
+| Compatibility matrix and evidence handoff | <badge color="success">Updated</badge> | Includes current Device 1 branches, exact refs and unresolved deltas. |
+| Common accepted contract and package profile | <badge color="warning">Blocked</badge> | Explicit owner decision and immutable pin required. |
+| Confirmed host entrypoint/bridge/SDK client lifecycle | <badge color="warning">Blocked</badge> | No accepted mapping supplied. |
+| Diagnostics host method/provider and native report UI | <badge color="warning">Blocked</badge> | Device 1 runtime broker lacks method. |
+| Runtime-enforced permission revocation and in-flight cancellation | <badge color="warning">Blocked</badge> | PR #24 metadata gate alone is insufficient. |
+| Host trust/admission/consent and controlled test-install route | <badge color="warning">Blocked</badge> | Placeholder package cannot be installed. |
+| Real install → start → interact → diagnose → stop → remove | <badge color="warning">Blocked</badge> | Requires Device 1 host implementation and separately authorised owner/device acceptance. |
+
+### Gate B disposition
+
+**Device 2 local/plugin-side qualification: COMPLETE for the current candidate.**  
+**Device 2 Gate B / matched readiness: NOT READY.**  
+**SM-02 joint integration: HOLD.**
+
+Do not implement the V0.7 adapter until Device 1 supplies the accepted contract and concrete runtime entrypoint/bridge/session lifecycle. Do not use the older 1.0.0 broker as a substitute for the 1.1.0 Diagnostics contract, downgrade the plugin API range, weaken the package profile or infer owner approval from CI.
+
+### Exact Device 2 evidence carried forward
+
+- Latest source/test commit: `7e6841d746e90f857027e0b01edc74442f3bec0d`.
+- Exact-head CI #321 [52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): SUCCESS.
+- Documentation and compatibility audit are maintained on the current Device 2 working branch; source/test and documentation-only commits are tracked separately.
+- PR #4 remains open/draft/unmerged. No signing, trust enrolment, package installation, merge, release, publication or deployment occurred.
