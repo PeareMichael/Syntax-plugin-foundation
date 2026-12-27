@@ -66,3 +66,12 @@ Therefore this new runtime candidate materially advances Device 1's source/CI re
 - Latest Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance updated to this exact source/test head and run.
 - The original five cycle results remain unchanged: 32 / 44 / 51 / 55 / 59 passed in their respective exact cycle runs. CI #324 is later maintenance/security hardening, not a sixth original cycle.
 - Device 1 PR #27 runtime progress is acknowledged, but host contract/capability mismatch and absent Diagnostics provider remain; Gate B NOT READY and SM-02 HOLD.
+
+
+## Subsequent SDK queue hardening — CI #328
+
+- Exact source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`; CI #328 / `52190239832`: **SUCCESS**, 159 passed, 0 failed, 0 skipped; full Goal 1 checks passed.
+- SDK inbound re-entrant message queue now has a hard 64-message bound. Overflow terminates the client fail-closed, rejects pending work, clears grants/listeners and detaches transport. The regression uses an 80-message flood with a pending request and verifies non-reactivation.
+- Detailed finding/fix: `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
+- This is subsequent maintenance/security hardening, not a sixth original cycle. The five cycle-specific results (32, 44, 51, 55, 59 passing) remain unchanged.
+- Device 2 local Gate B preparation is complete. Matched host acceptance remains blocked by Device 1's API 1.0.0 contract and missing Diagnostics host method/provider plus unexecuted device lifecycle acceptance.
