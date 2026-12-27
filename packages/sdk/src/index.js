@@ -235,7 +235,15 @@ function validResponseEnvelope(message) {
 }
 
 export function createPluginClient(transport, options = {}) {
-  if (!transport || typeof transport.send !== "function" || typeof transport.subscribe !== "function") {
+  let sendTransport;
+  let subscribeTransport;
+  try {
+    sendTransport = transport?.send;
+    subscribeTransport = transport?.subscribe;
+  } catch {
+    throw new TypeError("transport must provide send(message) and subscribe(listener).");
+  }
+  if (typeof sendTransport !== "function" || typeof subscribeTransport !== "function") {
     throw new TypeError("transport must provide send(message) and subscribe(listener).");
   }
 
@@ -353,7 +361,7 @@ export function createPluginClient(transport, options = {}) {
 
   let unsubscribe;
   try {
-    unsubscribe = transport.subscribe(receive);
+    unsubscribe = subscribeTransport.call(transport, receive);
   } catch (error) {
     throw new TypeError("transport subscription failed.");
   }
@@ -379,7 +387,7 @@ export function createPluginClient(transport, options = {}) {
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject, method, capability });
       try {
-        Promise.resolve(transport.send(message)).catch(() => {
+        Promise.resolve(sendTransport.call(transport, message)).catch(() => {
           const item = pending.get(id);
           if (item) {
             pending.delete(id);
