@@ -162,7 +162,7 @@ The schema is supplemented by semantic checks for:
 - available update version being exposed only when the update is available and verified;
 - unique plugin IDs, per-plugin capability IDs and grouped error categories;
 - plugin count summaries being consistent with the installed inventory;
-- prohibited sensitive text (URLs, email addresses, bearer credentials, private-key markers, filesystem paths, bare IPv4 endpoints, MAC hardware identifiers, non-HTTP URI schemes, UNC paths and named network endpoints) being rejected from all report strings.
+- prohibited sensitive text (URLs, email addresses, bearer credentials, private-key markers, filesystem paths, bare IPv4 endpoints, MAC hardware identifiers, non-HTTP URI schemes, including single-character schemes and file:/ paths, UNC paths and named network endpoints) being rejected from all report strings.
 
 The valid overview/detailed and invalid privacy/consistency fixtures live in `docs/contracts/fixtures/diagnostics-report-v1/`. Both the Python Draft 2020-12 validator and independent Ajv validator must exercise the schema fixtures; the dedicated `tools/validate_diagnostics_report.py` runs semantic/privacy checks. Passing these local validators proves only the draft contract and fixtures, not a real Device 1 report generator or Android UI.
 
@@ -234,3 +234,11 @@ Publication is not a plugin capability. The host stores the sanitised report loc
 - The exact 25 MiB compressed archive acceptance, greater-than-25 MiB preflight rejection, 25 MiB expanded payload boundary, per-file ceiling and 61/62 payload count tests all passed on this corrected head.
 - CI #293/#294 exposed a nested Python/JavaScript newline-escaping defect in the exact-size fixture; the fixture now constructs valid strict manifest bytes without embedding a broken string literal. Those failed runs remain visible; #295 is the passing exact-head evidence.
 - Device 2 remains qualified only against the immutable `0.2.0-draft` candidate. Final host profile, paired host acceptance and Device 1 owner approval remain pending. PR #4 remains open/draft/unmerged.
+
+
+## Latest URI privacy edge-case verification — CI #301 — 27 December 2026
+
+- Exact source/test head: `da3bee3f188c778be40fa40b7e1222da2431dea9`.
+- Exact-head CI #301 [52050780409](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- D2-07 and D2-08 now explicitly reject single-character URI schemes (`x://`), single-slash file URIs (`file:/`), and their matching path disclosures. The Python semantic validator and simulated publisher both passed the added cases. The report privacy provenance now pins ten schema-valid semantic-negative fixture blobs.
+- This is plugin-side report/publisher validation only. No Device 1 host report generation, broker, provider or runtime is tested or accepted. Immutable contract pins and final host-profile blocker remain unchanged; PR #4 remains open/draft/unmerged.
