@@ -436,3 +436,12 @@ The original five-cycle evidence has been reconciled in `docs/DEVICE_2_FIVE_CYCL
 - New exact Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. The prior `2da343...` digest remains valid for the earlier source version only and is superseded for the latest package.
 - Provenance record updated and read back: `docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json`, now pins source/test commit `d219891493b09ff9068f0d19a05aff126292ba55`, CI #324 / run `52189348526`, 158 passing tests and the new package digest.
 - Test package remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust `NOT_EVALUATED`; `hostInstallable=false`; host test `BLOCKED`.
+
+
+## SDK security hardening and local Gate B preparation completion — CI #328
+
+- Exact source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`; CI #328 / run `52190239832`: **SUCCESS** — 159 passed, 0 failed, 0 skipped, full Goal 1 checks passed.
+- SDK inbound re-entrant queue is now capped at 64. On overflow, the session terminates fail-closed, pending requests receive fixed `RESOURCE_LIMIT`, grants/listeners are cleared and transport is detached. The regression exercises an 80-message re-entrant flood and confirms no client reactivation.
+- Security audit: `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
+- Provenance record now pins source/test head, CI #328 and Diagnostics package digest `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+- Device 2 local/plugin-side Gate B preparation is complete. Host-side matched acceptance remains blocked by Device 1's API 1.0.0 contract and missing Diagnostics host method/provider; physical-device lifecycle and revocation acceptance is not evidenced. No integration until contract acceptance and host evidence.
