@@ -196,3 +196,81 @@ This audit is not Device 1 acceptance, production contract approval, host runtim
 - Canonical handoff path: `docs/audits/PHASE0_DEVICE2_PLUGIN_FOUNDATION_BASELINE_2026-12-27.md`
 - Consumer state: HANDED_OFF_PENDING_CONSUMER; acceptance not claimed.
 - Proposed ledger event: H-0002 producer report submitted and read-back verified; Device 1 to independently verify exact canonical branch/path and live PR/CI refs, then record ACCEPTED, REJECTED or NEEDS_CHANGES with reasons.
+
+
+---
+
+## Refreshed producer audit — H-0002 current implementation evidence (27 December 2026, 00:39 UTC)
+
+**Refresh status:** PRODUCER AUDIT REFRESHED AND RESUBMITTED; CONSUMER VERIFICATION PENDING.  
+**Supersedes:** only the stale implementation-branch, PR #4 and exact-head CI observations in the original audit. The historical inventory, ownership boundaries and contract findings remain applicable unless explicitly refreshed below.
+
+### 1. Exact live repository refs
+
+- Device 2 implementation repository: `PeareMichael/Syntax-plugin-foundation`.
+- Active implementation branch: `device-2/universal-plugin-foundation-2026-12-26`.
+- Exact live branch HEAD: `d311a63c00bb05becb95c8e1840782062a407136`.
+- Latest source/test commit: `d311a63c00bb05becb95c8e1840782062a407136` (the branch tip is a source/test commit, not a documentation-only follow-up).
+- Immediately preceding implementation commit: `8509fb3db63ce9e0890bda800d903b437072c1b8`.
+- Device 2 canonical coordination branch: `milestone/device-2-plugin-foundation-autonomous-remaining-work-2026-12-26`, exact HEAD before this audit refresh: `d73642f7176f74fdd2bd74c4462ca52eac712f8e`. This branch is intentionally separate from the implementation branch.
+- Immutable Device 2 contract snapshot remains unchanged at `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`, contract `0.2.0-draft`, protocol `syntax.plugin/1`, package `syntax-plugin-zip/1`, Host API `1.1.0`, fixture blob `6cd090451842b570551f11acedbfa0e1605712de`.
+
+### 2. Live PR #4 state
+
+Re-fetched GitHub PR metadata confirms:
+
+- PR #4: OPEN, DRAFT, UNMERGED; mergeable reported true.
+- Head branch/SHA: `device-2/universal-plugin-foundation-2026-12-26` / `d311a63c00bb05becb95c8e1840782062a407136`.
+- Base branch/SHA: `device-2/diagnostics-test-prep` / `aa04e6d382295496e6a64bcbc3bda0a4f0c8d8e5`.
+- PR metadata at refresh: 128 commits, 35 changed files, 3,466 additions and 63 deletions.
+- No merge or retargeting was performed.
+
+### 3. Latest source/test delta and evidence-backed finding
+
+The latest Device 2-owned change hardens the injected SDK transport interface boundary in `packages/sdk/src/index.js`:
+
+- Read `transport.send` and `transport.subscribe` once inside a guarded inspection block.
+- Convert throwing getters, hostile Proxy traps and revoked Proxy access into the fixed constructor `TypeError`; do not leak caller-controlled exception text.
+- Capture the validated methods and invoke them with the original transport receiver, preserving adapters that depend on `this`.
+- Preserve the existing lifecycle/request/response behavior; no host API or contract snapshot was changed.
+
+Regression coverage in `packages/sdk/test/sdk.test.js` verifies throwing Proxy/accessor/revoked Proxy inputs, fixed non-leaking validation errors, and receiver preservation for both `send` and `subscribe` through a successful correlated panel response.
+
+Relevant commits:
+- Implementation: `8509fb3db63ce9e0890bda800d903b437072c1b8`.
+- Regression tests and exact source/test head: `d311a63c00bb05becb95c8e1840782062a407136`.
+
+### 4. Exact-head CI — independently re-fetched
+
+- Workflow: SYNTAX Plugin Contract Conformance.
+- Exact source/test commit: `d311a63c00bb05becb95c8e1840782062a407136`.
+- Push workflow run: [52032701911](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032701911).
+- Job: `contract-conformance`, job ID `160882738311`, conclusion SUCCESS.
+- Executed Goal 1 suite: **103 tests, 103 passed, 0 failed** (from the completed job log).
+- Completed stages: Python Draft 2020-12 and semantic fixtures; Diagnostics report schema/privacy fixtures; independent Ajv Draft 2020-12 validation; hostile ZIP corpus and Commons Compress strict structural probe; deferred package/streaming cases; complete Goal 1 verification suite; universal starter and Diagnostics package smoke; deterministic package reproduction.
+- The CI log ties the generated compatibility report to source commit `d311a63c00bb05becb95c8e1840782062a407136` and run `52032701911`.
+
+### 5. Package and host-evidence boundary
+
+The test-generated Diagnostics package remains local reference evidence only:
+- Package SHA-256: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`.
+- Manifest SHA-256: `9e680808b670add3182d99c1f8f85158b89460de5e4a1a56e5d94426eafd6767`.
+- Payload inventory SHA-256: `1888b966fec584dcf1b147a3397026ff42153b39372044f536ce08c067991545`.
+- Signature: `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust: `NOT_EVALUATED`; host test: `BLOCKED`; `hostInstallable=false`.
+- CI does not prove Device 1 package admission, publisher trust, consent, installation, runtime, broker enforcement, report storage/publication or physical-device acceptance.
+
+### 6. Current Device 1 coordination reference and dependency state
+
+At refresh, Device 1's canonical master-plan branch is `milestone/device-1-host-autonomous-remaining-work-2026-12-26`, exact HEAD `c968fce8c9a19c216673ba3c7591a6663c5c41a7`. The authoritative master-plan blob remains `2201116c7d39984f50c73fb5fcf5e6bb1b815098`; the current canonical ledger blob read from that branch is `5dfe067f8f096183a5fd14a25e406c2848c06cc3`.
+
+Device 1's own host baseline audit is complete as a baseline audit, but the shared ledger still requires Device 1 consumer verification of this refreshed producer report and pointer. Device 2 does not edit Device 1's ledger or declare consumer acceptance.
+
+### 7. Refreshed H-0002 disposition and next action
+
+- Original H-0002 report remains historical evidence for its original snapshot only; this addendum refreshes the producer evidence to exact implementation/PR head `d311a63c00bb05becb95c8e1840782062a407136` and exact CI run `52032701911`.
+- Producer status: **HANDED_OFF_PENDING_CONSUMER**.
+- Consumer: Device 1 independently verifies the canonical audit report and pointer read-back, the live implementation branch and PR #4 head, exact source/test commit and completed exact-head CI, then records ACCEPTED / REJECTED / NEEDS_CHANGES in its canonical ledger.
+- Shared Phase 0 remains **IN PROGRESS — NOT COMPLETE** until Device 1 completes that consumer verification and reconciles both gap matrices.
+- Phase 1 remains **BLOCKED_ON_PHASE_0**. The host baseline `0.1.0-draft` / API `1.0.0` versus Device 2 candidate `0.2.0-draft` / API `1.1.0` remains unresolved; no production contract pin or migration is claimed.
+
+No Device 1 production code, contract snapshot, PR state, signing key, trust root, publisher enrolment, APK, installation, release, deployment or publication was changed by this refresh. PR #4 remains open/draft/unmerged.
