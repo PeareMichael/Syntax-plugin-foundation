@@ -406,3 +406,16 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - Diagnostics remains a local test artifact: placeholder signature, publisher trust not evaluated, host test blocked and `hostInstallable=false`. CI is Device 2 evidence only and does not establish Device 1 host/runtime or physical-device acceptance.
 - PR #4 remains **open, draft and unmerged**. Device 1 remains untouched. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Next: continue malformed ZIP local/central parity (including local extra-field and offset edge cases), hostile transport/re-entrancy and SDK lifecycle teardown behavior. Preserve immutable contract pins and Device 1 ownership.
+
+
+## ZIP local-entry overlap and malformed-extra hardening — CI #230 — 27 December 2026
+
+- Exact tested source/test head: `69fabf2bc964b7f2619eddace8aed53e047bf14a`.
+- The non-extracting inspector now records each local entry's complete local-header plus compressed-data range and rejects overlapping local-entry ranges before reading manifest or payload content.
+- Added hostile archive regressions for a second valid local header embedded inside another entry's data, a truncated local extra-field header, and a local extra-field declared length exceeding the available bytes. The overlap case and both malformed-extra cases are rejected by the inspector.
+- The first attempt, CI #229 / `52042087095`, completed with 122 passed / 1 failed. The sole failure was a test-fixture offset error: the malformed-extra mutator wrote into filename bytes rather than after the variable-length local filename. The inspector correctly rejected the filename mismatch. The overlap regression passed. The fixture offset was corrected; no production repair was needed for this failure.
+- Exact-head CI [run #230 / 52042207666](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52042207666): **SUCCESS**, all 27 workflow steps passed; Goal 1 suite **123 passed, 0 failed**. Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, SDK TypeScript check and starter/package/Diagnostics/compatibility smoke checks passed.
+- SDK review covered FIFO re-entrant event ordering, stop/dispose state, pending-request rejection, listener removal/addition during dispatch, and late transport messages. Existing regressions cover the verified behaviours; no additional SDK defect was reproduced in this pass, so no speculative SDK change was made.
+- Latest tested source/test head remains `69fabf2bc964b7f2619eddace8aed53e047bf14a`. Documentation commits below are not claimed as separately executed source/test heads.
+- PR #4 remains **open, draft and unmerged**. Device 1 remains separate; no host acceptance is inferred. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Next bounded review: continue SDK hostile transport and teardown/late-message cases against the existing contract, and audit ZIP offset/prepended-data and local/central ZIP64 parity edges. Repair only reproducible defects and rerun exact-head CI.
