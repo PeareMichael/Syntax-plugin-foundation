@@ -92,7 +92,7 @@ test("LOCAL GENERATOR: unknown or duplicate capability declarations are rejected
       "create", "--template", "universal",
       "--capabilities-json", JSON.stringify([
         { id: "ui.panel.present", version: 1, reason: "First declaration." },
-        { id: "ui.panel.present", version: 1, reason: "Duplicate declaration." }
+        { id: "ui.panel.present", version: 2, reason: "Duplicate ID with a different version." }
       ]),
       "--out", duplicateProject
     ]);
@@ -221,6 +221,28 @@ test("LOCAL GENERATOR: capability reason length is bounded and declarations reje
     ]);
     assert.notEqual(extraField.status, 0);
     assert.match(extraField.stderr, /Invalid capability declaration at index 0/);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+});
+
+
+test("LOCAL GENERATOR: capability versions must match the exact pinned catalogue entry", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "syntax-capability-version-pin-"));
+  try {
+    const project = path.join(temporary, "unsupported-version");
+    const result = run([
+      "create", "--template", "universal",
+      "--capabilities-json", JSON.stringify([{
+        id: "ui.panel.present",
+        version: 2,
+        reason: "A known capability at an unpinned version."
+      }]),
+      "--out", project
+    ]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /is not present in the pinned capability catalogue/);
+    await assert.rejects(access(project));
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
