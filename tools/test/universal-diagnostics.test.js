@@ -194,3 +194,27 @@ test("SIMULATED / LOCAL ONLY: permission revocation rejects an in-flight report 
   assert.equal(h.client.outstandingRequestCount, 0);
   assert.equal(h.sent.length, 1);
 });
+
+
+test("SIMULATED / LOCAL ONLY: a fresh SDK client for a later launch gets its own single request allowance", async () => {
+  const firstLaunch = harness();
+  const firstPending = runUniversalDiagnostics(firstLaunch.client);
+  reply(firstLaunch, firstLaunch.sent[0], acceptedResponse("first-launch-report"));
+  assert.deepEqual(await firstPending, {
+    status: "accepted",
+    reportId: "first-launch-report"
+  });
+
+  const laterLaunch = harness();
+  const laterPending = runUniversalDiagnostics(laterLaunch.client);
+  assert.equal(laterLaunch.sent.length, 1);
+  assert.equal(laterLaunch.sent[0].method, "diagnostics.report.present");
+  reply(laterLaunch, laterLaunch.sent[0], acceptedResponse("later-launch-report"));
+  assert.deepEqual(await laterPending, {
+    status: "accepted",
+    reportId: "later-launch-report"
+  });
+
+  assert.equal(firstLaunch.sent.length, 1);
+  assert.equal(laterLaunch.sent.length, 1);
+});
