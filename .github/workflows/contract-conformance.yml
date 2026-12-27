@@ -19,6 +19,12 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 1
+      - name: Checkout exact Device 1 host baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: PeareMichael/Syntax
+          ref: 0d3045c28aa98aa54447e26b4c11f8924f8a515a
+          path: device1-host-baseline
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -29,6 +35,8 @@ jobs:
         run: python tools/validate_contracts.py .
         env:
           JCS_OUTPUT: ${{ runner.temp }}/syntax-jcs-python.bin
+      - name: Compare exact Device 1 and Device 2 contract snapshots
+        run: python tools/compare_contract_snapshots.py . device1-host-baseline
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
