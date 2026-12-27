@@ -128,3 +128,17 @@ This improves source-level host readiness, but does not close the Device 2 compa
 - New hardening closes hostile property-getter escapes on the Diagnostics options and injected client boundaries; fixed safe error mapping is tested.
 - Latest Diagnostics test package digest: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance is updated to the exact head/run.
 - This is plugin-side simulation and package qualification only; Device 1 still lacks the matching Diagnostics method/capability and accepted common contract. Gate B remains NOT READY; SM-02 remains HOLD.
+
+
+## Final Device 2 local Gate B preparation checkpoint — CI #328
+
+- Source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`; exact-head CI #328 / `52190239832`: **SUCCESS — 159 passed, 0 failed, 0 skipped**; full Goal 1 checks passed.
+- Added bounded SDK re-entrant inbound-message queue (64). Overflow now fails closed, rejects pending work, clears grants/listeners and detaches transport. Regression verifies 80-message flood and no reactivation.
+- Five original local cycles are reconciled and verified in `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`.
+- Current Diagnostics artifact digest `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance pins exact source/test head and CI run.
+
+**Device 2 local Gate B preparation: COMPLETE.** All plugin-side source, tests, packaging checks, security regressions, cycle evidence, compatibility matrix and handoff artifacts are prepared and CI-verified.
+
+**Matched host Gate B acceptance: OPEN / BLOCKED.** Device 1 must still supply an accepted common API/package contract, `diagnostics.report.present@1` broker/provider/native report path, device-executed runtime lifecycle/revocation proof, and controlled install/run/diagnose/stop/remove evidence. Device 1 PR #27 remains draft; its host descriptor is API 1.0.0 and its broker/catalogue omit the Diagnostics method. Device 2 remains API 1.1.0. Do not downgrade or integrate speculatively.
+
+PR #4 remains open/draft/unmerged; SM-02 joint integration remains HOLD.
