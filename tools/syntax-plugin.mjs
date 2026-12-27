@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
@@ -122,7 +122,14 @@ async function create(args) {
   if (!description.trim() || description.length > 256) {
     throw new Error("Description must contain 1–256 non-whitespace characters.");
   }
-  if (output === path.dirname(ROOT) || output === ROOT || output.startsWith(ROOT + path.sep)) {
+  const resolvedRoot = await realpath(ROOT);
+  const resolvedOutputParent = await realpath(path.dirname(output));
+  const resolvedOutput = path.join(resolvedOutputParent, path.basename(output));
+  const outputWithinRoot = path.relative(resolvedRoot, resolvedOutput);
+  const rootWithinOutput = path.relative(resolvedOutput, resolvedRoot);
+  const isContained = relative => relative === "" ||
+    (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+  if (isContained(outputWithinRoot) || isContained(rootWithinOutput)) {
     throw new Error("Refusing to write generated projects inside or above the repository.");
   }
 
