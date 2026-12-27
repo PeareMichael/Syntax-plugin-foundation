@@ -374,8 +374,10 @@ def validate_local_header(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> No
     if (crc, compressed_size, file_size) != (info.CRC, info.compress_size, info.file_size):
         fail("ZIP local and central size or CRC metadata differ")
     data_offset = info.header_offset + 30 + name_length + extra_length
-    if data_offset + info.compress_size > archive.start_dir:
+    data_end = data_offset + info.compress_size
+    if data_end > archive.start_dir:
         fail("ZIP entry data overlaps the central directory")
+    return (info.header_offset, data_end)
 
 
 def inspect_package(package: Path) -> dict:
@@ -404,6 +406,7 @@ def inspect_package(package: Path) -> dict:
         if any(info.is_dir() for info in infos):
             fail("explicit ZIP directory entries are not permitted")
 
+        local_ranges = []
         for info in infos:
             if has_zip64_extra(info.extra):
                 fail("ZIP64 extra fields are not permitted")
@@ -420,7 +423,7 @@ def inspect_package(package: Path) -> dict:
                 fail("unsupported ZIP general-purpose flags")
             if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 fail("unsupported ZIP compression method")
-            validate_local_header(archive, info)
+            local_ranges.append(validate_local_header(archive, info))
             if info.file_size > MAX_FILE and name.startswith("plugin/"):
                 fail("payload file exceeds 5 MiB")
             if info.file_size and info.file_size / max(1, info.compress_size) > MAX_RATIO:
@@ -440,6 +443,11 @@ def inspect_package(package: Path) -> dict:
                 fail("undeclared root or metadata entry: " + name)
             if name.startswith("plugin/") and name.lower().endswith(".zip"):
                 fail("nested ZIP payloads are not permitted")
+
+        ordered_ranges = sorted(local_ranges)
+        for previous, current in zip(ordered_ranges, ordered_ranges[1:]):
+            if current[0] < previous[1]:
+                fail("ZIP local entries overlap")
 
         if not ROOT_FILES.issubset(set(names)):
             fail("required manifest or publisher metadata file is missing")

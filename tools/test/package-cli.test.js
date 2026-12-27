@@ -83,6 +83,30 @@ async function mutateRawZip(source, destination, mode) {
     else if (mode === "local-compression") bytes.writeUInt16LE(99, local + 8);
     else if (mode === "local-crc") bytes.writeUInt32LE(0x12345678, local + 14);
     else if (mode === "local-name") bytes[local + 30] ^= 0x01;
+    else if (mode === "local-extra-truncated") bytes.writeUInt16LE(1, local + 28);
+    else if (mode === "local-extra-length") {
+      bytes.writeUInt16LE(4, local + 28);
+      bytes.writeUInt16LE(0xcafe, local + 30);
+      bytes.writeUInt16LE(0xffff, local + 32);
+    }
+  } else if (mode === "overlapping-local-entries") {
+    const centralSignature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+    const centralOffsets = [];
+    for (let at = 0; (at = bytes.indexOf(centralSignature, at)) !== -1; at += 4) centralOffsets.push(at);
+    assert.ok(centralOffsets.length >= 2);
+    const firstCentral = centralOffsets[0];
+    const secondCentral = centralOffsets[1];
+    const firstLocal = bytes.readUInt32LE(firstCentral + 42);
+    const secondLocal = bytes.readUInt32LE(secondCentral + 42);
+    const firstNameLength = bytes.readUInt16LE(firstLocal + 26);
+    const firstExtraLength = bytes.readUInt16LE(firstLocal + 28);
+    const firstData = firstLocal + 30 + firstNameLength + firstExtraLength;
+    const secondNameLength = bytes.readUInt16LE(secondLocal + 26);
+    const secondExtraLength = bytes.readUInt16LE(secondLocal + 28);
+    const secondHeaderLength = 30 + secondNameLength + secondExtraLength;
+    const secondHeader = Buffer.from(bytes.subarray(secondLocal, secondLocal + secondHeaderLength));
+    secondHeader.copy(bytes, firstData);
+    bytes.writeUInt32LE(firstData, secondCentral + 42);
   } else {
     const signature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
     const central = bytes.indexOf(signature);
@@ -287,7 +311,9 @@ test("inspector rejects local ZIP headers that disagree with central metadata", 
     ["local-flags", /local and central flags or compression method differ/],
     ["local-compression", /local and central flags or compression method differ/],
     ["local-crc", /local and central size or CRC metadata differ/],
-    ["local-name", /local and central filenames differ/]
+    ["local-name", /local and central filenames differ/],
+    ["local-extra-truncated", /malformed ZIP extra field/],
+    ["local-extra-length", /malformed ZIP extra field length/]
   ];
   for (const [mode, expected] of cases) {
     const mutated = path.join(temp, mode + ".zip");
@@ -296,6 +322,17 @@ test("inspector rejects local ZIP headers that disagree with central metadata", 
     assert.notEqual(result.status, 0, mode + " unexpectedly passed");
     assert.match(result.stderr, expected, mode);
   }
+});
+
+test("inspector rejects overlapping ZIP local-entry ranges", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const mutated = path.join(temp, "overlap.zip");
+  await mutateRawZip(source, mutated, "overlapping-local-entries");
+  const result = inspect(mutated);
+  assert.notEqual(result.status, 0, "overlapping local entries unexpectedly passed");
+  assert.match(result.stderr, /ZIP local entries overlap/);
 });
 
 test("inspector rejects encryption, data descriptors and unsupported compression", async t => {
