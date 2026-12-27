@@ -127,3 +127,15 @@ The full repository verification and test-only packaging smoke passed in CI. The
 Device 1's experimental runtime branch `work/syntax-android-plugin-runtime-isolation-v0.1` at `719b7a63dee753a28fc62eedc24fbc1372286c9a` passed JVM tests and instrumentation-source compilation in [run 52000650391](https://github.com/PeareMichael/Syntax/actions/runs/52000650391), but its own security review still records missing production wiring, consent/trust admission integration and device validation. Device 1 contract PR [#20](https://github.com/PeareMichael/Syntax/pull/20) remains draft and unmerged; host contract `0.1.0-draft` / API `1.0.0` is not migrated to Device 2's `0.2.0-draft` / API `1.1.0` pin.
 
 **Integration decision:** no speculative adapter. Wait for an accepted immutable compatible host contract, production bridge/bootstrap, host-enforced trust/consent/capability path and controlled host test-install evidence. No signing, installation, merge, release, publication or deployment is claimed.
+
+
+## Phase 1 consumer review and restored candidate negative fixtures — 27 December 2026
+
+- Device 1 baseline: `0.1.0-draft` / Host API `1.0.0`; Device 2 candidate: `0.2.0-draft` / Host API `1.1.0`. Neither is production accepted.
+- Device 2 review H-0003: `docs/contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md` on the canonical coordination branch. Recommendation: preserve both pins until the owner explicitly accepts one reconciled contract.
+- Candidate-preparation branch: `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`; exact tested head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`.
+- Restored negative vectors: unsupported runtime pair; trailing slash; trailing dot; reserved device name; case-fold collision; host API incompatible minimum; exclusive maximum boundary; unknown capability; unsupported capability version.
+- Candidate-specific API boundary values are deliberate: host API 1.1.0 is outside minimum 1.2.0 and is equal to (therefore excluded by) maximumExclusive 1.1.0.
+- Fixture-set blob `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`; Python validator blob `7f84454dba4cb74fe2e49e3d300fc9b42692816e`; Ajv validator blob `efa22bc11ebef685c88943187c4d4699ecb3a470`.
+- CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS — Python 91 checks; exact expected semantic rejection for all eight semantic vectors; schema rejection for the runtime-pair vector; Ajv and fixture-index parity; 44-case hostile ZIP, Commons Compress and deferred package/streaming checks passed.
+- This candidate-preparation branch does not change the immutable snapshot or production contract pin. Device 1 parser/resource alignment and owner acceptance remain pending.
