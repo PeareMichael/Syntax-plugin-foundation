@@ -140,3 +140,26 @@ The proposed host pipeline is: validate session/grant/foreground user action →
 CI run [52026160896](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52026160896) (run #149) passed against exact tested source commit `d8fd173304a10064203224dccf08a85c7aa48895`: 85 tests passed, 0 failed. The report schema verifier accepted both valid report fixtures and rejected all four structural/privacy and three semantic/privacy negative fixtures. Independent Ajv schema validation, package/starter/Diagnostics smoke tests and deterministic Diagnostics package reproduction passed.
 
 The current Device 2 branch/PR may contain later documentation-only link and handoff updates. PR #4 remains draft and unmerged. This evidence is still Device 2 local tooling and fake-adapter conformance, not Device 1 host execution or physical-device acceptance.
+
+
+## 9. Cross-device master-plan reconciliation — 27 December 2026
+
+The current controlling plan is [PeareMichael/Syntax/docs/SYNTAX_PMS_MASTER_PLAN_AND_SOURCE_OF_TRUTH_2026-12-27.md](https://github.com/PeareMichael/Syntax/blob/milestone/device-1-host-autonomous-remaining-work-2026-12-26/docs/SYNTAX_PMS_MASTER_PLAN_AND_SOURCE_OF_TRUTH_2026-12-27.md), read at plan commit `2201116c7d39984f50c73fb5fcf5e6bb1b815098`. It supersedes conflicting older roadmaps and handoffs. Its three gates remain distinct: Device 2 foundation, Device 1 host implementation, and user-run physical-device acceptance after explicit APK-build approval.
+
+### Current Device 2 evidence
+
+- Branch: `device-2/universal-plugin-foundation-2026-12-26`; source/test commit: `1661af0de574235a757463f89d5e76b34f7ff16d`.
+- Exact-head CI: [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059) — SUCCESS, **97/97 tests passed**; Python contract/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks passed.
+- SDK request-ID generator exception handling is hardened; thrown factory exceptions become fixed, safe rejected promises, with no dispatched request or pending-entry leak.
+- Diagnostics package digest: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; test-only placeholder signature, publisher trust not evaluated, host test blocked and `hostInstallable=false`.
+- PR #4 remains open, draft and unmerged.
+
+### Contract reconciliation required before real integration
+
+Device 2 remains pinned to candidate `syntax.plugin-host 0.2.0-draft` / Host API `1.1.0` at `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`, fixture blob `6cd090451842b570551f11acedbfa0e1605712de`. Device 1's current integration/preflight PR records retain production `0.1.0-draft` / API `1.0.0`. Device 1 PR #20 is a draft reconciliation proposal and is not accepted. Do not change the contract snapshot, claim compatibility, or implement host adapters until the user and Device 1 accept one compatible pin and provide the actual host interfaces.
+
+Device 1 currently has separate PMS metadata integration (PR #22, branch head `7de009992ab123d6a4daccb73d8f0699d3ba9b7a`) and strict package preflight work (PR #23, branch head `fec1df2bc60f653c30aedbd1cb4a502f59cf50ce`). These are useful host-side foundations but do not establish production installation, trust/admission completion, runtime/broker execution or real Diagnostics execution. Instrumentation source compilation is not executed instrumentation testing.
+
+### Next action
+
+Device 2 continues bounded, host-independent template/SDK conformance and documentation. Device 1 owns host admission, consent, trust, installer, runtime, broker, host diagnostics/report validation and physical acceptance. No APK build/install, signing, trust enrolment, merge, external publication, deployment or release is authorised by this handoff.
