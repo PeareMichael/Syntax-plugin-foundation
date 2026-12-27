@@ -273,3 +273,40 @@ The exact Device 1 baseline and Device 2 draft candidate are compared in candida
 - The 0.2.0-draft snapshot remains immutable; \`ownerAccepted=false\`, \`productionPinned=false\`, and \`hostProfileAccepted=false\`. H-0003/H-0004 acknowledgement, explicit owner acceptance, accepted host APIs and executable host test route remain outstanding. D2-10 matched readiness remains **NOT READY**.
 - Intermediate CI #306–#309 failures were test-fixture/assertion construction issues during the new negative-case work; the corrected exact head is CI #310 above. These failed runs are retained in GitHub Actions history and are not counted as passing evidence.
 
+
+
+## Device 1 latest host/interface re-audit — 27 December 2026 23:3x UTC
+
+**Purpose:** Re-check the actual Device 1 contract, host broker/runtime and lifecycle evidence before proposing any Device 2 integration. This is a read-only consumer audit; it does not accept or change either contract.
+
+### Device 1 evidence inspected
+
+| Evidence | Exact reference | What it proves | What it does not prove |
+|---|---|---|---|
+| Contract reconciliation PR #20 | `PeareMichael/Syntax@7edd3331473f76f55c4aa02b848b81b4951a19e8`; open/draft | Device 1 documents the 0.1.0-draft/API 1.0.0 baseline against the 0.2.0-draft/API 1.1.0 candidate and has independent JVM/schema/parity reference tests. | Owner acceptance, production migration, Android runtime compatibility or final package profile. |
+| Lifecycle/permission PR #24 | `PeareMichael/Syntax@8c30d0d009ccd1d805e08495a50949de4caf5bf7`; open/draft | Host-side explicit capability grant gating, fail-closed decisions, serialized allow/deny/revoke and additional admission/recovery metadata checks. Exact-head JVM CI [52162683161](https://github.com/PeareMichael/Syntax/actions/runs/52162683161) and contract CI [52162683231](https://github.com/PeareMichael/Syntax/actions/runs/52162683231) passed; reported JVM evidence is 233 tests, 0 failures/errors/skips. | Active runtime-session termination, in-flight broker revocation enforcement, real plugin execution, physical-device/process-interruption proof. PR #24 explicitly lists the runtime-session adapter/host execution controller as missing. |
+| Host runtime/broker implementation branch | `work/diagnostics-host-runtime-v0.1` at `4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf`; runtime implementation note blob `dcca25e7cf8ca5bb10aa76841868e628761df1d1` | A JavaScriptSandbox/MessagePort broker and lifecycle candidate exists for the older 0.1.0-draft contract; it uses session-bound identity, current grant checks and the five older methods. | It is not shown wired into the latest PMS/permission-gate branch; package verifier defaults to reject; host services/UI are injected; no physical-device runtime proof. |
+| Runtime broker method allowlist | `PluginHostBroker.java`, blob `0ef63fb1f4c8fe3aca00d55002a06a7701408c92` on the runtime branch | Allowlisted methods are `ui.panel.present`, `health.summary.read`, `storage.get`, `storage.put`, `storage.delete`. | There is no `diagnostics.report.present` method or mapping in this broker revision. |
+| Diagnostics report contract proposal | `contract/diagnostics-report-v1` at `dd4ce2fcf0653f252877c851a413a2057de51377`; descriptor blob `c51570073d5c203ca487093b20516d99e6742e97`; report specification blob `4f3c7be37d9a9c7bfb303397491edb600cb6ae0d` | Device 1 has a draft 0.2.0/API 1.1.0 diagnostics-report proposal with `diagnostics.report.present@1`, default grant false, foreground/user-initiated invocation, one request per launch and host-owned native rendering. | This is a draft contract/specification branch, not a production host implementation or acceptance record. |
+
+### Concrete compatibility findings
+
+1. **API mismatch:** Device 2 Universal Diagnostics manifest requires Host API minimum `1.1.0`. The inspected Device 1 runtime branch is explicitly pinned to Host API `1.0.0`. It cannot accept this Diagnostics package as-is.
+2. **Method mismatch:** Device 2 calls `diagnostics.report.present`; the inspected Device 1 runtime broker only implements the five legacy methods listed above. The method is not wired into the broker.
+3. **Runtime/lifecycle gap:** Device 1 PR #24 adds metadata permission gating, but its own remaining-gaps section says there is no runtime-session adapter/controller proving sessions stop, callbacks block and in-flight calls reject after Deny/Revoke. The older runtime branch has a lifecycle/broker candidate, but no evidence it is integrated with the newer permission-gate branch or Diagnostics method.
+4. **Package-profile mismatch:** Device 2's immutable 0.2.0-draft profile is stricter (61 payload files / 64 total ZIP entries, 25 MiB expanded, no directory entries or data descriptors) than the Device 1 0.1.0-draft baseline (200 payload files / 205 total entries, 50 MiB expanded, descriptors permitted). A shared `syntax-plugin-zip/1` label does not resolve these differences.
+5. **Authority and acceptance:** Device 1 PR #20 remains open/draft; the 0.2.0/API 1.1.0 branch and Diagnostics specification are drafts. No explicit owner acceptance or common immutable production pin was found.
+
+### Integration decision
+
+**DO NOT PROPOSE OR START JOINT INTEGRATION YET.** Continue independent Device 2 work only. No speculative host adapter, protocol downgrade, capability substitution, package-profile weakening or contract migration is authorised.
+
+The next valid integration checkpoint requires all of the following:
+- explicit owner decision on the common contract/API and package profile;
+- one accepted immutable descriptor/schema/fixture pin consumed by both repositories;
+- Device 1 broker mapping and host-native Diagnostics report provider for `diagnostics.report.present@1`;
+- proof that current grant/revocation decisions reach the active runtime and block in-flight/future operations;
+- actual host bootstrap/entrypoint, trust/admission/consent and controlled test-install route;
+- exact-head paired conformance evidence, followed by separately authorised device acceptance.
+
+**Disposition:** Device 1 has made meaningful host-side progress, but the interfaces are not yet integration-ready. Device 2 Gate B remains **NOT READY**; SM-02 remains blocked. All observations above are draft/branch evidence, not owner acceptance or device execution.
