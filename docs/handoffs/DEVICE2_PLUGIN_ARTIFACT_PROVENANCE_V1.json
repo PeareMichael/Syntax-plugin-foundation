@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:11:43Z",
+  "generatedAt": "2026-12-27T03:19:25Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "ac79241f6ffeaeb64fa6d0e833fb7629bab40f07",
+  "sourceAndTestCommit": "7fb810f43ff05f5f2f323d6876acbe43574a14f2",
   "workflow": {
-    "runNumber": 270,
-    "runId": 52048880212,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048880212",
+    "runNumber": 283,
+    "runId": 52049694693,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049694693",
     "conclusion": "success",
     "tests": {
-      "passed": 140,
+      "passed": 141,
       "failed": 0,
       "skipped": 0
     }
@@ -68,8 +68,18 @@
       "invalid-ftp-url.json": "38442be0541ba0aaa4f4a26ce62d6e0a37a0e9c8",
       "invalid-unc-path.json": "a41546dd730cb149cc64c4dd2f33f0c457de32a8",
       "invalid-network-endpoint.json": "1ef8a61fb69caca172bc0e4b82900841e682cf1b",
-      "invalid-severity-counts.json": "a062096ce6be0b9c80a718aa6a494cce004d2efd"
-    }
+      "invalid-severity-counts.json": "a062096ce6be0b9c80a718aa6a494cce004d2efd",
+      "invalid-ipv6-endpoint.json": "979bc7510f596434908d13d6d3beda2a18fde8c8"
+    },
+    "privacyCoverage": [
+      "URLs and non-HTTP URI schemes",
+      "email addresses and bearer/API credentials",
+      "private-key and JWT markers",
+      "Windows and UNC paths",
+      "IPv4 and IPv6 endpoints",
+      "MAC hardware identifiers",
+      "named DNS endpoints including internal/local suffixes"
+    ]
   },
   "packageProfileQualification": {
     "candidate": "syntax.plugin-host@0.2.0-draft",
