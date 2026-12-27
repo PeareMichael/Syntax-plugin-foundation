@@ -8,9 +8,13 @@ const ERROR_CODES = new Set([
   "RESOURCE_LIMIT", "STORAGE_QUOTA_EXCEEDED", "SCHEMA_MISMATCH",
   "HOST_UNAVAILABLE", "INTERNAL_ERROR"
 ]);
-const CAPABILITIES = new Set([
-  "ui.panel.present", "storage.private", "health.summary.read", "diagnostics.report.present"
+const CAPABILITY_VERSIONS = new Map([
+  ["ui.panel.present", 1],
+  ["storage.private", 1],
+  ["health.summary.read", 1],
+  ["diagnostics.report.present", 1]
 ]);
+const CAPABILITIES = new Set(CAPABILITY_VERSIONS.keys());
 const METHOD_CAPABILITY = Object.freeze({
   "ui.panel.present": "ui.panel.present",
   "storage.get": "storage.private",
@@ -200,7 +204,7 @@ function validLifecycleEvent(message) {
       const seen = new Set();
       return params.grantedCapabilities.every(item => {
         if (!exactKeys(item, ["id", "version"]) || !CAPABILITIES.has(item.id) ||
-            !Number.isInteger(item.version) || item.version < 1 || seen.has(item.id)) return false;
+            item.version !== CAPABILITY_VERSIONS.get(item.id) || seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
       });
@@ -210,8 +214,8 @@ function validLifecycleEvent(message) {
         ["user_disabled", "permission_revoked", "host_shutdown", "update", "uninstall", "runtime_failure", "resource_limit"].includes(params.reason);
     case "lifecycle.permission_changed":
       return exactKeys(params, ["capabilityId", "version", "granted"]) &&
-        CAPABILITIES.has(params.capabilityId) && Number.isInteger(params.version) &&
-        params.version >= 1 && typeof params.granted === "boolean";
+        CAPABILITIES.has(params.capabilityId) && params.version === CAPABILITY_VERSIONS.get(params.capabilityId) &&
+        typeof params.granted === "boolean";
     case "lifecycle.host_state_changed":
       return exactKeys(params, ["state"]) && ["ready", "degraded", "offline", "recovering"].includes(params.state);
     case "lifecycle.update_pending":
