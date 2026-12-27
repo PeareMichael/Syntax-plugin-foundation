@@ -273,3 +273,15 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - No implementation repair was needed; the new tests confirm the existing fail-closed generator behaviour.
 - PR #4 read-back at the tested source/test head: open, draft, unmerged. No merge, signing, trust enrolment, host installation, APK build, deployment, publication or release.
 - Next: continue the bounded universal-template inventory and CLI adversarial review; keep Device 2 host-independent and preserve the pinned contract.
+
+
+## Exact capability-version pin regression and repair — CI #197 — 27 December 2026
+
+- Strengthened the duplicate capability test so the duplicate ID uses a different version, proving duplicate detection is by capability ID rather than the combined ID/version tuple.
+- Added a distinct regression asserting a known capability at unpinned version 2 is rejected by the exact pinned catalogue check and no output directory is created.
+- First run #196 / `52036714262` found one test harness defect: the new no-output assertion called `access()` without importing it. **107 passed, 1 failed**; failure was a test-only `ReferenceError: access is not defined`, not a production implementation failure.
+- Repaired the test import to include `access` from `node:fs/promises`; no production code was changed. Exact repaired source/test commit: `e0ea22d7317f08417f5b4a7baab989b2108fbd2f`; file read-back blob `688b83dc5ca66f355b913a2ec757f3546b823ff3`.
+- Rerun CI #197 / `52036783439`: **SUCCESS**, all 27 workflow steps passed; exact Node suite **108 passed, 0 failed**; SDK TypeScript consumer check passed; Python contract/semantic, Diagnostics privacy, independent Ajv, hostile ZIP, strict ZIP structural, deferred package/streaming, Goal 1 and all starter/package/Diagnostics smoke checks passed.
+- PR #4 read-back at repaired tested head: `e0ea22d7317f08417f5b4a7baab989b2108fbd2f`, open, draft, unmerged.
+- No production implementation repair, contract migration, Device 1 change, signing, trust enrolment, APK build/install, merge, deployment, publication or release.
+- Next bounded work: continue host-independent SDK/template conformance review from the repaired exact tested head; keep the immutable contract pins and Device 1 responsibilities unchanged.
