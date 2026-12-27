@@ -348,3 +348,13 @@ Re-audit after Device 1's newer PMS runtime work:
 - Diagnostics now catches hostile getters on both the caller-supplied options object and the injected SDK client's `presentDiagnosticsReport` property; no untrusted property access escapes as a rejected promise. New proxy/getter tests assert fixed `INTERNAL_ERROR` output and no secret leakage.
 - Latest Diagnostics package SHA-256 is `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance updated to this exact source/test commit and run. The previous `2da343...` digest belongs to the prior source version.
 - Device 1 PR #27 contract/method mismatch and integration HOLD are unchanged.
+
+
+## Device 2 SDK transport hardening — exact-head CI #328
+
+- Exact source/test head: `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`.
+- CI #328 / run `52190239832`: **SUCCESS**, 159 passed, 0 failed, 0 skipped; complete Goal 1 suite passed.
+- New security control: SDK re-entrant inbound host-message queue is capped at 64. Overflow fails closed, clears queued messages/grants/listeners, rejects pending work with fixed `RESOURCE_LIMIT`, reports a bounded violation code and detaches the transport. Test covers an 80-message re-entrant flood, pending-request rejection and non-reactivation.
+- Detailed audit: `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
+- Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; signature is a test placeholder and host installability remains false.
+- Device 1 contract/capability mismatch remains; matched Gate B and SM-02 remain HOLD.
