@@ -258,3 +258,14 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - [CI #213 / 52039703099](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52039703099) succeeded: all 27 workflow steps, **117 passed, 0 failed**. Both symlink-swap regression cases passed.
 - Archive-inspector reviewed parity checks remain intact; additional malformed-archive corpus coverage and universal template output-creation race review remain open. SDK lifecycle review continues; no new defect reproduced in this pass.
 - Device 1 remains separate. The local Diagnostics package is not signed/trusted/installable and no host/runtime acceptance is inferred. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+
+ 
+## Latest Device 2 development checkpoint — CI #221 — 27 December 2026
+
+- Current tested branch head: `85584728fbd075ad39e2f494e93abe136969ef2e`.
+- Generator output creation now uses the canonical parent path verified by the repository-containment check. A deterministic adversarial test swaps the original symlink parent to the repository between validation and creation; generated output remains in the original external parent.
+- Package inspection now rejects DOS directory attributes independently of Unix mode bits and filename suffixes. A crafted archive regression passes by being rejected.
+- SDK lifecycle dispatch now uses a listener snapshot, so callbacks registered during dispatch start on the next event, while callbacks removed before their turn are skipped. The event-ordering regression passes.
+- [CI #221 / 52040445496](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52040445496): **SUCCESS** on the exact head; all 27 workflow steps passed; SDK TypeScript check passed; Goal 1 suite **120 passed, 0 failed**. Python contract/semantic, Diagnostics privacy/schema, independent Ajv, hostile ZIP, strict ZIP structural, deferred package/streaming and all starter/package/Diagnostics/compatibility smoke checks passed.
+- PR #4 remains **open, draft and unmerged** at this head. Device 1 is separate; no host acceptance is inferred. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Continue adversarial archive parity and deeper SDK lifecycle/event-ordering review from this exact tested head.
