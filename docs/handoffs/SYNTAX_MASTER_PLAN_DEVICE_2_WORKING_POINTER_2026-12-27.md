@@ -88,3 +88,29 @@ Device 2 cannot directly edit Device 1's canonical ledger unless an authorized, 
 - **Phase status:** Shared Phase 0 remains IN PROGRESS — NOT COMPLETE pending Device 1 consumer verification. Phase 1 remains BLOCKED_ON_PHASE_0. The Device 1 host baseline `0.1.0-draft` / API `1.0.0` and Device 2 candidate `0.2.0-draft` / API `1.1.0` are not reconciled or promoted.
 
 This pointer is a navigation/handoff record, not a second roadmap. The Device 1 master plan remains authoritative. No merge, contract migration, signing, publisher enrolment, APK build, installation, publication, deployment or release was performed.
+
+
+---
+
+## Phase 1 Device 2 consumer review — H-0003 (27 December 2026)
+
+**Producer disposition:** CONSUMER REVIEW COMPLETE — CHANGES REQUIRED BEFORE CANDIDATE PROMOTION. Device 1 acknowledgement and owner acceptance are pending.
+
+- Review: [Phase 1 Device 2 Contract Consumer Review](../contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md).
+- Review commit: `93f544fb18ac1c2e7e5f73457ee2a3847210cd01`.
+- Review blob: `9ac822423bd7a6812ee4572bd63a93c348bda209`.
+- Reviewed Device 1 matrix commit/blob: `4c680bb66b497541f79a1411904512464ae5b03e` / `dbab522a9b31a2efb00c2886faa3977df2beabd0`.
+- Independently compared Device 1 host fixture index blob `8f7fb7e18738bba74f39b3228fa608f25aae237c` with Device 2 immutable candidate fixture index blob `6cd090451842b570551f11acedbfa0e1605712de`.
+- Confirmed one omitted schema-negative vector (`manifest.invalid-runtime-pair.json`) and eight omitted semantic-negative vectors: trailing slash, trailing dot, reserved device name, case-fold collision, incompatible host API, exclusive maximum host API, unknown capability and unsupported capability version.
+- Confirmed package-profile deltas: payload files 200 → 61; expanded payload 50 MiB → 25 MiB; total ZIP entries 205 → 64; explicit directory entries accepted/ignored → forbidden; data descriptors conditionally accepted → forbidden. Compressed size, per-file expanded size and expansion ratio remain 25 MiB, 5 MiB and 100:1 respectively.
+- Reviewed Diagnostics capability/method, host-generated report/privacy boundary, host-mediated publisher interface, unresolved host `packageName` mapping and REQUEST_TIMEOUT deadline/cancellation ownership.
+- **Device 2 recommendation:** retain both draft pins unchanged; restore or replace all nine negative vectors on a separate candidate-preparation branch; Device 1 aligns host parser/resource ceilings and defines host identity mapping; both sides cross-test exact candidate pins; owner explicitly accepts one reconciled contract before any production pin/migration.
+- Consumer handoff H-0003 is published; Device 1 must independently read back and acknowledge in its canonical ledger. No consumer acceptance is claimed.
+- Device 2 will proceed with the nine-vector fixture restoration and other independent Cycle 5 work. Host-dependent installation/runtime remains outside Device 2.
+
+### CI #236 retry closeout
+
+- Run `52044310190`, attempt 1 failed because Maven Central returned HTTP 429 resolving `exec-maven-plugin:3.5.1`; this was an external dependency rate-limit, not a test failure.
+- Failed-job-only retry attempt 2 completed SUCCESS. Job `contract-conformance` ID `160924502106`; exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
+- Complete Goal 1 suite: **130 passed, 0 failed, 0 skipped**. Python contract validator (82 checks), Diagnostics report schema/privacy, independent Ajv, deterministic 44-case hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, universal starter/package/Diagnostics smoke and deterministic package reproduction passed.
+- The run remains plugin-side/local reference evidence. It does not prove host trust, admission, consent, installation, runtime, report storage or physical-device acceptance. Diagnostics signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, `hostInstallable=false`.
