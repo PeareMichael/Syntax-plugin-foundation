@@ -538,6 +538,7 @@ export function createPluginClient(transport, options = {}) {
       disposed = true;
       active = false;
       ended = true;
+      incomingMessages.length = 0;
       grants.clear();
       rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin client has been disposed."));
       if (typeof unsubscribe === "function") {

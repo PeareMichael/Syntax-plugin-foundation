@@ -88,6 +88,40 @@ async function mutateRawZip(source, destination, mode) {
     await writeFile(destination, shifted);
     return;
   }
+  if (mode === "zip64-local-extra" || mode === "zip64-central-extra") {
+    const zip64 = Buffer.from([0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    const centralSignature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+    const centralOffsets = [];
+    for (let at = 0; (at = bytes.indexOf(centralSignature, at)) !== -1; at += 4) centralOffsets.push(at);
+    assert.ok(centralOffsets.length >= 1);
+    if (mode === "zip64-local-extra") {
+      const localOffsets = centralOffsets.map(offset => bytes.readUInt32LE(offset + 42));
+      const firstLocal = localOffsets[0];
+      const nameLength = bytes.readUInt16LE(firstLocal + 26);
+      const extraLength = bytes.readUInt16LE(firstLocal + 28);
+      const insertion = firstLocal + 30 + nameLength;
+      const shifted = Buffer.concat([bytes.subarray(0, insertion), zip64, bytes.subarray(insertion)]);
+      shifted.writeUInt16LE(extraLength + zip64.length, firstLocal + 28);
+      for (let index = 0; index < centralOffsets.length; index += 1) {
+        const offset = centralOffsets[index] + zip64.length;
+        shifted.writeUInt32LE(localOffsets[index] + (localOffsets[index] >= insertion ? zip64.length : 0), offset + 42);
+      }
+      const endOffset = shifted.length - 22;
+      shifted.writeUInt32LE(shifted.readUInt32LE(endOffset + 16) + zip64.length, endOffset + 16);
+      await writeFile(destination, shifted);
+      return;
+    }
+    const firstCentral = centralOffsets[0];
+    const nameLength = bytes.readUInt16LE(firstCentral + 28);
+    const extraLength = bytes.readUInt16LE(firstCentral + 30);
+    const insertion = firstCentral + 46 + nameLength;
+    const shifted = Buffer.concat([bytes.subarray(0, insertion), zip64, bytes.subarray(insertion)]);
+    shifted.writeUInt16LE(extraLength + zip64.length, firstCentral + 30);
+    const endOffset = shifted.length - 22;
+    shifted.writeUInt32LE(shifted.readUInt32LE(endOffset + 12) + zip64.length, endOffset + 12);
+    await writeFile(destination, shifted);
+    return;
+  }
   if (mode === "trailing") {
     await writeFile(destination, Buffer.concat([bytes, Buffer.from("TRAILING")]));
     return;
@@ -335,6 +369,19 @@ test("inspector rejects ZIP64, multi-disk, trailing data and invalid central bou
     const result = inspect(mutated);
     assert.notEqual(result.status, 0, mode + " unexpectedly passed");
     assert.match(result.stderr, expected, mode);
+  }
+});
+
+test("inspector rejects ZIP64 extra fields in either local or central records", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  for (const mode of ["zip64-local-extra", "zip64-central-extra"]) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, /ZIP64 extra fields are not permitted/);
   }
 });
 

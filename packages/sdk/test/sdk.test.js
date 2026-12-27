@@ -1007,3 +1007,38 @@ test("a synchronous response followed by a transport throw settles only once", a
   assert.equal(client.outstandingRequestCount, 0);
   client.dispose();
 });
+
+
+test("dispose from a lifecycle callback drops queued re-entrant transport messages", () => {
+  let listener;
+  const violations = [];
+  const received = [];
+  const transport = {
+    send() {},
+    subscribe(callback) { listener = callback; return () => {}; }
+  };
+  const client = createPluginClient(transport, {
+    onProtocolViolation: reason => violations.push(reason)
+  });
+  client.onLifecycle(event => {
+    received.push(event.event);
+    if (event.event === "lifecycle.start") {
+      listener({
+        protocol: SYNTAX_PROTOCOL_VERSION, type: "event",
+        event: "lifecycle.host_state_changed", params: { state: "degraded" }
+      });
+      client.dispose();
+    }
+  });
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [], sessionContext: "test-session-context-0001"
+    }
+  });
+  assert.deepEqual(received, ["lifecycle.start"]);
+  assert.deepEqual(violations, []);
+  assert.equal(client.isActive, false);
+  assert.equal(client.outstandingRequestCount, 0);
+});
