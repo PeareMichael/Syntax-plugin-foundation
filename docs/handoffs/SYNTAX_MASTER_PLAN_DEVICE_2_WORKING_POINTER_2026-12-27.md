@@ -114,3 +114,13 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - Failed-job-only retry attempt 2 completed SUCCESS. Job `contract-conformance` ID `160924502106`; exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
 - Complete Goal 1 suite: **130 passed, 0 failed, 0 skipped**. Python contract validator (82 checks), Diagnostics report schema/privacy, independent Ajv, deterministic 44-case hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, universal starter/package/Diagnostics smoke and deterministic package reproduction passed.
 - The run remains plugin-side/local reference evidence. It does not prove host trust, admission, consent, installation, runtime, report storage or physical-device acceptance. Diagnostics signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, `hostInstallable=false`.
+
+
+### H-0003 tested candidate follow-up — 27 December 2026
+
+- H-0003 review updated with candidate restoration evidence; review file commit: `06fe35ba042b5ff0423560983afb132c313a68be`; new review blob: `3138ded40b9105503005ea383a57943a07d92d3c`.
+- Candidate branch: `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`; tested head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`.
+- Candidate CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS — Python 91 checks; all nine restored negative vectors tested for exact expected failure reasons; Ajv/index parity; hostile ZIP 44 cases; Commons Compress and deferred package/streaming checks passed.
+- The immutable candidate snapshot remains `1f9d3233befd44851fcf4e8e934891b8f6a022ea`; no contract migration or production pin. Device 1 consumer acknowledgement and owner acceptance remain pending.
+- Device 2 full Goal 1 CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2: SUCCESS, 130/130 tests on exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
+- Implementation branch documentation commits now record the result; current implementation branch head is to be resolved from the live ref, not inferred from a prior test commit.
