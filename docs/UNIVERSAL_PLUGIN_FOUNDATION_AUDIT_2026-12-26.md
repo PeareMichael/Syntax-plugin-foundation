@@ -190,3 +190,22 @@ Continue the reusable Universal Plugin Foundation template's host-independent co
 ## Next bounded conformance review
 
 Continue with concrete SDK/template boundary cases only. Review invalid host timestamps, request/response bounds and transport failure cleanup against the pinned protocol; do not add local timeout or cancellation semantics that would conflict with Device 1's still-unaccepted host contract. Keep all host integration gates unchanged.
+
+
+## Master-plan reconciliation and SDK request-ID hardening — 27 December 2026
+
+**Authoritative cross-device plan:** `PeareMichael/Syntax/docs/SYNTAX_PMS_MASTER_PLAN_AND_SOURCE_OF_TRUTH_2026-12-27.md`, on Device 1 branch `milestone/device-1-host-autonomous-remaining-work-2026-12-26`, plan commit `2201116c7d39984f50c73fb5fcf5e6bb1b815098`. This is the single working plan for the shared PMS completion effort; older handoffs are supporting history and must not override it.
+
+**Device 2 exact baseline:** branch `device-2/universal-plugin-foundation-2026-12-26`; source/test head `1661af0de574235a757463f89d5e76b34f7ff16d`; PR #4 remains open, draft and unmerged.
+
+- Found that a throwing injected `requestIdFactory` escaped synchronously from an SDK method. Contained the exception and return a rejected promise with fixed `INVALID_MESSAGE` text; the untrusted exception text is not retained in the public error or stack.
+- Added regression coverage proving the call itself does not throw, no message is sent, no pending request is retained and the exception secret is absent.
+- Implementation: `d5dda85661d4bc8faa17e7803b851c812069b891`; test: `1661af0de574235a757463f89d5e76b34f7ff16d`.
+- Exact-head CI [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059): **SUCCESS**, complete Goal 1 suite **97 passed, 0 failed**. Python contract/semantic validation, Diagnostics report schema/privacy fixtures, independent Ajv, hostile ZIP checks, deferred package/streaming checks and generator/package smoke checks passed.
+- Diagnostics test package SHA-256: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`. It remains test-only: `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, `hostInstallable=false`.
+
+**Cross-device contract status:** Device 2 remains pinned to host contract `0.2.0-draft`, Host API `1.1.0`, source `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`, fixture blob `6cd090451842b570551f11acedbfa0e1605712de`. Device 1's current PMS integration/preflight PR records still identify production `0.1.0-draft` / API `1.0.0`; Device 1 PR #20 is a draft reconciliation proposal, not an accepted migration. No contract pin, copied schema or fixture was changed. No host bridge/runtime semantics are invented.
+
+**Device 1 evidence snapshot:** master-plan branch head `b97e8441097c94e6a166490f0beb0ca92eb6684a`; PMS integration branch `integration/pms-diagnostics-e2e-2026-12-26` head `7de009992ab123d6a4daccb73d8f0699d3ba9b7a` (PR #22); package preflight branch `device-1/package-inventory-preflight-2026-12-26` head `fec1df2bc60f653c30aedbd1cb4a502f59cf50ce` (PR #23). Those branches evidence PMS metadata management and strict package preflight work, not a complete production installer/runtime or real host plugin execution. Instrumentation-source compilation is not executed instrumentation testing.
+
+**Next Device 2 action:** continue bounded, host-independent SDK/template review and maintain the reusable template, Foundation Demo and Diagnostics as separate consumers. Reconcile host interfaces only after Device 1 and the user accept a compatible contract. Do not add local timeout/cancellation semantics, host adapters, package install authority or production trust. No signing, APK build/install, merge, external publication, deployment or release was performed.
