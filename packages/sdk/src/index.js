@@ -53,10 +53,17 @@ export class SyntaxPluginError extends Error {
 }
 
 export function toSafeDiagnostic(error) {
-  const code = error instanceof SyntaxPluginError && ERROR_CODES.has(error.code)
-    ? error.code
-    : "INTERNAL_ERROR";
-  return Object.freeze({ code, message: SAFE_DIAGNOSTIC_MESSAGES[code] });
+  try {
+    const code = error instanceof SyntaxPluginError && ERROR_CODES.has(error.code)
+      ? error.code
+      : "INTERNAL_ERROR";
+    return Object.freeze({ code, message: SAFE_DIAGNOSTIC_MESSAGES[code] });
+  } catch {
+    return Object.freeze({
+      code: "INTERNAL_ERROR",
+      message: SAFE_DIAGNOSTIC_MESSAGES.INTERNAL_ERROR
+    });
+  }
 }
 
 function isRecord(value) {
