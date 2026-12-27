@@ -258,3 +258,14 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - The exact 25 MiB compressed archive acceptance, greater-than-25 MiB preflight rejection, 25 MiB expanded payload boundary, per-file ceiling and 61/62 payload count tests all passed on this corrected head.
 - CI #293/#294 exposed a nested Python/JavaScript newline-escaping defect in the exact-size fixture; the fixture now constructs valid strict manifest bytes without embedding a broken string literal. Those failed runs remain visible; #295 is the passing exact-head evidence.
 - Device 2 remains qualified only against the immutable `0.2.0-draft` candidate. Final host profile, paired host acceptance and Device 1 owner approval remain pending. PR #4 remains open/draft/unmerged.
+
+
+## Latest PR/source-test reconciliation after CI #295 — 27 December 2026
+
+- Live PR #4 head: \`87487ae03ee560a1eab681201cc1e42749e20fd6\`; state **OPEN / DRAFT / UNMERGED**, base \`device-2/diagnostics-test-prep\`.
+- Exact source/test head: \`093393e1a8b3cd73adb11dbe947b6a00fbf17151\`; CI #295 [52050438247](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050438247): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- Compare from the tested source/test head to the current PR head shows seven documentation/provenance files only; no source, test, workflow, schema or package-tooling changes follow the tested commit.
+- D2-05 package candidate boundaries now include exact 25 MiB compressed archive acceptance, greater-than-25 MiB compressed archive rejection before ZIP parsing, exact 25 MiB expanded acceptance and +1 byte rejection, 5 MiB per-file acceptance and +1 byte rejection, and 61/62 payload plus 64 ZIP entry checks.
+- D2-07/D2-08 privacy includes IPv4/IPv6, MAC, URI, Windows/UNC path, and bounded named DNS/internal endpoint rejection before simulated provider invocation. D2-09 package provenance records exact digests and CI #295.
+- D2-10 matched readiness remains **NOT READY**. Device 1 coordination ledger still records Device 2 consumer review as PENDING; H-0003/H-0004 acknowledgement and owner acceptance remain outstanding. Final host package profile, accepted host APIs and host test route remain blocked.
+
