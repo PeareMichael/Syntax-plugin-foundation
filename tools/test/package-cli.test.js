@@ -318,3 +318,17 @@ test("package bytes remain identical across separate processes and working direc
   assert.equal(firstReport.packageSha256, secondReport.packageSha256);
   assert.deepEqual(await readFile(first), await readFile(second));
 });
+
+
+test("package builder refuses output paths inside the plugin project without mutating it", async t => {
+  const { project } = await fixture(t);
+  const output = path.join(project, "plugin", "generated-package.zip");
+  const result = packageProject(project, output);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /refusing to write a package inside the plugin project/);
+  await assert.rejects(access(output));
+  const validation = spawnSync(process.execPath, [CLI, "validate", project], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  assert.equal(validation.status, 0, validation.stderr || validation.stdout);
+});
