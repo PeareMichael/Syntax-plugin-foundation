@@ -379,7 +379,7 @@ test("CONTRACT REFERENCE / SIMULATED: non-HTTP URIs, UNC paths and named network
   const values = [
     "content://com.example.provider/private",
     "ftp://reports.example.com/private",
-    String.raw\`\\fileserver\reports\diagnostics.json\`,
+    "\\\\fileserver\\reports\\diagnostics.json",
     "api.example.com:443"
   ];
   for (const displayName of values) {

@@ -106,6 +106,6 @@ test("draft package profile accepts a 5 MiB payload and rejects 5 MiB plus one b
   const rejectedPath = path.join(temp, "file-limit-rejected.zip");
   const rejected = packageProject(project, rejectedPath);
   assert.notEqual(rejected.status, 0, "5 MiB plus one byte unexpectedly passed");
-  assert.match(rejected.stderr, /5 MiB/);
+  assert.match(rejected.stderr, /greater than the maximum of 5242880/);
   await assert.rejects(readFile(rejectedPath));
 });
