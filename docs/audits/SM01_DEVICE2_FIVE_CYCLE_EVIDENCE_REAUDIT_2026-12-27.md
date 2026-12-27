@@ -108,3 +108,13 @@ No contract migration, host source edit, signing, trust enrolment, APK build/ins
 - The test does not introduce an SDK-local deadline or decide host timeout ownership; it verifies the SDK response to a host-delivered timeout under the existing protocol.
 - Exact source/test head: `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; test file blob `009ef9123f6509af100cdf591ce494f169ed46a7`.
 - Exact-head CI [#256 / 52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): SUCCESS, **132 passed, 0 failed, 0 skipped**. Full contract/Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress, deferred package/streaming, full Goal 1 and package smoke steps passed.
+
+
+## D2-05 through D2-10 continuation checkpoint — 27 December 2026
+
+- D2-05: package toolchain and reproducibility verified on pinned draft candidate, not final host profile.
+- D2-06: one Diagnostics report attempt per SDK client/session; CI #259 SUCCESS 133/133.
+- D2-07: exact report severity distribution semantic validation and new negative fixture; CI #258 SUCCESS 132/132.
+- D2-08: publisher approval digest binding and malformed idempotency key tests; CI #260 SUCCESS 135/135.
+- D2-09: exact package provenance and digests are in H-0004 and `DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json`.
+- D2-10: historical five-cycle evidence retained; real host acceptance remains BLOCKED.
