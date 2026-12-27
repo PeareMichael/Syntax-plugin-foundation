@@ -93,7 +93,12 @@
       "testPath": "tools/test/package-profile-boundaries.test.js",
       "perFileSizeBytes": 5242880,
       "acceptedPerFileBytes": 5242880,
-      "rejectedPerFileBytes": 5242881
+      "rejectedPerFileBytes": 5242881,
+      "acceptedExpandedPayloadBytes": 26214400,
+      "rejectedExpandedPayloadBytes": 26214401,
+      "expandedPayloadLimitEnforcedByInspector": true,
+      "expandedBoundaryTestPath": "tools/test/package-profile-boundaries.test.js",
+      "expandedBoundaryTestBlob": "1b00e8ac12c0b910dd7686848fa6bac6d732a5e4"
     },
     "hostProfileAccepted": false
   },
@@ -105,7 +110,9 @@
       "content URI scheme",
       "FTP URI scheme",
       "UNC path",
-      "named DNS endpoint with port"
+      "named DNS endpoint with port",
+      "IPv6 endpoint",
+      "internal DNS endpoint suffix"
     ],
     "realProviderCalled": false,
     "credentialsUsed": false
