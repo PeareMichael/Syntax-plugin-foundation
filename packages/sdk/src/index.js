@@ -88,7 +88,7 @@ function validUtcTimestamp(value) {
 function safeError(error) {
   if (isRecord(error) && exactKeys(error, ["code", "message"]) &&
       typeof error.message === "string" && error.message.length >= 1 && error.message.length <= 240) {
-    if (ERROR_CODES.has(error.code)) return new SyntaxPluginError(error.code, error.message);
+    if (ERROR_CODES.has(error.code)) return new SyntaxPluginError(error.code, SAFE_DIAGNOSTIC_MESSAGES[error.code]);
     return new SyntaxPluginError("INTERNAL_ERROR", "The host returned an unrecognised error code.");
   }
   return new SyntaxPluginError("INVALID_MESSAGE", "The host returned a malformed error response.");
