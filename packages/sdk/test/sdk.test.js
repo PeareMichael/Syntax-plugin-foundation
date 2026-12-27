@@ -482,6 +482,30 @@ test("safe diagnostics map every known protocol code to a fixed non-empty messag
   }
 });
 
+test("safe diagnostic conversion contains hostile error proxies", () => {
+  const secret = "Bearer seeded-safe-diagnostic-secret";
+  const hostile = new Proxy(new SyntaxPluginError("PERMISSION_DENIED", "untrusted"), {
+    get(target, property, receiver) {
+      if (property === "code") throw new Error(secret);
+      return Reflect.get(target, property, receiver);
+    }
+  });
+  const revocable = Proxy.revocable(new SyntaxPluginError("HOST_UNAVAILABLE", "untrusted"), {});
+  revocable.revoke();
+
+  for (const error of [hostile, revocable.proxy]) {
+    let diagnostic;
+    assert.doesNotThrow(() => {
+      diagnostic = toSafeDiagnostic(error);
+    });
+    assert.deepEqual(diagnostic, {
+      code: "INTERNAL_ERROR",
+      message: "An internal plugin or host error occurred."
+    });
+    assert.equal(diagnostic.message.includes(secret), false);
+  }
+});
+
 test("host-state and update lifecycle events are delivered in order and can be unsubscribed", () => {
   const h = harness();
   h.start();
