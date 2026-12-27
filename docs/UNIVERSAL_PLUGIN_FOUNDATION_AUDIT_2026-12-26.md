@@ -220,3 +220,13 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - An intermediate commit (`695e400...`) failed CI due to an incomplete try/catch closure. This was corrected in `d5de651...`; its full suite passed 97/97. The final regression-test commit was then verified by [CI run 52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831): **98 passed, 0 failed**, with contract/schema/privacy, Ajv, hostile ZIP, deferred package/streaming and generator/package smoke checks passing.
 - Current source/test head at this checkpoint: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`. The contract reconciliation matrix is `docs/DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md`; it records the exact Device 1/Device 2 contract blob pins and the diagnostics/package-profile deltas. It is a comparison only; no contract migration is accepted.
 - Diagnostics test package remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`, placeholder signature, publisher trust not evaluated, host test blocked and hostInstallable false. PR #4 remains open, draft and unmerged.
+
+
+## Panel API argument hardening — 27 December 2026
+
+- Found that `presentPanel({ ... })` destructured its argument before validating it. Calls with `null` or `undefined` therefore threw synchronously instead of returning the SDK's normal rejected `INVALID_PARAMS` promise.
+- Changed the method to validate that the input is a non-array object before destructuring. Added a regression test for both `null` and `undefined`, verifying no synchronous throw, fixed `INVALID_PARAMS`, no transport message and no pending request.
+- Implementation commit: `352835aed676bf763fda164b834018a6f16a947e`; regression test commit: `b8f53aa953c26c10e36617028c460097fee76862`.
+- Exact-head CI [52032005841](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52032005841): **SUCCESS — 99 tests passed, 0 failed**. Python contract/semantic validation, Diagnostics report schema/privacy fixtures, independent Ajv, hostile ZIP, deferred package/streaming checks and generator/package smoke checks passed.
+- Exact source/test head: `b8f53aa953c26c10e36617028c460097fee76862`. Later commits in the branch are documentation-only and do not alter this tested SDK source.
+- Diagnostics package digest remains `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; test placeholder signature, publisher trust not evaluated, host test blocked, hostInstallable false. PR #4 remains open, draft and unmerged.
