@@ -258,6 +258,9 @@ export function createPluginClient(transport, options = {}) {
   };
 
   const receive = message => {
+    let processingId;
+    let processingItem;
+    try {
     if (!isRecord(message) || message.protocol !== PROTOCOL) {
       reportViolation("invalid-envelope");
       return;
@@ -277,6 +280,8 @@ export function createPluginClient(transport, options = {}) {
         reportViolation("unknown-or-late-response");
         return;
       }
+      processingId = message.id;
+      processingItem = item;
       pending.delete(message.id);
       if (message.ok === false) {
         item.reject(safeError(message.error));
@@ -286,6 +291,8 @@ export function createPluginClient(transport, options = {}) {
         item.reject(new SyntaxPluginError("INVALID_MESSAGE", "The host response did not match the requested method."));
         reportViolation("method-result-mismatch");
       }
+      processingId = undefined;
+      processingItem = undefined;
       return;
     }
 
