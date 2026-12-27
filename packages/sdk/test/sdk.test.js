@@ -836,3 +836,44 @@ test("permission_changed cannot grant a capability at an unpinned version", asyn
   assert.deepEqual(violations, ["malformed-or-unknown-lifecycle-event"]);
   h.client.dispose();
 });
+
+test("lifecycle listeners added during dispatch begin receiving events on the next event", () => {
+  const h = harness();
+  const received = [];
+  let secondUnsubscribe;
+  h.client.onLifecycle(event => {
+    received.push("first:" + event.event);
+    if (event.event === "lifecycle.host_state_changed" && !secondUnsubscribe) {
+      secondUnsubscribe = h.client.onLifecycle(next => {
+        received.push("second:" + next.event);
+      });
+    }
+  });
+
+  h.start();
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.host_state_changed",
+    params: { state: "degraded" }
+  });
+  assert.deepEqual(received, [
+    "first:lifecycle.start",
+    "first:lifecycle.host_state_changed"
+  ]);
+
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.host_state_changed",
+    params: { state: "ready" }
+  });
+  assert.deepEqual(received, [
+    "first:lifecycle.start",
+    "first:lifecycle.host_state_changed",
+    "first:lifecycle.host_state_changed",
+    "second:lifecycle.host_state_changed"
+  ]);
+  secondUnsubscribe();
+  h.client.dispose();
+});
