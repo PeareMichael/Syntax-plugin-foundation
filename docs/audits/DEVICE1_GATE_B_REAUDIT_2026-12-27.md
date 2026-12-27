@@ -1,0 +1,43 @@
+# Device 1 matched Gate B re-audit — 27 December 2026
+
+**Purpose:** Recheck Device 1 for an explicitly accepted compatible Host API 1.1 contract, the Diagnostics host capability/provider/native UI, and actual device lifecycle/revocation evidence. This is a read-only cross-device audit; it does not authorise integration.
+
+## Device 1 repository evidence
+
+- PR #27 is open, draft and unmerged. Its current head is `1e3e5adffa6072162772dd98fc839c2554fc492c` on `device-1/personal-pms-browser-updater-followup-2026-12-27`.
+- PR #20 (contract reconciliation) is open, draft and unmerged. Its body still records the production host baseline as `0.1.0-draft` / Host API `1.0.0`; the proposed `0.2.0-draft` / `1.1.0` snapshot is not owner-accepted.
+- Exact PR #27 branch read-back of `contracts/host-contract.json`: descriptor `0.1.0-draft`, status `draft`, `hostApi.version=1.0.0`, capability catalogue `1.0.0-draft`. File blob: `7bd84c02b187a9d630e8c868b68c4be8d67f4e85`.
+- Exact PR #27 branch read-back of `contracts/plugin-capabilities.json`: catalogue `1.0.0-draft`; it lists `ui.panel.present`, `storage.private`, and `health.summary.read`, but not `diagnostics.report.present`. File blob: `801743cb9babc85a8eec833cae999f2653a77db6`.
+- Exact PR #27 branch read-back of `app/src/main/java/com/pearemichael/syntax/plugin/PluginHostHandlerRegistry.java`: registered handlers are `storage.get`, `storage.put`, `storage.delete`, `ui.panel.present`, and `health.summary.read`; there is no Diagnostics report handler/provider mapping. File blob: `f15ae731b177e6d3af0a7b030f00e2239689cd73`.
+- Consequently, this branch does not expose the required `diagnostics.report.present@1` host broker/provider method or matching native report presentation path. The native panel presenter and privacy-filtered health summary are not substitutes for the Diagnostics report contract.
+
+## New Device 1 build evidence — not device acceptance
+
+- GitHub Actions run #52184480051 completed successfully on exact source commit `1e3e5adffa6072162772dd98fc839c2554fc492c`.
+- Read-back of its only job shows every step succeeded, including JVM tests, signed APK assembly, APK metadata/alignment/signature/digest checks, signed updater-manifest generation/verification, short-lived artifact upload and temporary keystore cleanup.
+- Artifact `syntax-personal-use-signed-validation-apk`, ID `18004898943`, was present at audit time; GitHub reports expiry `2026-12-28T22:57:46Z`. Artifact archive digest: `fd697aa2bb416991e98373d463dc659e89b2d750c3fcc239318c8864b8af2831`.
+- Reported APK SHA-256: `9049c0c8b7b2026b77c7197d87b5d3f8dfdef0391e8fd23d10688f4cc2f00602`. Existing signing certificate SHA-256: `03:27:C1:6D:DF:E9:4A:05:F8:D9:07:CB:51:52:2E:DB:02:B1:12:EF:B5:48:0C:11:EE:EF:EB:08:17:E4:D3:BC`.
+- This is a successful signed validation build and artifact handoff only. It is not evidence that the APK was installed, that the sandbox probe ran, or that any plugin lifecycle/revocation case executed on an Android device.
+- The latest Device 1 PR discussion records the device inventory/runtime probe as blocked because the execution environment had no ADB executable or connected-device interface. No later physical-device evidence was found in the current PR record. Do not infer the user's phone is unavailable from this environment limitation.
+
+## Device 2 evidence retained
+
+- Device 2 PR #4 remains open, draft and unmerged. Current PR head before this documentation-only audit: `2efb45b0d29cb6eb4caa59c728002722244dba11`.
+- SDK source at the implementation branch read-back contains `MAX_QUEUED_MESSAGES = 64`; the capability/method map still requires `diagnostics.report.present@1`. SDK source blob: `36b9a982d7f534d2d31dc0cc56b936a3b628c6fd`.
+- Provenance record pins source/test commit `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`, CI #328 / run `52190239832`, and `159 passed, 0 failed, 0 skipped`. Provenance blob: `d1a7f7b2c0c5cfac246ad1e77b29b376d7144549`.
+- Device 2 contract pin remains `syntax.plugin-host 0.2.0-draft` / Host API `1.1.0`, with `ownerAccepted=false` and `productionPinned=false`.
+- Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; signature is `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust is `NOT_EVALUATED`, host test is `BLOCKED`, and `hostInstallable=false`.
+
+## Gate B decision
+
+| Requirement | Current evidence | Disposition |
+|---|---|---|
+| Explicitly accepted common Host API 1.1.0 contract and package profile | PR #20 remains draft; Device 1 branch descriptor/catalogue are API 1.0.0 | **BLOCKED** |
+| Device 1 Diagnostics capability, broker handler/provider and native report UI | Catalogue and handler registry omit `diagnostics.report.present@1` | **BLOCKED** |
+| Actual runtime lifecycle, permission revocation and in-flight cancellation on device | Source/JVM evidence exists; no physical-device execution evidence | **BLOCKED** |
+| Trusted host install → start → interact → diagnose → stop → remove | Signed validation APK build exists, but no device installation or plugin execution evidence | **BLOCKED** |
+| Device 2 plugin-side local qualification | CI #328 exact-head success; local Gate B preparation already closed | **PASS — plugin-side only** |
+
+**Disposition:** matched Gate B remains **NOT READY**; SM-02 joint integration remains **HOLD**. Do not implement an adapter, integrate, downgrade API requirements, substitute `health.summary.read`, relax the package profile, or infer owner acceptance from CI or a signed build. Re-audit when Device 1 publishes a new explicitly accepted contract, matching Diagnostics host implementation, or actual device evidence.
+
+**Approval boundary:** no Device 1 source changes, no cross-repository contract mutation, no signing or installation by Device 2, no trust enrolment, no plugin execution, no publication, merge, release or deployment was performed by this audit. PR #4 remains draft.
