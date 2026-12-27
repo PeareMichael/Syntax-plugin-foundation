@@ -133,6 +133,11 @@ async function create(args) {
     throw new Error("Refusing to write generated projects inside or above the repository.");
   }
 
+  // Continue using the canonical parent path that was checked above. Using the
+  // caller's original path here would re-resolve a replaceable symlink after
+  // the containment check and could redirect creation into the repository.
+  output = resolvedOutput;
+
   const source = await readFile(sourcePath);
   await mkdir(output, { recursive: false });
   try {
