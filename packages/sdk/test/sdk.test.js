@@ -176,6 +176,38 @@ test("permission revocation blocks later requests and rejects pending requests",
   h.respond(requestId, { found: false }, "storage.get");
 });
 
+
+
+test("revoking one capability leaves unrelated methods and pending requests isolated", async () => {
+  const h = harness();
+  h.start(["ui.panel.present", "storage.private"]);
+
+  const panel = h.client.presentPanel({ title: "Still granted", body: "Independent capability" });
+  const storage = h.client.getStorage("profile");
+  assert.equal(h.sent.length, 2);
+  const panelId = h.sent[0].id;
+
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.permission_changed",
+    params: { capabilityId: "storage.private", version: 1, granted: false }
+  });
+
+  await assert.rejects(storage, error => error.code === "PERMISSION_DENIED");
+  assert.equal(h.client.outstandingRequestCount, 1);
+  assert.equal(h.sent.length, 2);
+  await assert.rejects(h.client.getStorage("profile"), error => error.code === "PERMISSION_DENIED");
+
+  h.respond(panelId, { panelId: "still-granted", presentation: "accepted" });
+  assert.deepEqual(await panel, { panelId: "still-granted", presentation: "accepted" });
+  assert.equal(h.client.outstandingRequestCount, 0);
+
+  const secondPanel = h.client.presentPanel({ title: "Still granted", body: "Can dispatch again" });
+  assert.equal(h.sent.length, 3);
+  h.respond(h.sent[2].id, { panelId: "second-panel", presentation: "accepted" });
+  assert.deepEqual(await secondPanel, { panelId: "second-panel", presentation: "accepted" });
+  h.client.dispose();
+});
+
 test("method/result mismatch is rejected and reported", async () => {
   const violations = [];
   const h = harness({ onProtocolViolation: value => violations.push(value) });
