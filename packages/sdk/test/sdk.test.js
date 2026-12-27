@@ -744,3 +744,43 @@ test("lifecycle listeners registered after session stop are not retained", () =>
   assert.equal(calls, 0);
   assert.equal(h.client.isActive, false);
 });
+
+
+test("lifecycle.start rejects capability versions outside the exact SDK pin", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0",
+      pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 2 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  assert.equal(h.client.isActive, false);
+  await assert.rejects(
+    h.client.presentPanel({ title: "Pinned", body: "Unsupported grant must not activate" }),
+    error => error.code === "SESSION_CLOSED"
+  );
+  assert.equal(h.sent.length, 0);
+  assert.deepEqual(violations, ["malformed-or-unknown-lifecycle-event"]);
+  h.client.dispose();
+});
+
+test("permission_changed cannot grant a capability at an unpinned version", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start([]);
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.permission_changed",
+    params: { capabilityId: "ui.panel.present", version: 2, granted: true }
+  });
+  await assert.rejects(
+    h.client.presentPanel({ title: "Pinned", body: "Unsupported grant must remain denied" }),
+    error => error.code === "PERMISSION_DENIED"
+  );
+  assert.equal(h.sent.length, 0);
+  assert.deepEqual(violations, ["malformed-or-unknown-lifecycle-event"]);
+  h.client.dispose();
+});
