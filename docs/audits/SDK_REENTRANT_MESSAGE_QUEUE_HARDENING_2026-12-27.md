@@ -1,0 +1,41 @@
+# SDK re-entrant host-message queue hardening — 27 December 2026
+
+## Finding
+
+The SDK serializes re-entrant transport callbacks so lifecycle listeners observe event order consistently. Before this change, callbacks received while another message was being processed were appended to an unbounded in-memory array. A hostile or malfunctioning transport could repeatedly re-enter the receiver from a lifecycle callback and grow that queue without limit, creating an avoidable memory-exhaustion path.
+
+## Fix
+
+Source file: `packages/sdk/src/index.js`.
+
+- Added a fixed `MAX_QUEUED_MESSAGES = 64` bound for messages waiting behind the currently processed message.
+- On the 65th queued message, fail closed: clear queued messages, mark the client inactive/ended, clear all capability grants and lifecycle listeners, reject every pending request with the fixed `RESOURCE_LIMIT` diagnostic, report `inbound-message-queue-overflow`, and detach the transport subscription.
+- If overflow happens synchronously while the transport is still subscribing, detach immediately after the subscription call returns.
+- After overflow, later callbacks are ignored and cannot reactivate the client.
+- Normal disposal and stopped-session late-message diagnostics are preserved; the receiver does not suppress ordinary post-disposal/post-stop protocol diagnostics.
+
+## Regression coverage
+
+Source test: `packages/sdk/test/sdk.test.js`.
+
+The test creates an active client with a pending host request, then causes a lifecycle callback to synchronously re-enter the receiver with 80 messages. It verifies:
+- overflow is detected at the fixed queue bound;
+- the outstanding request is rejected with the fixed `RESOURCE_LIMIT` code/message;
+- the client becomes inactive and no new request can be sent;
+- the transport subscription is removed;
+- capability/lifecycle callbacks are cleared, so later listeners in the current event snapshot do not run;
+- exactly one queue-overflow violation is recorded;
+- late callbacks cannot restart the client.
+
+## Exact validation
+
+- Source/test head: `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`.
+- GitHub Actions CI #328 / run `52190239832`: **SUCCESS** — [exact run](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52190239832).
+- SDK/CLI suite: **159 passed, 0 failed, 0 skipped**.
+- Full Goal 1 checks passed: Python Draft 2020-12 and semantic fixtures; Diagnostics schema/privacy fixtures; independent Ajv; deterministic hostile ZIP corpus; Commons Compress structural probe; deferred package/streaming checks; package/template/example smoke; deterministic package reproduction.
+- Universal Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+- Package signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust `NOT_EVALUATED`; `hostInstallable=false`; real host test remains blocked.
+
+## Scope and acceptance boundary
+
+This is Device 2 SDK/plugin-side hardening and local CI proof. It does not prove Device 1 host lifecycle enforcement, real Android transport behaviour, actual plugin install/run/stop/remove, publisher trust, or cross-device compatibility. Device 1 PR #27 still exposes Host API 1.0.0 and does not implement `diagnostics.report.present@1`; Device 2 remains pinned to API 1.1.0. Device 2 Gate B is prepared locally but not accepted for matched host integration. SM-02 remains HOLD. PR #4 remains open, draft and unmerged.
