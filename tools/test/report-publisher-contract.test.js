@@ -169,6 +169,37 @@ test("CONTRACT REFERENCE / SIMULATED: missing or mismatched consent never invoke
   assert.equal(providerCalls.length, 0);
 });
 
+test("CONTRACT REFERENCE / SIMULATED: consent must bind the exact sanitised report digest", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const approval = approvalFor(BASE_REPORT, DESTINATION, {
+    reportDigest: createHash("sha256").update("different-report").digest("hex")
+  });
+  const result = await host.publish({
+    report: BASE_REPORT,
+    destinationId: DESTINATION,
+    idempotencyKey: digest(BASE_REPORT),
+    approval
+  });
+  assert.deepEqual(result, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.equal(providerCalls.length, 0);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: malformed idempotency keys are rejected before provider invocation", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  for (const idempotencyKey of ["", "not-a-digest", "A".repeat(64), "f".repeat(63)]) {
+    const result = await host.publish({
+      report: BASE_REPORT,
+      destinationId: DESTINATION,
+      idempotencyKey,
+      approval: approvalFor()
+    });
+    assert.deepEqual(result, { status: "failed", code: "IDEMPOTENCY_CONFLICT" });
+  }
+  assert.equal(providerCalls.length, 0);
+});
+
 test("CONTRACT REFERENCE / SIMULATED: expired consent is rejected", async () => {
   const providerCalls = [];
   const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
