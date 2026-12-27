@@ -384,7 +384,9 @@ test("CONTRACT REFERENCE / SIMULATED: non-HTTP URIs, UNC paths and named network
     "content://com.example.provider/private",
     "ftp://reports.example.com/private",
     "\\\\fileserver\\reports\\diagnostics.json",
-    "api.example.com:443"
+    "api.example.com:443",
+    "api.internal:443",
+    "[2001:db8::1]:443"
   ];
   for (const displayName of values) {
     const report = clone(BASE_REPORT);
