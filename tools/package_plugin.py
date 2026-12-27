@@ -344,6 +344,40 @@ def has_zip64_extra(extra: bytes) -> bool:
     return False
 
 
+def validate_local_header(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:
+    """Require local ZIP metadata to agree with the central directory."""
+    if archive.fp is None:
+        fail("ZIP archive file handle is unavailable")
+    archive.fp.seek(info.header_offset)
+    raw = archive.fp.read(30)
+    if len(raw) != 30:
+        fail("truncated ZIP local file header")
+    fields = struct.unpack("<4s2B4HL2L2H", raw)
+    (signature, _version, _reserved, flags, compression, _time, _date,
+     crc, compressed_size, file_size, name_length, extra_length) = fields
+    if signature != b"PK\\x03\\x04":
+        fail("invalid ZIP local file header signature")
+    if flags != info.flag_bits or compression != info.compress_type:
+        fail("ZIP local and central flags or compression method differ")
+    local_name = archive.fp.read(name_length)
+    local_extra = archive.fp.read(extra_length)
+    if len(local_name) != name_length or len(local_extra) != extra_length:
+        fail("truncated ZIP local filename or extra field")
+    try:
+        decoded_name = local_name.decode("utf-8" if flags & 0x800 else "cp437")
+    except UnicodeDecodeError:
+        fail("invalid ZIP local filename encoding")
+    if decoded_name != info.orig_filename:
+        fail("ZIP local and central filenames differ")
+    if has_zip64_extra(local_extra):
+        fail("ZIP64 local extra fields are not permitted")
+    if (crc, compressed_size, file_size) != (info.CRC, info.compress_size, info.file_size):
+        fail("ZIP local and central size or CRC metadata differ")
+    data_offset = info.header_offset + 30 + name_length + extra_length
+    if data_offset + info.compress_size > archive.start_dir:
+        fail("ZIP entry data overlaps the central directory")
+
+
 def inspect_package(package: Path) -> dict:
     package = package.resolve()
     if not package.is_file():
@@ -456,6 +490,7 @@ def inspect_package(package: Path) -> dict:
 
         total = 0
         for name, info in payload_infos.items():
+            validate_local_header(archive, info)
             digest = hashlib.sha256()
             count = 0
             with archive.open(info, "r") as stream:
