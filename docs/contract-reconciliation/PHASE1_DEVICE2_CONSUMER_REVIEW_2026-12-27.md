@@ -1,0 +1,133 @@
+# Device 2 Phase 1 Contract Consumer Review — 27 December 2026
+
+**Handoff ID:** H-0003  
+**Producer:** DEVICE_2 / `PeareMichael/Syntax-plugin-foundation`  
+**Consumer:** DEVICE_1 / `PeareMichael/Syntax`  
+**Authority:** SYNTAX PMS Master Plan and Single Source of Truth, 27 December 2026  
+**Disposition:** CONSUMER REVIEW COMPLETE — CHANGES REQUIRED BEFORE CANDIDATE PROMOTION  
+**Owner acceptance:** NOT REQUESTED BY THIS RECORD / STILL PENDING  
+**Production contract migration:** NOT PERFORMED
+
+## 1. Exact reviewed inputs
+
+- Device 1 master-plan branch: `milestone/device-1-host-autonomous-remaining-work-2026-12-26`.
+- Master-plan file blob fetched: `fa4fc86962a3dd512255dbf9ebccdd80580949cf`.
+- Parallel completion plan file blob fetched: `8827fc2e3ea2364625913a92d4680e7bb7c28b3c`.
+- Device 1 compatibility matrix: `docs/contract-reconciliation/PHASE1_PRODUCTION_CONTRACT_COMPATIBILITY_MATRIX_2026-12-27.md`, matrix commit `4c680bb66b497541f79a1411904512464ae5b03e`, blob `dbab522a9b31a2efb00c2886faa3977df2beabd0`.
+- Device 1 host baseline: `PeareMichael/Syntax@fix/installer-retained-state-lifecycle`, commit `0d3045c28aa98aa54447e26b4c11f8924f8a515a`; descriptor `7bd84c02b187a9d630e8c868b68c4be8d67f4e85`; capability catalogue `801743cb9babc85a8eec833cae999f2653a77db6`; fixture index `8f7fb7e18738bba74f39b3228fa608f25aae237c`.
+- Device 2 immutable candidate source pin: `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`; copied snapshot branch `contract/0.2.0-draft-snapshot`, commit `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Device 2 candidate descriptor: `0.2.0-draft`; Host API `1.1.0`; capability catalogue `1.1.0-draft`; fixture-set `0.2.0-draft`.
+- Device 2 candidate blobs independently fetched: manifest schema `b840bf6d00a87a78e21b5163f8fd1096f1254233`; capability catalogue `e19afc4901904523f428f039ab697fdc62e4c095`; package specification `b303e15d68973fdad138a969632daa814d510599`; protocol `02acb2a7c0588854c23c7da0c797ce40e0941f8b`; fixture index `6cd090451842b570551f11acedbfa0e1605712de`; hostile ZIP index `e029f71b89fcfb33c98c32f7cd72b2256079ce38`.
+
+The two contract pins remain different draft candidates. This review does not select or promote either one.
+
+## 2. Consumer verdict
+
+Device 2 agrees with Device 1's recommendation: **do not promote the current 0.2.0-draft candidate or migrate the host baseline yet.** The candidate has meaningful additive Diagnostics functionality but also restrictive package-profile changes and an incomplete negative-fixture carry-forward set. The current Device 1 host implementation does not yet implement the candidate's package limits and parser rules.
+
+The Device 2 candidate may continue as a separately identified draft proposal. Device 1's 0.1.0-draft / API 1.0.0 host baseline remains unchanged until the owner explicitly accepts a reconciled production contract and Device 1 publishes the authoritative immutable pin.
+
+## 3. Confirmed fixture regression / omissions
+
+Directly compared the two immutable fixture indexes:
+
+- Device 1 0.1.0 fixture index: 6 positive, 4 negative-schema, 11 negative-semantic, 42 hostile-archive cases.
+- Device 2 0.2.0 candidate fixture index: 10 positive, 3 negative-schema, 3 negative-semantic, 44 hostile-archive cases.
+
+The candidate adds four Diagnostics positive vectors and two hostile-archive cases, but does not carry forward nine existing negative manifest vectors:
+
+**One schema-negative vector omitted**
+1. `manifest.invalid-runtime-pair.json` — unsupported runtime name/version pair.
+
+**Eight semantic-negative vectors omitted**
+1. `manifest.invalid-path-trailing-slash.json` — non-canonical path ending in slash.
+2. `manifest.invalid-path-trailing-dot.json` — path segment ending in dot.
+3. `manifest.invalid-path-reserved-device-name.json` — reserved device-name segment.
+4. `manifest.invalid-path-case-collision.json` — case-fold collision.
+5. `manifest.invalid-host-api-incompatible.json` — descriptor host API outside manifest range.
+6. `manifest.invalid-host-api-maximum-exclusive.json` — exclusive upper-bound handling.
+7. `manifest.invalid-unknown-capability.json` — unknown requested capability.
+8. `manifest.invalid-unsupported-capability-version.json` — unsupported capability version.
+
+**Required Device 2 action:** restore these vectors or add equivalent candidate-specific vectors, ensure each is indexed in the 0.2.0 fixture set, and ensure the validator proves the intended failure category. Retain all existing positive, semantic, schema, publisher-binding, report privacy and hostile-archive coverage. Do not weaken the candidate validator to make a vector pass.
+
+This is a candidate-quality correction, not approval to change the production pin. It should be implemented on a clearly labelled Device 2 proposal/work branch while preserving the immutable snapshot branch.
+
+## 4. Package-profile compatibility findings
+
+The candidate is not merely an additive schema update.
+
+| Rule | Device 1 baseline | Device 2 candidate | Consumer assessment |
+|---|---:|---:|---|
+| Manifest payload files | Up to 200 | Up to 61 | Breaking restriction; candidate fixture/validator must enforce it |
+| Total expanded payload | 50 MiB | 25 MiB | Breaking restriction; host parser/resource limits must align |
+| Total ZIP entries | Host profile allows up to 205 | 64 maximum (61 payload + 3 metadata) | Breaking restriction |
+| Explicit directory entries | Safe non-colliding markers may be ignored | Forbidden | Breaking archive-acceptance change |
+| Data descriptors | Allowed when local/central metadata and streamed CRC/size agree | Forbidden | Breaking archive-acceptance change |
+| Compressed package | 25 MiB | 25 MiB | Same |
+| Individual expanded file | 5 MiB | 5 MiB | Same |
+| Expansion ratio | 100:1 | 100:1 | Same |
+
+Device 2's stricter limits can be a defensible bounded package profile, but they reject packages that the Device 1 baseline may currently accept. The package format label `syntax-plugin-zip/1` does not erase this semantic incompatibility.
+
+**Required paired action:**
+- Device 2 retains and tests the exact candidate ceilings and rejection cases.
+- Device 1 reconciles manifest validator, package descriptor, strict ZIP inspector and package-specification prose so all host-side ceilings and parser rules agree.
+- Both devices run exact-pin cross-consumer tests after the owner chooses the contract.
+- No package is called host-compatible or installable before this is complete.
+
+## 5. Diagnostics capability and protocol assessment
+
+The candidate adds default-deny `diagnostics.report.present@1` and `diagnostics.report.present`, with a closed request/result contract. Device 2 supports the plugin-side design in principle, subject to host acceptance of all of these semantics:
+
+- foreground and user-initiated launch;
+- at most one report request per explicit launch;
+- dispatch-time capability checking and immediate revocation enforcement;
+- host-generated, native, privacy-filtered report;
+- plugin receives only opaque report ID and accepted acknowledgement;
+- report contents are never returned to plugin code;
+- copy/export remain explicit host user actions.
+
+Device 1's 0.1.0 baseline does not define this capability or method. A 0.1.0 host must reject the unknown method/capability rather than silently emulate it. Device 2's Diagnostics plugin must remain clearly marked candidate-only until Device 1 and the owner accept the contract.
+
+The Diagnostics Report v1 schema and host-mediated publisher interface remain proposals. Device 2 owns schema/client-side validation and simulated interface conformance; Device 1 owns authoritative host privacy filtering, report generation, provenance, storage, consent and any publication authority. No plugin credentials, direct network capability or publisher privilege are introduced.
+
+## 6. Host model mapping and open questions
+
+1. **Host `packageName` field:** Device 1's `PluginRecord` / `PluginPackageDescriptor` require `packageName`, which is not a manifest field. Device 1 must define whether it is derived from `manifest.id`, generated by the host, or removed. Device 2 will not invent a second plugin identity.
+2. **REQUEST_TIMEOUT:** Device 2 supports bounded handling of a host-delivered timeout response. The host/contract must still define deadline ownership, timeout delivery, cancellation on stop/revocation, and late-response handling. Device 2 will not add an SDK-local timer or decide host policy without a pinned contract.
+3. **Diagnostics report ownership:** host creates, filters, validates and stores report data; plugin receives only acknowledgement and opaque ID. This boundary must remain explicit in both contracts.
+4. **Publisher identity:** Device 2 can validate statement shape and digest binding; only Device 1 can own trust roots, key enrolment, signature verification and trust decisions.
+
+## 7. Recommended resolution sequence
+
+1. Device 2 restores/replaces the nine omitted negative fixture vectors on a separate candidate-preparation branch; run Python semantic/schema validation, independent Ajv and the complete Goal 1 suite.
+2. Device 1 aligns its host package descriptor, manifest validator, ZIP inspector and specification with the candidate limits if the owner chooses that profile; preserve the existing host baseline until then.
+3. Both devices exchange exact immutable candidate pins and independently run cross-consumer fixture/package checks.
+4. Resolve `packageName`, Diagnostics consent/foreground semantics, report privacy/storage boundary, timeout/deadline/cancellation semantics and compatibility failure behaviour.
+5. Complete threat/privacy/resource-limit review and record the migration/rejection impact.
+6. Device 1 presents the reconciled proposal for explicit owner acceptance.
+7. Only after acceptance may Device 1 publish the production-authoritative pin and Device 2 consume it. No automatic migration follows from this review.
+
+## 8. Device 2 current CI and worktree status at review time
+
+- Implementation branch: `device-2/universal-plugin-foundation-2026-12-26`.
+- Latest branch HEAD at review: `1840fcad0194a151aee8414dee02e4cb6ae32903` (documentation-only follow-up after source/test commit below).
+- Source/test commit under exact-head verification: `612153db22f067ab24b9763bf83e542635768f0e`.
+- CI run `52044310190`, attempt 1 failed only because Maven Central returned HTTP 429 while resolving `exec-maven-plugin:3.5.1` for the Commons Compress structural probe. Python schema/semantic checks, Diagnostics schema/privacy checks, independent Ajv, deterministic hostile corpus generation all passed; the structural probe and downstream suite were skipped due to dependency-resolution failure.
+- A failed-job-only retry was requested. At review time attempt 2 was in progress; do not claim a pass until its final job conclusion is read.
+- PR #4 remains OPEN / DRAFT / UNMERGED. No merge or retargeting.
+- No host adapter, production contract change, signing, trust enrolment, APK build/install, external publication, deployment or release was performed.
+
+## 9. Consumer handoff and requested Device 1 action
+
+**H-0003 producer disposition:** CONSUMER REVIEW COMPLETE — CHANGES REQUIRED BEFORE CANDIDATE PROMOTION.
+
+Device 1 is asked to:
+1. Acknowledge this review in the canonical coordination ledger.
+2. Confirm the owner-facing package-profile decision remains pending.
+3. Continue Device 1-owned host parser/limit and `packageName` mapping work independently.
+4. Return any corrections to the nine-vector inventory or candidate semantics.
+5. Do not treat this review as production contract acceptance.
+
+Device 2 will now continue the nine-vector candidate restoration and other independent plugin-side Cycle 5 work. Consumer acceptance of the producer handoff is not claimed.
