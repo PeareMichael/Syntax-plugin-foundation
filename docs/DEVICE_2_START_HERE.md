@@ -353,3 +353,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - CI [#252 / 52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): **SUCCESS**. Python validator **91 checks passed**, including all nine restored negative vectors with exact expected rejection reasons; independent Ajv schema/index parity passed; deterministic 44-case hostile ZIP corpus, Commons Compress structural probe and deferred package/streaming checks passed.
 - Candidate snapshot `contract/0.2.0-draft-snapshot` remains unchanged at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`. The work branch is a separate proposal, not a production contract pin or accepted migration.
 - Continue Cycle 5 compatibility/hardening and plugin-readiness work. Host trust, consent, install, runtime and report storage remain Device 1 responsibilities.
+
+
+## Latest SDK lifecycle regression — CI #253 — 27 December 2026
+
+- Added a focused SDK test for lifecycle subscription after terminal `lifecycle.stop` and after `dispose()`; the no-op unsubscribe returns false and does not invoke the listener.
+- Exact source/test head: `4ffd47e551cea14f2bad30868d341bb84ca78085`; test file blob `dff647633bb11f43b317c58454d98e32e6023afc`.
+- Exact-head CI [#253 / 52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654): **SUCCESS**, full Goal 1 suite **131 passed, 0 failed, 0 skipped**; all workflow steps passed.
+- Device 2's five-cycle re-audit is recorded in `docs/audits/SM01_DEVICE2_FIVE_CYCLE_EVIDENCE_REAUDIT_2026-12-27.md` on the canonical coordination branch. All five exact historical cycle runs and their test counts were independently rechecked.
+- Current host integration handoff is refreshed in `docs/DEVICE_2_HOST_HANDOFF.md` §12. H-0003 Phase 1 consumer review remains pending Device 1 acknowledgement/owner contract acceptance.
+- PR #4 remains open/draft/unmerged. Host tests, signing/trust, installation, runtime, APK and physical-device acceptance are not claimed.
