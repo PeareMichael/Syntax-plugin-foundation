@@ -249,7 +249,7 @@ test("draft package inspector rejects a compressed archive larger than 25 MiB be
     "        info.external_attr = (stat.S_IFREG | 0o644) << 16",
     "        archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)",
     "print(output.stat().st_size)"
-  ].join("\\n");
+  ].join("\n");
   const output = path.join(temp, "compressed-over-limit.zip");
   const built = spawnSync(process.env.PYTHON ?? "python3", ["-c", script, ROOT, project, output], {
     cwd: ROOT, encoding: "utf8"
