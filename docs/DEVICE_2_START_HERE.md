@@ -316,3 +316,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Diagnostics remains placeholder-signed, publisher trust not evaluated, host test blocked and `hostInstallable=false`. Device 1 host/runtime and physical-device acceptance are not inferred.
 - PR #4 remains **open, draft and unmerged**. Device 1 remains separate. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Continue with local/central ZIP64-extra parity and offset/record-boundary cases, plus SDK callback-exception and unsubscribe/dispose re-entrancy. Preserve immutable contract pins and existing approval boundaries.
+
+
+## ZIP64 parity regression closeout — CI #234 — 27 December 2026
+
+- Exact tested branch head: `d4536d092f17cf0c55348d24e772b2012bf56cca`.
+- A test assertion now accepts the inspector's distinct but correct local-record and central-directory ZIP64 rejection diagnostics. This is test-only; no production package-inspector behaviour changed in this commit.
+- Exact-head GitHub Actions run [#234 / 52043308695](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52043308695): **SUCCESS**, all 27 workflow steps completed. Goal 1 Node suite: **129 passed, 0 failed**. SDK TypeScript, Python Draft 2020-12/semantic checks, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, and starter/package/Diagnostics/compatibility smoke checks passed.
+- This verifies the exact Device 2 branch head for plugin-side/local conformance only. It does not establish Device 1 contract acceptance, host admission, signing/trust, installation, runtime execution or physical-device acceptance.
+- PR #4 remains open, draft and unmerged. The Device 1 / Device 2 contract delta remains unresolved; do not migrate the immutable contract pin or invent host APIs. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Next bounded review: continue ZIP64 local/central metadata parity and record-boundary cases, plus SDK transport callback exception/re-entrancy/teardown review. Change production code only for reproducible defects and rerun exact-head CI.
