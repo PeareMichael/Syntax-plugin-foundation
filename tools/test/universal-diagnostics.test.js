@@ -239,3 +239,25 @@ test("SIMULATED / LOCAL ONLY: hostile acknowledgement proxies and getters fail c
     assert.equal(JSON.stringify(result).includes(secret), false);
   }
 });
+
+
+test("SIMULATED / LOCAL ONLY: hostile client and options getters fail closed without dispatch or secret leakage", async () => {
+  const secret = "Bearer hostile-client-property-secret";
+  const hostileClient = new Proxy({}, {
+    get() { throw new Error(secret); }
+  });
+  const hostileOptions = new Proxy({}, {
+    get() { throw new Error(secret); }
+  });
+
+  for (const [client, options] of [
+    [hostileClient, undefined],
+    [{ async presentDiagnosticsReport() { throw new Error("must not dispatch"); } }, hostileOptions]
+  ]) {
+    const result = await runUniversalDiagnostics(client, options);
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.diagnostic.code, "INTERNAL_ERROR");
+    assert.equal(result.diagnostic.message, "An internal plugin or host error occurred.");
+    assert.equal(JSON.stringify(result).includes(secret), false);
+  }
+});
