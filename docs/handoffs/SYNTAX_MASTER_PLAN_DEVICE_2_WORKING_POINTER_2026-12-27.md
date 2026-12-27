@@ -322,3 +322,13 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - D2-05 now explicitly qualifies the compressed package ceiling: a structurally valid candidate ZIP whose compressed archive exceeds 25 MiB is rejected at the package-size preflight before ZIP parsing. The test uses five 5 MiB deterministic pseudo-random payloads so the archive exceeds the 25 MiB ceiling. Together with the earlier tests, coverage includes 61/62 payload-file count, 64 ZIP entries, 5 MiB/5 MiB+1 per-file, 25 MiB/25 MiB+1 expanded payload, and compressed archive size above 25 MiB.
 - D2-07/D2-08 privacy tests for IPv6 and bounded internal DNS endpoint suffixes remain passing; D2-09 reference package digests remain unchanged and provenance is updated to CI #288.
 - Qualification remains limited to immutable Device 2 `0.2.0-draft`; Device 1 final package profile/owner acceptance and host API/test route remain pending. PR #4 remains **OPEN / DRAFT / UNMERGED**. No host/runtime/device acceptance or release is claimed.
+
+
+## Latest live PR reconciliation after CI #288 — 27 December 2026
+
+- Current implementation PR #4 head: \`b58c794e40bf62ab14a82296a12de34c3158102b\`; PR remains **OPEN / DRAFT / UNMERGED**, base \`device-2/diagnostics-test-prep\`.
+- Latest source/test head: \`d1d30990e248a82a614bec565c248a7a45e9c884\`; exact-head CI #288 [52049953248](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049953248): **SUCCESS — 142 passed, 0 failed, 0 skipped**.
+- Compare from source/test head to current PR head shows seven documentation/provenance files only. No source, test, workflow, schema or package-tooling changes follow the tested commit.
+- D2-05 now includes compressed archive, aggregate expanded payload, per-file size, payload count and ZIP-entry boundaries, all against the immutable Device 2 \`0.2.0-draft\` candidate only. D2-07/D2-08 privacy includes IPv6 and internal DNS endpoint handling; D2-09 provenance is updated to CI #288.
+- Matched readiness remains **NOT READY**. Device 1's canonical ledger still records the Device 2 consumer review as PENDING; H-0003/H-0004 acknowledgement and explicit owner acceptance remain outstanding. Final host profile, accepted host APIs and host test route remain blocked.
+
