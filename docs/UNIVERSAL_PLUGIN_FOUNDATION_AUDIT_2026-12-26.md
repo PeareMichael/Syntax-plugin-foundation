@@ -329,3 +329,17 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - GitHub Actions run #206 / 52037750955 on exact head 664c62b8b171eb575b553436feecca6fbca1820c: SUCCESS; all 27 workflow steps completed. Complete Node suite: 114 tests, 114 passed, 0 failed. SDK TypeScript consumer check passed. Python Draft 2020-12 and semantic checks, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks and all Goal 1 starter/package/Diagnostics/compatibility smoke checks passed.
 - Exact-head PR #4 read-back: open, draft, unmerged and mergeable. Device 1 remains separate; no host integration, immutable contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Manifest inventory consistency review remains in progress across generator, local validator, package builder and archive inspector. This checkpoint confirms regression evidence for the generator path boundary and SDK revocation isolation; it does not claim full inventory audit completion.
+
+
+## Manifest inventory audit — special filesystem entry rejection — 27 December 2026
+
+- Continued the cross-tool inventory review from the exact tested source/test head `664c62b8b171eb575b553436feecca6fbca1820c`.
+- Confirmed that manifest semantic validation already rejects duplicate paths, NFC/case-fold collisions, non-canonical paths and unsorted inventory; the archive inspector additionally requires exact archive-payload/inventory set equality, entry-path uniqueness, sorted manifest inventory, entry-point membership, byte-size and SHA-256 equality.
+- Found a local-project enumeration gap in `tools/validate_manifest.py`: entries under `plugin/` that were neither symlinks, directories nor regular files (for example FIFOs) were silently ignored. A project could therefore pass the exact payload inventory check while containing an unsupported special filesystem entry.
+- The validator now emits `E_PAYLOAD_SPECIAL_FILE` for such entries. Added a regression in `tools/test/manifest-cli.test.js` that creates an untracked FIFO and asserts validation fails closed.
+- Validator change commit: `adee46b501dde90dc3bf65c758ed416ff9884f9d`; validator blob `821c6bbdb8ccf7d9e51595f30f4e461f21acbcb2`.
+- Regression test final commit / current source-test head: `570c269cfa6559610fcaae74d8c713ae2b8fa31d`; test blob `fd84f448c24a6e26bf5cf3edaa9e6b4454955df0`.
+- **Verification status:** no GitHub Actions run was returned for this exact head from either the `push` or `pull_request` run lookup. The repository workflow supports `workflow_dispatch`, but no workflow-dispatch action is available in the connected GitHub toolset. Therefore this change is committed and read back, but its exact-head CI and regression execution remain **pending / unverified**; do not count it as passed.
+- The inventory audit is not complete. Remaining review includes source-tree race/symlink handling, archive structural/inventory edge cases and cross-tool parity tests. Continue universal-template adversarial conformance and SDK lifecycle fail-closed review from this head.
+- No contract/schema/fixture pin changed; no Device 1 repository or host API changed; no signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- PR #4 remains open, draft and unmerged; exact live PR metadata must be re-read after documentation updates.
