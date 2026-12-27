@@ -81,3 +81,17 @@ The Device 2 candidate contract (`0.2.0-draft` / Host API `1.1.0`) is not yet re
 
 
 For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Contract Reconciliation Matrix](DEVICE_1_DEVICE_2_CONTRACT_RECONCILIATION_MATRIX_2026-12-27.md). It records exact immutable pins and compatibility-impacting changes. Treat Phase 1 as blocked until the owner accepts one common contract; do not independently edit contract snapshots.
+
+
+## Latest SDK lifecycle delivery improvement — 27 December 2026
+
+- Implementation branch: `device-2/universal-plugin-foundation-2026-12-26`.
+- Exact current branch HEAD: `57889dbf3c822448c1fb4946769b7c105e089673`.
+- Change: lifecycle notifications are copied into a detached immutable snapshot before listener fan-out. Start-event capability entries and the containing array are frozen. A listener cannot mutate data observed by subsequent listeners.
+- Source commit: `3a8e94e13aa680aad6146830ebd723296910e4f4`.
+- Regression test commit: `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
+- Type declaration commit: `87085930a024f8750e90099be9fe1df61de8c967`.
+- Design documentation commit: `57889dbf3c822448c1fb4946769b7c105e089673`.
+- Evidence state: source/test/declaration/design files have been read back from the branch. Exact-head CI is **pending / not yet observed**; there are currently zero workflow runs and zero check runs for this SHA. Do not cite the previous 103-test run as validation of this new change.
+- Next: run exact-head full CI, inspect logs and test totals, repair any failures, then update this pointer with verified results.
+- PR #4 remains open, draft and unmerged. Do not merge or alter host-contract, signing, trust, APK, installation or release boundaries.
