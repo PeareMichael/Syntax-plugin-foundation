@@ -69,6 +69,25 @@ with zipfile.ZipFile(src, "r") as original, zipfile.ZipFile(dst, "w", allowZip64
 async function mutateRawZip(source, destination, mode) {
   const bytes = Buffer.from(await readFile(source));
   const end = bytes.length - 22;
+  if (mode === "prepended-data") {
+    const prefix = Buffer.from("SYNTAX-PREFIX!!");
+    const shifted = Buffer.concat([prefix, bytes]);
+    const endOffset = shifted.length - 22;
+    const centralOffset = shifted.readUInt32LE(endOffset + 16) + prefix.length;
+    const centralSize = shifted.readUInt32LE(endOffset + 12);
+    shifted.writeUInt32LE(centralOffset, endOffset + 16);
+    let cursor = centralOffset;
+    const centralEnd = centralOffset + centralSize;
+    while (cursor < centralEnd) {
+      assert.equal(shifted.readUInt32LE(cursor), 0x02014b50);
+      shifted.writeUInt32LE(shifted.readUInt32LE(cursor + 42) + prefix.length, cursor + 42);
+      cursor += 46 + shifted.readUInt16LE(cursor + 28) +
+        shifted.readUInt16LE(cursor + 30) + shifted.readUInt16LE(cursor + 32);
+    }
+    assert.equal(cursor, centralEnd);
+    await writeFile(destination, shifted);
+    return;
+  }
   if (mode === "trailing") {
     await writeFile(destination, Buffer.concat([bytes, Buffer.from("TRAILING")]));
     return;
@@ -288,6 +307,17 @@ test("inspector rejects payload tampering against the manifest inventory", async
   assert.match(result.stderr, /payload size mismatch|payload SHA-256 mismatch/);
 });
 
+
+test("inspector rejects otherwise valid ZIP archives with prepended data", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  const mutated = path.join(temp, "prepended.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  await mutateRawZip(source, mutated, "prepended-data");
+  const result = inspect(mutated);
+  assert.notEqual(result.status, 0, "prepended ZIP data unexpectedly passed");
+  assert.match(result.stderr, /ZIP prepended data is not permitted/);
+});
 
 test("inspector rejects ZIP64, multi-disk, trailing data and invalid central bounds", async t => {
   const { temp, project } = await fixture(t);

@@ -445,6 +445,8 @@ def inspect_package(package: Path) -> dict:
                 fail("nested ZIP payloads are not permitted")
 
         ordered_ranges = sorted(local_ranges)
+        if ordered_ranges and ordered_ranges[0][0] != 0:
+            fail("ZIP prepended data is not permitted")
         for previous, current in zip(ordered_ranges, ordered_ranges[1:]):
             if current[0] < previous[1]:
                 fail("ZIP local entries overlap")

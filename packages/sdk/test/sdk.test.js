@@ -944,3 +944,66 @@ test("reentrant transport events are delivered after all listeners observe the c
   ]);
   h.client.dispose();
 });
+
+
+test("synchronous stop during transport send rejects the request before a late re-entrant response", async () => {
+  let listener;
+  const violations = [];
+  const transport = {
+    send(message) {
+      listener({
+        protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.stop",
+        params: { reason: "host_shutdown" }
+      });
+      listener({
+        protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: message.id,
+        ok: true, result: { panelId: "too-late", presentation: "accepted" }
+      });
+    },
+    subscribe(callback) { listener = callback; return () => {}; }
+  };
+  const client = createPluginClient(transport, {
+    onProtocolViolation: reason => violations.push(reason)
+  });
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  const pending = client.presentPanel({ title: "Re-entrant", body: "Stop during send" });
+  await assert.rejects(pending, error => error.code === "SESSION_CLOSED");
+  assert.equal(client.isActive, false);
+  assert.equal(client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["unknown-or-late-response"]);
+  client.dispose();
+});
+
+test("a synchronous response followed by a transport throw settles only once", async () => {
+  let listener;
+  const transport = {
+    send(message) {
+      listener({
+        protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: message.id,
+        ok: true, result: { panelId: "sync-response", presentation: "accepted" }
+      });
+      throw new Error("host transport secret");
+    },
+    subscribe(callback) { listener = callback; return () => {}; }
+  };
+  const client = createPluginClient(transport);
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  const pending = client.presentPanel({ title: "Synchronous", body: "Response before throw" });
+  assert.deepEqual(await pending, { panelId: "sync-response", presentation: "accepted" });
+  assert.equal(client.outstandingRequestCount, 0);
+  client.dispose();
+});
