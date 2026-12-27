@@ -92,3 +92,11 @@ No real Android install, runtime execution, host permission enforcement, trust/a
 Device 2 proceeds under SM-01 on plugin-owned work and contract-independent integration preparation. Device 1 remains sole owner of host runtime/admission/trust/consent/installation and must consume H-0003 and provide concrete accepted interfaces before any adapter or host integration. SM-02 joint end-to-end work begins only after both devices reach matched readiness.
 
 No contract migration, host source edit, signing, trust enrolment, APK build/install, merge, release, publication or deployment was performed.
+
+
+## D2-03 cross-repository compatibility automation — 27 December 2026
+
+- Added a read-only exact-pin comparison script `tools/compare_contract_snapshots.py` and CI checkout of Device 1's host baseline at `0d3045c28aa98aa54447e26b4c11f8924f8a515a`, alongside Device 2 candidate base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Exact candidate-preparation workflow head `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`; CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS.
+- The script verifies equality of negative fixture inventories, preservation/addition of positive fixtures, exact Diagnostics-only capability/method additions, manifest/package resource-limit deltas, directory/data-descriptor profile changes and publisher-statement schema identity.
+- Output is explicitly `READ_ONLY_DRAFT_COMPATIBILITY_COMPARISON_NOT_ACCEPTANCE`. No host contract or candidate snapshot changed. This completes the automated comparison portion of D2-03 while owner contract acceptance remains pending.
