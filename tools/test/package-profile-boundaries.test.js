@@ -211,3 +211,52 @@ print(output.stat().st_size)
   assert.notEqual(over.status, 0, "25 MiB plus one byte of expanded payload unexpectedly passed");
   assert.match(over.stderr, /streamed payload size limit exceeded/);
 });
+
+
+test("draft package inspector rejects a compressed archive larger than 25 MiB before ZIP parsing", async t => {
+  const { temp, project } = await createProject(t);
+  const script = [
+    "import hashlib, json, random, stat, sys, zipfile",
+    "from pathlib import Path",
+    "import rfc8785",
+    "root, project_name, output_name = sys.argv[1:]",
+    "sys.path.insert(0, str(Path(root) / 'tools'))",
+    "import package_plugin",
+    "project = Path(project_name)",
+    "output = Path(output_name)",
+    "manifest_path = project / 'manifest.json'",
+    "manifest = json.loads(manifest_path.read_text(encoding='utf-8'))",
+    "manifest['files'] = []",
+    "payloads = {}",
+    "for index in range(5):",
+    "    name = 'plugin/main.js' if index == 0 else 'plugin/random-%02d.bin' % index",
+    "    data = random.Random(index + 700).randbytes(5 * 1024 * 1024)",
+    "    (project / name).parent.mkdir(parents=True, exist_ok=True)",
+    "    (project / name).write_bytes(data)",
+    "    manifest['files'].append({'path': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})",
+    "    payloads[name] = data",
+    "manifest['files'].sort(key=lambda item: item['path'].encode('ascii'))",
+    "manifest_raw = (json.dumps(manifest, indent=2) + '\\\\n').encode('utf-8')",
+    "manifest_path.write_bytes(manifest_raw)",
+    "statement = {'format': package_plugin.PUBLISHER_FORMAT, 'pluginId': manifest['id'], 'pluginVersion': manifest['version'], 'publisherId': manifest['publisher']['id'], 'manifestSha256': hashlib.sha256(manifest_raw).hexdigest(), 'payloadInventorySha256': package_plugin.inventory_digest(manifest), 'packageFormat': package_plugin.PACKAGE_FORMAT, 'keyId': package_plugin.TEST_KEY_ID, 'createdAt': package_plugin.TEST_CREATED_AT, 'signatureAlgorithm': 'Ed25519'}",
+    "entries = {'manifest.json': manifest_raw, 'META-INF/syntax/publisher.json': rfc8785.dumps(statement), 'META-INF/syntax/publisher.sig': bytes(64), **payloads}",
+    "with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=False) as archive:",
+    "    archive.comment = b''",
+    "    for name, data in sorted(entries.items()):",
+    "        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))",
+    "        info.compress_type = zipfile.ZIP_DEFLATED",
+    "        info.create_system = 3",
+    "        info.external_attr = (stat.S_IFREG | 0o644) << 16",
+    "        archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)",
+    "print(output.stat().st_size)"
+  ].join("\\n");
+  const output = path.join(temp, "compressed-over-limit.zip");
+  const built = spawnSync(process.env.PYTHON ?? "python3", ["-c", script, ROOT, project, output], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  assert.equal(built.status, 0, built.stderr || built.stdout);
+  assert.ok(Number(built.stdout.trim()) > 25 * 1024 * 1024);
+  const inspected = inspectPackage(output);
+  assert.notEqual(inspected.status, 0);
+  assert.match(inspected.stderr, /compressed package exceeds 25 MiB/);
+});
