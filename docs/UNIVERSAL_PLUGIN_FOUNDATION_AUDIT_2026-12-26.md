@@ -246,3 +246,19 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - Device 2 contract candidate and fixture pins remain unchanged. Contract reconciliation still requires owner acceptance; Device 1 host integration remains a separate blocked gate. Diagnostics package remains placeholder-signed, publisher trust not evaluated, host test blocked and `hostInstallable=false`.
 - No contract/schema/fixture migration, host adapter, signing, trust enrolment, APK build/install, merge, external publication, deployment or release was performed.
 - Next: continue bounded host-independent SDK/template conformance review, prioritising concrete capability-boundary and lifecycle regression cases. Do not invent host APIs or alter the immutable contract snapshot.
+
+
+## Device 2 CI #194 and SDK/template conformance review — 27 December 2026
+
+- Exact tested source-and-test head: `480a36b6c98f81c346e0d0dbc08f979d8bf373fc`.
+- GitHub Actions run #194 / `52036323624`: **SUCCESS**. All 27 job steps completed successfully, including checkout, pinned Python setup, Draft 2020-12 and semantic checks, Diagnostics schema/privacy fixtures, Node setup, independent Ajv validation, hostile ZIP corpus generation, Commons Compress structural probe, deferred package/streaming checks, and complete Goal 1 suite.
+- Exact Node test totals from job log: **106 passed, 0 failed**. SDK TypeScript declaration consumer check (`tsc --noEmit -p tsconfig.sdk.json`) completed successfully before the Node test suite. Starter, package and Diagnostics smoke commands all passed.
+- Additional regression case in `packages/sdk/test/sdk.test.js`: lifecycle listeners registered after `lifecycle.stop` are not retained; the returned unsubscribe is inert/false, later events do not invoke the listener, and the client remains inactive.
+- The prior exact-head lifecycle type declaration/consumer tests remain part of the 106-test / typecheck run.
+- SDK review read-back: request dispatch is denied before transport unless the corresponding capability is currently granted; revocation removes only the affected capability and rejects its pending requests; stopped sessions cannot restart; lifecycle listener errors are isolated and immutable event snapshots protect other listeners; late listener registration after stop/disposal is not retained.
+- Universal-template/CLI review read-back: the `universal` template is the canonical alias for the shared minimal starter; generator capability declarations are bounded (maximum 16), exact-key validated, restricted to the pinned catalogue, require nonblank bounded reasons and reject duplicate capability IDs; generated source is inventoried with size and SHA-256; generated starter is validated locally. Diagnostics and independent Foundation Demo are both scaffolded from the same universal template with distinct least-privilege capability sets.
+- No further source repair was required after CI #194. No contract/schema/fixture migration or host-facing API was introduced.
+- Explicit scope limitation remains: all of this is Device 2 static/local/CI evidence. It does not establish Device 1 host admission, real plugin execution, publisher trust or Android runtime acceptance. Universal Diagnostics remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
+- PR #4 read-back: head `480a36b6c98f81c346e0d0dbc08f979d8bf373fc`, open, draft, unmerged.
+- Approval boundaries preserved: no merge, signing, trust enrolment, APK build/install, deployment, publication or release.
+- Next bounded review: expand adversarial CLI/template fixtures around capability declaration edge cases and generated inventory consistency; keep the immutable contract pins and Device 1 ownership untouched.
