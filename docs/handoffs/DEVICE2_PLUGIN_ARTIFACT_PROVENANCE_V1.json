@@ -4,14 +4,14 @@
   "generatedAt": "2026-12-27T03:29:57Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "da3bee3f188c778be40fa40b7e1222da2431dea9",
+  "sourceAndTestCommit": "0ce4429d40f328403d638a3d542469e0e413936c",
   "workflow": {
-    "runNumber": 301,
-    "runId": 52050780409,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409",
+    "runNumber": 304,
+    "runId": 52052635582,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52052635582",
     "conclusion": "success",
     "tests": {
-      "passed": 143,
+      "passed": 144,
       "failed": 0,
       "skipped": 0
     }
@@ -71,7 +71,8 @@
       "invalid-severity-counts.json": "a062096ce6be0b9c80a718aa6a494cce004d2efd",
       "invalid-ipv6-endpoint.json": "979bc7510f596434908d13d6d3beda2a18fde8c8",
       "invalid-single-char-uri.json": "c4dd71c9630f7e9fa53ef1cf3187bb0a10cfb94b",
-      "invalid-file-uri.json": "91a2d1eec5d212d439c0a1f5053369ae2270d84d"
+      "invalid-file-uri.json": "91a2d1eec5d212d439c0a1f5053369ae2270d84d",
+      "invalid-opaque-uri.json": "325715d06945f4c147c798d333baae92a24efe23"
     },
     "privacyCoverage": [
       "URLs and non-HTTP URI schemes",
@@ -81,8 +82,10 @@
       "IPv4 and IPv6 endpoints",
       "MAC hardware identifiers",
       "named DNS endpoints including internal/local suffixes",
-      "single-character URI schemes and file:/ paths"
-    ]
+      "single-character URI schemes and file:/ paths",
+      "opaque URI schemes without slash delimiters, including javascript: and data:"
+    ],
+    "validatorBlob": "b260f28221bdc7d669577918d0e5d1969eb52ece"
   },
   "packageProfileQualification": {
     "candidate": "syntax.plugin-host@0.2.0-draft",
@@ -106,7 +109,11 @@
       "oversizedCompressedArchiveRejected": true,
       "oversizedCompressedArchiveTest": "draft package inspector rejects a compressed archive larger than 25 MiB before ZIP parsing",
       "exactCompressedPackageBytesAccepted": 26214400,
-      "exactCompressedPackageTest": "draft package inspector accepts an archive exactly 25 MiB"
+      "exactCompressedPackageTest": "draft package inspector accepts an archive exactly 25 MiB",
+      "unreferencedZipPaddingRejected": true,
+      "unreferencedZipPaddingTest": "inspector rejects unreferenced bytes between local entries and before the central directory",
+      "packageInspectorBlob": "7ec40d24bdc5cbb5918112026a1f9124d17d9aca",
+      "packageAdversarialTestBlob": "e05799f8dda7cc8ce9aeaeb7c01c9577b8e5eb7d"
     },
     "hostProfileAccepted": false
   },
@@ -122,9 +129,12 @@
       "IPv6 endpoint",
       "internal DNS endpoint suffix",
       "single-character URI scheme",
-      "file URI scheme"
+      "file URI scheme",
+      "opaque javascript URI scheme",
+      "opaque data URI scheme"
     ],
     "realProviderCalled": false,
-    "credentialsUsed": false
+    "credentialsUsed": false,
+    "testBlob": "6f20c185b020a405f9ea7ab23ecf43a507e69fde"
   }
 }
