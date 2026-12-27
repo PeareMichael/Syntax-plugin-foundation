@@ -104,3 +104,12 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 - Both documentation files were fetched again from the implementation branch and their lifecycle-snapshot evidence and CI-pending warnings were verified.
 - The current branch tip is authoritative from the live GitHub branch ref; this file and subsequent progress updates are committed on that branch. The latest code/test change remains source `3a8e94e13aa680aad6146830ebd723296910e4f4` plus regression test `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
 - No workflow dispatch capability is available in the connected GitHub actions for this session. The workflow file permits `workflow_dispatch`, but no dispatch was submitted. The new exact-head CI is therefore still pending, not failed and not passed. Run it from the repository Actions page using the SYNTAX Plugin Contract Conformance workflow, or after an authorised workflow trigger is available.
+
+
+### Current CI dispatch blocker — 27 December 2026
+
+- Exact requested implementation head: `311b005a26128f160668d8918d979f24ec5c6c04`; no Actions run or commit status exists for this SHA.
+- The active `SYNTAX Plugin Contract Conformance` workflow supports `workflow_dispatch`, but no dispatch action is exposed by the connected GitHub tools. No run was started; tests remain **pending / unverified**, not passed and not failed.
+- Source-level review found no demonstrated runtime defect in the immutable lifecycle snapshot. A TypeScript precision follow-up (event-discriminated union and deeply readonly start-event capability list) is noted in the progress record.
+- Dispatch the workflow manually from [Actions](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/workflows/contract-conformance.yml) against the exact branch head, then verify checked-out SHA, all job steps and complete Goal 1 result before acceptance.
+- PR #4 remains open, draft and unmerged; Device 1 and all signing, installation, APK, publication, deployment and release boundaries remain unchanged.
