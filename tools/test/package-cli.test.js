@@ -76,7 +76,14 @@ async function mutateRawZip(source, destination, mode) {
   if (mode === "multi-disk") bytes.writeUInt16LE(1, end + 4);
   else if (mode === "zip64") bytes.writeUInt16LE(0xffff, end + 10);
   else if (mode === "central-bounds") bytes.writeUInt32LE(0xffffff00, end + 16);
-  else {
+  else if (mode.startsWith("local-")) {
+    const local = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+    assert.notEqual(local, -1);
+    if (mode === "local-flags") bytes.writeUInt16LE(1, local + 6);
+    else if (mode === "local-compression") bytes.writeUInt16LE(99, local + 8);
+    else if (mode === "local-crc") bytes.writeUInt32LE(0x12345678, local + 14);
+    else if (mode === "local-name") bytes[local + 30] ^= 0x01;
+  } else {
     const signature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
     const central = bytes.indexOf(signature);
     assert.notEqual(central, -1);
@@ -262,6 +269,25 @@ test("inspector rejects ZIP64, multi-disk, trailing data and invalid central bou
     ["multi-disk", /multi-disk/],
     ["trailing", /trailing data|truncated/],
     ["central-bounds", /central directory bounds/]
+  ];
+  for (const [mode, expected] of cases) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, expected, mode);
+  }
+});
+
+test("inspector rejects local ZIP headers that disagree with central metadata", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const cases = [
+    ["local-flags", /local and central flags or compression method differ/],
+    ["local-compression", /local and central flags or compression method differ/],
+    ["local-crc", /local and central size or CRC metadata differ/],
+    ["local-name", /local and central filenames differ/]
   ];
   for (const [mode, expected] of cases) {
     const mutated = path.join(temp, mode + ".zip");
