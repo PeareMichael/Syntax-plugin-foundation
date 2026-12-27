@@ -88,6 +88,27 @@ async function mutateRawZip(source, destination, mode) {
     await writeFile(destination, shifted);
     return;
   }
+  if (mode === "central-extra-truncated" || mode === "central-extra-length") {
+    const centralSignature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
+    const firstCentral = bytes.indexOf(centralSignature);
+    assert.notEqual(firstCentral, -1);
+    const nameLength = bytes.readUInt16LE(firstCentral + 28);
+    const extraLength = bytes.readUInt16LE(firstCentral + 30);
+    const extraStart = firstCentral + 46 + nameLength;
+    if (mode === "central-extra-truncated") {
+      bytes.writeUInt16LE(extraLength + 1, firstCentral + 30);
+    } else {
+      const malformed = Buffer.from([0xfe, 0xca, 0xff, 0xff]);
+      const shifted = Buffer.concat([bytes.subarray(0, extraStart), malformed, bytes.subarray(extraStart)]);
+      shifted.writeUInt16LE(extraLength + malformed.length, firstCentral + 30);
+      const endOffset = shifted.length - 22;
+      shifted.writeUInt32LE(shifted.readUInt32LE(endOffset + 12) + malformed.length, endOffset + 12);
+      await writeFile(destination, shifted);
+      return;
+    }
+    await writeFile(destination, bytes);
+    return;
+  }
   if (mode === "zip64-local-extra" || mode === "zip64-central-extra") {
     const zip64 = Buffer.from([0x01, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00]);
     const centralSignature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
@@ -382,6 +403,23 @@ test("inspector rejects ZIP64 extra fields in either local or central records", 
     const result = inspect(mutated);
     assert.notEqual(result.status, 0, mode + " unexpectedly passed");
     assert.match(result.stderr, /ZIP64 .*extra fields are not permitted/);
+  }
+});
+
+test("inspector rejects malformed central ZIP extra-field lengths", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  const cases = [
+    ["central-extra-truncated", /malformed ZIP extra field/],
+    ["central-extra-length", /malformed ZIP extra field length/]
+  ];
+  for (const [mode, expected] of cases) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, expected, mode);
   }
 });
 
