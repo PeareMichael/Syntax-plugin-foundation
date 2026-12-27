@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:29:57Z",
+  "generatedAt": "2026-12-27T23:39:23Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "4f3fd5c9b13fdf7d6fa85cbff5b1fb68fc99c219",
+  "sourceAndTestCommit": "d219891493b09ff9068f0d19a05aff126292ba55",
   "workflow": {
-    "runNumber": 310,
-    "runId": 52053151834,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52053151834",
+    "runNumber": 324,
+    "runId": 52189348526,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52189348526",
     "conclusion": "success",
     "tests": {
-      "passed": 154,
+      "passed": 158,
       "failed": 0,
       "skipped": 0
     }
@@ -45,7 +45,7 @@
       "capabilities": [
         "diagnostics.report.present@1"
       ],
-      "sha256": "2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da",
+      "sha256": "10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c",
       "reproducible": "verified-byte-for-byte-across-separate-output-directories-in-CI",
       "signature": "TEST_PLACEHOLDER_NOT_A_SIGNATURE",
       "publisherTrust": "NOT_EVALUATED",
@@ -57,7 +57,8 @@
     "Package bytes were generated transiently by CI; this provenance record preserves their exact digests, not downloadable package files.",
     "The contract is a draft candidate and has not been accepted by the owner or promoted to a production pin.",
     "The final Device 1 package profile is not accepted; package tooling is qualified only against the immutable Device 2 draft snapshot.",
-    "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed."
+    "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed.",
+    "The latest CI #324 source commit adds defensive handling for hostile Diagnostics client/option property getters; this remains local plugin-side validation and does not establish a real host bridge."
   ],
   "reportContractQualification": {
     "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
