@@ -295,6 +295,28 @@ test("dispose unsubscribes and rejects outstanding requests", async () => {
   assert.equal(h.client.isActive, false);
 });
 
+test("lifecycle subscriptions after stop or disposal are no-ops", () => {
+  const stopped = harness();
+  stopped.start();
+  stopped.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.stop",
+    params: { reason: "host_shutdown" }
+  });
+  let stoppedCalls = 0;
+  const unsubscribeStopped = stopped.client.onLifecycle(() => { stoppedCalls += 1; });
+  assert.equal(unsubscribeStopped(), false);
+  assert.equal(stoppedCalls, 0);
+
+  const disposed = harness();
+  disposed.client.dispose();
+  let disposedCalls = 0;
+  const unsubscribeDisposed = disposed.client.onLifecycle(() => { disposedCalls += 1; });
+  assert.equal(unsubscribeDisposed(), false);
+  assert.equal(disposedCalls, 0);
+});
+
 
 test("late transport responses after disposal are ignored without reviving pending work", async () => {
   let listener;
