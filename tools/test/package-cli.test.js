@@ -69,6 +69,44 @@ with zipfile.ZipFile(src, "r") as original, zipfile.ZipFile(dst, "w", allowZip64
 async function mutateRawZip(source, destination, mode) {
   const bytes = Buffer.from(await readFile(source));
   const end = bytes.length - 22;
+  if (mode === "gap-between-local-entries" || mode === "gap-before-central-directory") {
+    const centralStart = bytes.readUInt32LE(end + 16);
+    const centralSize = bytes.readUInt32LE(end + 12);
+    const centralOffsets = [];
+    let cursor = centralStart;
+    const centralEnd = centralStart + centralSize;
+    while (cursor < centralEnd) {
+      assert.equal(bytes.readUInt32LE(cursor), 0x02014b50);
+      centralOffsets.push(cursor);
+      cursor += 46 + bytes.readUInt16LE(cursor + 28) +
+        bytes.readUInt16LE(cursor + 30) + bytes.readUInt16LE(cursor + 32);
+    }
+    assert.equal(cursor, centralEnd);
+    const gap = Buffer.from("UNREFERENCED-GAP");
+    let insertion = centralStart;
+    if (mode === "gap-between-local-entries") {
+      const localOffsets = centralOffsets.map(offset => bytes.readUInt32LE(offset + 42)).sort((a, b) => a - b);
+      assert.ok(localOffsets.length >= 2);
+      const first = localOffsets[0];
+      const nameLength = bytes.readUInt16LE(first + 26);
+      const extraLength = bytes.readUInt16LE(first + 28);
+      const compressedSize = bytes.readUInt32LE(first + 18);
+      insertion = first + 30 + nameLength + extraLength + compressedSize;
+      assert.ok(insertion < localOffsets[1]);
+    }
+    const shifted = Buffer.concat([bytes.subarray(0, insertion), gap, bytes.subarray(insertion)]);
+    if (mode === "gap-between-local-entries") {
+      for (const offset of centralOffsets) {
+        const adjusted = offset + gap.length;
+        const localOffset = shifted.readUInt32LE(adjusted + 42);
+        if (localOffset >= insertion) shifted.writeUInt32LE(localOffset + gap.length, adjusted + 42);
+      }
+    }
+    const newEnd = shifted.length - 22;
+    shifted.writeUInt32LE(shifted.readUInt32LE(newEnd + 16) + gap.length, newEnd + 16);
+    await writeFile(destination, shifted);
+    return;
+  }
   if (mode === "prepended-data") {
     const prefix = Buffer.from("SYNTAX-PREFIX!!");
     const shifted = Buffer.concat([prefix, bytes]);
@@ -362,6 +400,19 @@ test("inspector rejects payload tampering against the manifest inventory", async
   assert.match(result.stderr, /payload size mismatch|payload SHA-256 mismatch/);
 });
 
+
+test("inspector rejects unreferenced bytes between local entries and before the central directory", async t => {
+  const { temp, project } = await fixture(t);
+  const source = path.join(temp, "source.zip");
+  assert.equal(packageProject(project, source).status, 0);
+  for (const mode of ["gap-between-local-entries", "gap-before-central-directory"]) {
+    const mutated = path.join(temp, mode + ".zip");
+    await mutateRawZip(source, mutated, mode);
+    const result = inspect(mutated);
+    assert.notEqual(result.status, 0, mode + " unexpectedly passed");
+    assert.match(result.stderr, /unreferenced bytes/);
+  }
+});
 
 test("inspector rejects otherwise valid ZIP archives with prepended data", async t => {
   const { temp, project } = await fixture(t);

@@ -450,6 +450,10 @@ def inspect_package(package: Path) -> dict:
         for previous, current in zip(ordered_ranges, ordered_ranges[1:]):
             if current[0] < previous[1]:
                 fail("ZIP local entries overlap")
+            if current[0] != previous[1]:
+                fail("unreferenced bytes between ZIP local entries")
+        if ordered_ranges and ordered_ranges[-1][1] != archive.start_dir:
+            fail("unreferenced bytes before ZIP central directory")
 
         if not ROOT_FILES.issubset(set(names)):
             fail("required manifest or publisher metadata file is missing")
