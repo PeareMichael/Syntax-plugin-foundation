@@ -245,6 +245,33 @@ test("host error codes are preserved but untrusted host messages are redacted", 
   );
 });
 
+test("host-delivered request timeout rejects safely and ignores late responses", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  const secret = "host-timeout-secret";
+  const pending = h.client.presentPanel({ title: "Deadline", body: "Bounded" });
+  const requestId = h.sent[0].id;
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "response",
+    id: requestId,
+    ok: false,
+    error: { code: "REQUEST_TIMEOUT", message: secret }
+  });
+  await assert.rejects(pending, error =>
+    error.code === "REQUEST_TIMEOUT" &&
+    error.message === "The host did not respond before the request deadline." &&
+    !error.message.includes(secret) &&
+    !error.stack.includes(secret)
+  );
+  assert.equal(h.client.outstandingRequestCount, 0);
+
+  h.respond(requestId, { panelId: "late-after-timeout", presentation: "accepted" });
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["unknown-or-late-response"]);
+});
+
 test("host error messages exceeding the v1 bound are rejected", async () => {
   const h = harness();
   h.start();
