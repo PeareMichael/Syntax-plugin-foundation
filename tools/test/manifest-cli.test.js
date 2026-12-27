@@ -111,7 +111,7 @@ test("special filesystem entries in the payload tree are rejected", async t => {
   assert.equal(created.status, 0, created.stderr || created.stdout);
   const result = validate(project);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /E_PAYLOAD_SPECIAL_FILE: plugin\\/untracked\\.pipe/);
+  assert.ok(result.stderr.includes("E_PAYLOAD_SPECIAL_FILE: plugin/untracked.pipe"), result.stderr);
 });
 
 test("create refuses to overwrite an existing project directory", async t => {
