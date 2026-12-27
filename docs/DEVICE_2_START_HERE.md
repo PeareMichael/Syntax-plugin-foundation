@@ -75,7 +75,7 @@ Before starting or resuming work, also read the single working plan:
 
 Verified plan commit: `2201116c7d39984f50c73fb5fcf5e6bb1b815098` on Device 1 branch `milestone/device-1-host-autonomous-remaining-work-2026-12-26`. This plan governs the shared PMS completion effort and supersedes conflicting older roadmaps/handoffs. Keep the three gates separate: Device 2 foundation, Device 1 host implementation, and owner-run physical-device acceptance after explicit APK-build approval.
 
-Current Device 2 development branch: `device-2/universal-plugin-foundation-2026-12-26`. Latest verified source/test head: `1661af0de574235a757463f89d5e76b34f7ff16d`; exact-head CI run [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059) passed **97/97 tests**. PR #4 remains draft/open/unmerged.
+Current Device 2 development branch: `device-2/universal-plugin-foundation-2026-12-26`. Latest verified source/test head: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`; exact-head CI run [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831) passed **98/98 tests**. PR #4 remains draft/open/unmerged.
 
 The Device 2 candidate contract (`0.2.0-draft` / Host API `1.1.0`) is not yet reconciled with Device 1's recorded production baseline (`0.1.0-draft` / API `1.0.0`). Do not migrate the contract or invent host APIs until an accepted common pin and real host interfaces are supplied.
 
