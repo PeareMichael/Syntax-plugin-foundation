@@ -34,6 +34,50 @@ function harness(options = {}) {
   };
 }
 
+test("transport interface inspection contains hostile accessors and revoked proxies", () => {
+  const secret = "Bearer seeded-transport-interface-secret";
+  const hostile = new Proxy({}, { get() { throw new Error(secret); } });
+  const accessor = {};
+  Object.defineProperty(accessor, "send", { get() { throw new Error(secret); } });
+  const revocable = Proxy.revocable({}, {});
+  revocable.revoke();
+
+  for (const transport of [hostile, accessor, revocable.proxy]) {
+    assert.throws(
+      () => createPluginClient(transport),
+      error => error instanceof TypeError &&
+        error.message === "transport must provide send(message) and subscribe(listener)." &&
+        !error.message.includes(secret) && !error.stack.includes(secret)
+    );
+  }
+});
+
+test("transport methods retain their receiver when captured for validation", async () => {
+  const sent = [];
+  let listener;
+  const transport = {
+    send(message) { assert.equal(this, transport); sent.push(message); },
+    subscribe(callback) { assert.equal(this, transport); listener = callback; return () => {}; }
+  };
+  const client = createPluginClient(transport);
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "event", event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0", pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  const pending = client.presentPanel({ title: "Receiver", body: "Preserved" });
+  assert.equal(sent.length, 1);
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: sent[0].id,
+    ok: true, result: { panelId: "receiver-test", presentation: "accepted" }
+  });
+  assert.deepEqual(await pending, { panelId: "receiver-test", presentation: "accepted" });
+  client.dispose();
+});
+
 test("client waits for lifecycle.start before making requests", async () => {
   const h = harness();
   await assert.rejects(h.client.presentPanel({ title: "Hello", body: "World" }),
