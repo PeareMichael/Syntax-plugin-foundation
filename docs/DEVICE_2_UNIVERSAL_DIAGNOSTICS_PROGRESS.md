@@ -424,3 +424,15 @@ Device 1 PR #27 now contains the integrated PMS runtime candidate at `1e3e5adffa
 However, the PR #27 source still pins host contract `0.1.0-draft` / API `1.0.0`; its broker and capability catalogue do not expose `diagnostics.report.present@1`. Device 2 remains on `0.2.0-draft` / API `1.1.0`. PR #20 is still a draft contract proposal. Therefore no compatible Diagnostics bridge or accepted production contract is established; keep host integration blocked.
 
 The original five-cycle evidence has been reconciled in `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`: 32, 44, 51, 55 and 59 passing tests in their respective exact cycle runs. The five local cycles are complete, but the original real-host install/lifecycle acceptance remains incomplete.
+
+
+## Superseding security-hardening qualification — CI #324 — 27 December 2026
+
+- Exact source/test head: `d219891493b09ff9068f0d19a05aff126292ba55`.
+- Exact push CI #324 / run `52189348526`: **SUCCESS**.
+- SDK/CLI Node suite: **158 passed, 0 failed, 0 skipped**. Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, deterministic hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks and complete Goal 1 verification passed.
+- Security finding fixed: Diagnostics previously accessed the caller-supplied `options.detailLevel` and `client.presentDiagnosticsReport` properties outside its failure boundary. A hostile getter could reject the async function instead of returning the fixed safe diagnostic result.
+- The implementation now catches both property-access failures, rejects non-object/non-function client values before WeakSet use, reads the method once and invokes it with the original client receiver. New regressions cover hostile client and options Proxies/getters, fixed `INTERNAL_ERROR` output and no secret leakage.
+- New exact Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. The prior `2da343...` digest remains valid for the earlier source version only and is superseded for the latest package.
+- Provenance record updated and read back: `docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json`, now pins source/test commit `d219891493b09ff9068f0d19a05aff126292ba55`, CI #324 / run `52189348526`, 158 passing tests and the new package digest.
+- Test package remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`; publisher trust `NOT_EVALUATED`; `hostInstallable=false`; host test `BLOCKED`.
