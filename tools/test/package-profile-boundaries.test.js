@@ -109,3 +109,105 @@ test("draft package profile accepts a 5 MiB payload and rejects 5 MiB plus one b
   assert.match(rejected.stderr, /greater than the maximum of 5242880/);
   await assert.rejects(readFile(rejectedPath));
 });
+
+
+test("draft package inspector accepts exactly 25 MiB expanded payload and rejects 25 MiB plus one byte", async t => {
+  const { temp, project } = await createProject(t);
+  const script = String.raw\`
+import hashlib, json, os, random, stat, sys, zipfile
+from pathlib import Path
+import rfc8785
+
+root, project_name, output_name, mode = sys.argv[1:]
+sys.path.insert(0, str(Path(root) / "tools"))
+import package_plugin
+
+project = Path(project_name)
+output = Path(output_name)
+manifest_path = project / "manifest.json"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+manifest["files"] = []
+payloads = {}
+
+def payload_bytes(seed, length):
+    left = random.Random(seed).randbytes(12 * 1024)
+    right = random.Random(seed + 1000).randbytes(12 * 1024)
+    pair = left + right
+    return (pair * (length // len(pair) + 1))[:length]
+
+for index in range(5):
+    name = "plugin/main.js" if index == 0 else "plugin/expanded-%02d.bin" % index
+    data = payload_bytes(index + 1, 5 * 1024 * 1024)
+    (project / name).parent.mkdir(parents=True, exist_ok=True)
+    (project / name).write_bytes(data)
+    manifest["files"].append({
+        "path": name,
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest()
+    })
+    payloads[name] = data
+
+if mode == "over":
+    name = "plugin/expanded-over.bin"
+    data = b"x"
+    (project / name).write_bytes(data)
+    manifest["files"].append({
+        "path": name,
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest()
+    })
+    payloads[name] = data
+
+manifest["files"].sort(key=lambda item: item["path"].encode("ascii"))
+manifest_raw = (json.dumps(manifest, indent=2) + "\\n").encode("utf-8")
+manifest_path.write_bytes(manifest_raw)
+statement = {
+    "format": package_plugin.PUBLISHER_FORMAT,
+    "pluginId": manifest["id"],
+    "pluginVersion": manifest["version"],
+    "publisherId": manifest["publisher"]["id"],
+    "manifestSha256": hashlib.sha256(manifest_raw).hexdigest(),
+    "payloadInventorySha256": package_plugin.inventory_digest(manifest),
+    "packageFormat": package_plugin.PACKAGE_FORMAT,
+    "keyId": package_plugin.TEST_KEY_ID,
+    "createdAt": package_plugin.TEST_CREATED_AT,
+    "signatureAlgorithm": "Ed25519"
+}
+entries = {
+    "manifest.json": manifest_raw,
+    "META-INF/syntax/publisher.json": rfc8785.dumps(statement),
+    "META-INF/syntax/publisher.sig": bytes(64),
+    **payloads
+}
+with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=False) as archive:
+    archive.comment = b""
+    for name, data in sorted(entries.items()):
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.create_system = 3
+        info.external_attr = (stat.S_IFREG | 0o644) << 16
+        info.flag_bits = 0
+        archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+print(output.stat().st_size)
+\`;
+  const python = process.env.PYTHON ?? "python3";
+  const exactPath = path.join(temp, "expanded-exact-limit.zip");
+  const exactBuild = spawnSync(python, ["-c", script, ROOT, project, exactPath, "exact"], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  assert.equal(exactBuild.status, 0, exactBuild.stderr || exactBuild.stdout);
+  assert.ok(Number(exactBuild.stdout.trim()) < 25 * 1024 * 1024);
+  const exact = inspectPackage(exactPath);
+  assert.equal(exact.status, 0, exact.stderr || exact.stdout);
+  assert.equal(JSON.parse(exact.stdout).payloadFiles, 5);
+
+  const overPath = path.join(temp, "expanded-over-limit.zip");
+  const overBuild = spawnSync(python, ["-c", script, ROOT, project, overPath, "over"], {
+    cwd: ROOT, encoding: "utf8"
+  });
+  assert.equal(overBuild.status, 0, overBuild.stderr || overBuild.stdout);
+  assert.ok(Number(overBuild.stdout.trim()) < 25 * 1024 * 1024);
+  const over = inspectPackage(overPath);
+  assert.notEqual(over.status, 0, "25 MiB plus one byte of expanded payload unexpectedly passed");
+  assert.match(over.stderr, /streamed payload size limit exceeded/);
+});
