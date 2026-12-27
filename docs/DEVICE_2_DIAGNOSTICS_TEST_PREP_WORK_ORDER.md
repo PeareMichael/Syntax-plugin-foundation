@@ -144,3 +144,20 @@ Section 2 above records the earlier Device 1 handoff review and remains historic
 Device 1 PR #24 adds lifecycle/permission metadata gating but explicitly leaves runtime-session termination and in-flight broker revocation enforcement unproven. The separate `contract/diagnostics-report-v1` branch defines the matching 0.2.0/API 1.1.0 Diagnostics proposal but remains draft.
 
 Therefore the original work-order boundary remains unchanged: continue independent Device 2 source/tests/docs and compatibility mapping only; no adapter against an unconfirmed bridge, no host integration claim, and no weakening/downgrading of the pinned candidate. See the updated `docs/COMPATIBILITY_MATRIX.md` and `docs/V0_7_HOST_INTEGRATION_READINESS.md` for exact refs and Gate B disposition.
+
+
+## 9. Superseding Device 1 runtime and contract recheck — 27 December 2026
+
+The earlier Device 1 runtime note above is historical and is superseded by the newer PR #27 candidate. Exact branch/head: `device-1/personal-pms-browser-updater-followup-2026-12-27` / `1e3e5adffa6072162772dd98fc839c2554fc492c`. PR #27 remains open/draft/unmerged.
+
+The current branch contains a production-path runtime composition root, AndroidX JavaScriptSandbox adapter, bounded broker/host-handler registry, one-shot explicit Run approval, current trust/grant checks, generation-fenced startup and stop/revoke hooks. Its source/CI work is materially advanced; nevertheless the host contract remains `0.1.0-draft` / API `1.0.0`, and the broker/capability catalogue omit `diagnostics.report.present@1`. Device 2 remains pinned to `0.2.0-draft` / API `1.1.0`. PR #20 remains a draft contract proposal, not owner acceptance. No device/emulator acceptance or actual plugin lifecycle test is evidenced.
+
+Therefore continue independent Device 2 hardening only. No speculative adapter, contract downgrade, capability substitution, package-profile relaxation or joint integration is authorized.
+
+## 10. Latest Device 2 security hardening — CI #324
+
+- Exact source/test head: `d219891493b09ff9068f0d19a05aff126292ba55`.
+- Exact-head CI #324 / run `52189348526`: SUCCESS; 158 passed, 0 failed, 0 skipped; complete Goal 1 checks passed.
+- Hardened hostile property access on the Diagnostics options and injected client boundaries; added Proxy/getter regressions for fixed safe errors and secret non-disclosure.
+- Latest Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance record updated to the exact source/test commit and run.
+- Test package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable.
