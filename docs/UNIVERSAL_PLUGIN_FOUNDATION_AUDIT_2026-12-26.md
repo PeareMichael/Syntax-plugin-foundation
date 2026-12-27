@@ -355,3 +355,14 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - Exact-head CI remains pending/unverified. The available GitHub workflow lookup returned no run for the prior source/test SHA, and the connected GitHub actions expose read/log/rerun operations but no workflow-dispatch operation. Do not claim this regression executed.
 - The special-filesystem-entry validator repair and this SDK fix are committed, but both exact-head test executions are awaiting CI. Further inventory, template adversarial and lifecycle review remains open.
 - No Device 1 changes, immutable contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+
+
+## Exact-head CI #211 — inventory and lifecycle fail-closed regressions — 27 December 2026
+
+- Exact tested source/test head: `2581dfd5eb7c1fdada115e8d3c18733428deb17f`; GitHub Actions run [#211 / 52038996705](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52038996705): **SUCCESS**, all 27 workflow steps completed.
+- Complete Goal 1 Node suite: **116 tests, 116 passed, 0 failed**. The run log explicitly records both new regressions as passing: `special filesystem entries in the payload tree are rejected` (test 59) and `responses with a mismatched protocol reject the matching pending request` (test 27).
+- Python Draft 2020-12 and semantic fixture checks, Diagnostics schema/privacy validation, independent Ajv, hostile ZIP corpus generation, Commons Compress strict ZIP structural probe, deferred package/streaming validation, SDK TypeScript consumer check and all starter/package/Diagnostics/compatibility smoke checks passed.
+- The test-only Diagnostics package remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`; this CI does not establish Device 1 host admission or Android runtime acceptance.
+- The earlier “CI pending/unverified” notes in the immediately preceding audit checkpoints are superseded by this exact-head CI #211 evidence. The documentation-only updates below are not part of the tested source/test SHA.
+- PR #4 latest read-back before this documentation update: open, draft, unmerged. No Device 1 changes, contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Next: continue source-tree path/race hardening and remaining archive/template adversarial parity, then complete the SDK lifecycle fail-closed review. Preserve all immutable pins and approval boundaries.
