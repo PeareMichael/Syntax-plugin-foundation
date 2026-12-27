@@ -147,3 +147,13 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - H-0003 Phase 1 contract consumer review and D2-01 five-cycle re-audit are also published. Both contract pins remain draft/unpromoted; owner acceptance is pending.
 - Device 1 must independently consume H-0003/H-0004, resolve host-owned package/API gaps and return exact host runtime/entrypoint/transport/test route before any adapter or SM-02 integration.
 
+
+
+## D2-03 exact-pin cross-repository comparison — CI #255
+
+- Consumer review update commit: `77e9445337e16652982cfc47180832cc218ac639`; review blob: `92304941dfc5324f3b580de04ffdd536705bf153`.
+- Five-cycle audit update commit: `d8417e20af9877becb6155196eee4b99b5a049bb`; audit blob: `93cc2cea1eadab652df10918f59cf8a8fca4ce51`.
+- H-0004 handoff update commit: `d5a9306e8824c8907c0936a585d2df9c33a7634b`; handoff blob: `56382208a019c3543ab06cacceb906fa8c5c86d1`.
+- Cross-repository comparison script/workflow head: `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`; exact CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS.
+- Verified the known fixture parity and package/capability/protocol deltas against exact Device 1 baseline `0d3045c28aa98aa54447e26b4c11f8924f8a515a` and Device 2 candidate base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- D2-03 cross-repository automation is complete for the current two pinned draft profiles. The comparison is read-only and explicitly not contract acceptance.
