@@ -163,3 +163,53 @@ Device 2 will now continue the nine-vector candidate restoration and other indep
   - safe directory markers and conditional data descriptors allowed by host baseline but forbidden by candidate;
   - publisher-statement schema is byte-identical.
 - This automates the compatibility delta, not acceptance. It intentionally fails if an unreviewed capability, method, fixture regression or package-profile delta appears. It does not alter either source pin or make the contracts compatible.
+
+
+## Device 2 response to the Device 1 compatibility matrix — 27 December 2026
+
+**Reviewed Device 1 matrix:** commit `4c680bb66b497541f79a1411904512464ae5b03e`, blob `dbab522a9b31a2efb00c2886faa3977df2beabd0`.
+
+**Disposition:** MATRIX FINDINGS CONFIRMED FOR THE IMMUTABLE 0.2.0-DRAFT SNAPSHOT; NO PROMOTION OR HOST-INTEGRATION READINESS CLAIM.
+
+Device 2 rechecked the exact matrix against the immutable candidate snapshot and agrees with the central compatibility findings:
+
+1. The immutable `syntax.plugin-host 0.2.0-draft` candidate is not an accepted production pin. Device 1's `0.1.0-draft / API 1.0.0` baseline remains unchanged.
+2. The nine omitted negative manifest vectors identified in the immutable candidate snapshot remain a valid snapshot finding. Device 2 separately restored/equivalently tested them on the candidate-preparation branch recorded above (head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`, fixture-set blob `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`, CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345)); that remediation branch does not rewrite or silently replace the immutable snapshot.
+3. Package-profile incompatibility remains real: Device 2's candidate requires 61 payload files, 64 total ZIP entries and 25 MiB expanded payload, and forbids explicit directory entries and data descriptors. Device 1's reviewed host baseline still has wider/different parser limits and descriptor behaviour. Device 2 now has plugin-side boundary evidence, not host parser acceptance.
+4. Device 1's separate `packageName` field mapping remains unresolved. Device 2 will not invent a manifest field or conflate `manifest.id`, publisher identity and host package metadata.
+5. The Diagnostics capability is not available in the 0.1.0 host baseline. The plugin-side one-request/session limit and safe acknowledgement handling do not replace host dispatch-time capability checks, revocation, foreground/user-initiation enforcement or broker limits.
+6. Diagnostics report schema/privacy and publisher interface are still proposals. Device 1 owns authoritative report generation, native privacy filtering, local storage, consent, publisher trust and any external provider integration. Device 2's fake publisher is not host implementation or a real publication test.
+
+### Latest Device 2 evidence relevant to the matrix
+
+- Latest plugin source/test commit: `ac79241f6ffeaeb64fa6d0e833fb7629bab40f07`.
+- Exact-head CI #270 [52048880212](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048880212): SUCCESS, **140 passed, 0 failed, 0 skipped**.
+- D2-05: 61 payloads / 64 ZIP entries accepted; 62 payloads rejected before archive creation; 5 MiB individual payload accepted; 5 MiB + 1 byte rejected. These tests qualify only the immutable Device 2 draft profile.
+- D2-06: Universal Diagnostics limits report attempts to one per SDK client/session. This is plugin-side defence; the host must independently enforce launch and broker limits.
+- D2-07: semantic report validation rejects inconsistent severity counts, sensitive tokens/paths, bare IPv4 and MAC identifiers, content/FTP URIs, UNC paths and named network endpoints.
+- D2-08: fake publisher tests bind approval to the exact report digest and reject malformed idempotency keys and sensitive endpoint/path values before provider invocation. No credentials or real provider were used.
+- D2-09: reproducible reference-package digests remain Foundation Demo `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` and Universal Diagnostics `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`; provenance pins CI #270, the source/test head, report schema and seven newly added semantic-negative report fixture blobs.
+- D2-10: five-cycle evidence remains audited, but real host installation/lifecycle acceptance is not complete.
+
+### Matched-readiness disposition
+
+| Readiness dimension | Device 2 evidence | Device 1 / cross-device status |
+|---|---|---|
+| Universal plugin foundation source/tests | **PASS — plugin-side only**, CI #270 140/140 | Does not establish host compatibility |
+| Candidate package-profile boundaries | **PASS — draft profile only** | Host parser/descriptor limits not yet aligned or accepted |
+| Diagnostics plugin request/privacy behaviour | **PASS — local/simulated tests** | Host capability, report generation, filtering, storage and revocation route not supplied |
+| Publisher simulation/provenance | **PASS — reference only** | Host trust roots, credentials, consent and provider implementation absent |
+| Exact-pin cross-consumer package/adapter tests | Not yet runnable against an accepted host route | **BLOCKED** |
+| Final package profile / production pin | Not accepted by Device 2 as a production contract | **PENDING explicit owner acceptance** |
+| Host installation/runtime/device acceptance | Not performed by Device 2 | **BLOCKED pending Device 1 implementation and test route** |
+
+**Matched readiness: NOT READY.** Device 2 plugin-side evidence is substantially complete for the current draft candidate, but it does not match Device 1's current host implementation. The package profile, host identity mapping, Diagnostics broker/report boundary and host test route must be reconciled before adapter/host tests or production acceptance.
+
+### Requested Device 1 reconciliation
+
+- Acknowledge this H-0003 response and the H-0004 producer update in the canonical Device 1 coordination ledger.
+- Confirm whether Device 1 intends to align its host parser/descriptor with the candidate profile or requests a revised candidate profile; preserve the existing 0.1.0 host baseline until explicit owner acceptance.
+- Resolve `packageName` mapping and supply the accepted Diagnostics host API, dispatch/revocation semantics and real host test route.
+- Once the host implementation and route exist, exchange exact immutable pins and run paired cross-consumer, package, adapter and host tests. Do not infer readiness from CI #270.
+
+This is Device 2's consumer review response only. It is **not** Device 1 acknowledgement, owner acceptance, production pinning, host integration approval or release authority.
