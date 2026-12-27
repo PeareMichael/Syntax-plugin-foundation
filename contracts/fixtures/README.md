@@ -39,12 +39,12 @@ Additional protocol and semantic vectors:
 - `manifest.invalid-api-range.json` — structurally valid but semantically invalid reversed API range.
 - `manifest.invalid-entry-not-in-inventory.json` — structurally valid but semantically invalid entry/inventory mismatch.
 - `publisher-statement.invalid-non-utc.json` — invalid UTC timestamp shape.
-- `package.rejection-cases.json` — 42 named archive rejection vectors; binary cases are generated transiently during CI and hash-compared; no persistent archive corpus is committed.
+- `package.rejection-cases.json` — 44 named archive rejection vectors; binary cases are generated transiently during CI and hash-compared; no persistent archive corpus is committed.
 
 The protocol schema also defines method-specific success result shapes, strict storage key/value structures and the fixed health-summary result. In v1 panel actions must be empty and data-schema migration is unsupported.
 
 
-Machine-readable index: `fixture-set.json`. It enumerates schema files, positive/negative fixtures, the 42-case hostile ZIP rejection index and the transiently generated CI binary vectors (not committed).
+Machine-readable index: `fixture-set.json`. It enumerates schema files, positive/negative fixtures, the 44-case hostile ZIP rejection index and the transiently generated CI binary vectors (not committed).
 
 
 Draft 0.2.0 adds:
@@ -72,3 +72,14 @@ The positive fixture index now includes both diagnostics lifecycle events. The P
 
 
 The hostile ZIP rejection index contains 44 deterministic cases. The strict v1 subset rejects explicit directory entries and the data-descriptor flag; only regular files with local-header CRC/sizes matching the central directory are accepted. The structural probe verifies that generated cases match the pinned fixture index and that local entry records cover the archive contiguously from byte zero to the central directory.
+
+
+### Phase 1 candidate negative-fixture restoration
+
+The 0.2.0-draft candidate-preparation branch restores the negative manifest coverage omitted during the 0.1.0 → 0.2.0 fixture transition:
+- `manifest.invalid-runtime-pair.json` — schema-negative unsupported runtime pair.
+- `manifest.invalid-path-trailing-slash.json`, `manifest.invalid-path-trailing-dot.json`, `manifest.invalid-path-reserved-device-name.json`, and `manifest.invalid-path-case-collision.json` — semantic path rejection.
+- `manifest.invalid-host-api-incompatible.json` and `manifest.invalid-host-api-maximum-exclusive.json` — semantic host API range rejection against candidate Host API 1.1.0.
+- `manifest.invalid-unknown-capability.json` and `manifest.invalid-unsupported-capability-version.json` — semantic capability rejection.
+
+The host API fixtures are candidate-specific: the incompatible minimum is 1.2.0, and the exclusive maximum is exactly 1.1.0. Each vector must be schema-valid where semantic rejection is intended. This is draft candidate preparation only; the immutable contract snapshot and production pins are unchanged.
