@@ -233,8 +233,8 @@ test("restored named manifest-negative coverage replaces the nine omitted indexe
       return /E_MANIFEST_SCHEMA/;
     }],
     ["manifest.invalid-path-trailing-slash", async (project, manifest) => {
-      manifest.files[0].path = "plugin/";
-      manifest.entry = "plugin/";
+      manifest.files[0].path = "plugin/main.js/";
+      manifest.entry = "plugin/main.js/";
       await writeManifest(project, manifest);
       return /path contains empty or dot segment/;
     }],
