@@ -133,3 +133,17 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - All five cycle closeout CI runs were fetched and their job logs inspected: V0.2 32/32, V0.3 44/44, V0.4 51/51, V0.5 55/55, V0.6 59/59; all exact source commits and job conclusions match the cycle records.
 - Current implementation source/test head `4ffd47e551cea14f2bad30868d341bb84ca78085`; CI #253 [52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654) SUCCESS, **131/131 tests**, including new post-stop/post-dispose lifecycle subscription semantics regression.
 - D2-01: COMPLETE. D2-02 through D2-10 remain in SM-01 according to the report's ownership/dependency table. Real host acceptance remains blocked pending Device 1.
+
+
+## SM-01 plugin-ready handoff — H-0004 (27 December 2026)
+
+**Producer status:** PUBLISHED — DEVICE 1 CONSUMER ACKNOWLEDGEMENT PENDING.
+
+- Handoff: [SM-01 Device 2 → Device 1 Plugin-Ready / Host Integration Handoff](SM01_DEVICE2_PLUGIN_READY_HANDOFF_H0004_2026-12-27.md).
+- Handoff commit: `66caa67ff3bafceff15fc3e6509a71116dfb6438`; read-back blob: `80adb0c3893bf7652910366b8ac28bcdd626bbed`.
+- Exact source/test head: `4ffd47e551cea14f2bad30868d341bb84ca78085`; CI #253 [52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654) SUCCESS, 131/131 tests.
+- Foundation Demo test package SHA-256: `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`.
+- Universal Diagnostics test package SHA-256: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; placeholder signature only, trust NOT_EVALUATED, host test BLOCKED, `hostInstallable=false`.
+- H-0003 Phase 1 contract consumer review and D2-01 five-cycle re-audit are also published. Both contract pins remain draft/unpromoted; owner acceptance is pending.
+- Device 1 must independently consume H-0003/H-0004, resolve host-owned package/API gaps and return exact host runtime/entrypoint/transport/test route before any adapter or SM-02 integration.
+
