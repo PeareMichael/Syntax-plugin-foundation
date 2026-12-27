@@ -116,3 +116,14 @@ Device 2 does not alter Device 1 source or production contract. Device 1 alone o
 No signing, publisher enrolment, trust-root change, plugin installation, capability grant, APK build/signing, merge, external publication, deployment or release was performed or authorised. The user's physical-device acceptance remains a separate later gate with its own explicit APK-build approval.
 
 **Next:** preserve both exact plugin candidates and continue only contract-independent Device 2 preparation until Device 1 supplies an accepted common contract and executable host handoff; then coordinate SM-02 joint integration.
+
+
+## 7. Latest exact-head requalification — CI #320 — 27 December 2026
+
+- Exact source/test head: `127016ba190742684eea7201a1e33263b61d26ea`.
+- Exact-head CI [#320 / 52188182558](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188182558): **SUCCESS**.
+- The minimal-plugin interaction regression test is explicitly labelled **SIMULATED / LOCAL ONLY** and now proves one and only one `presentPanel` call, exact bounded content, and no diagnostics, storage or network method calls.
+- Full workflow passed: Python contract/schema/semantic checks; Diagnostics report schema/privacy fixtures; independent Ajv; hostile ZIP corpus; Commons Compress structural probe; deferred package/streaming checks; and complete `npm run verify:goal1`.
+- The package smoke and Diagnostics smoke remain local-only and deterministic. Placeholder signing, untrusted publisher and `hostInstallable=false` remain explicit. No package installation was attempted.
+- PR #4 remains open, draft and unmerged. The immutable Device 2 `0.2.0-draft` contract pin remains unaccepted for production; Device 1 host contract reconciliation, trust/admission, consent, runtime, host report surface and controlled test-install path remain outstanding.
+- **Disposition:** Device 2 minimal plugin qualification is complete at the local/CI layer; Diagnostics plugin-side qualification is complete at the local/CI layer; actual host compatibility and Gate B matched readiness remain blocked. No signing, enrolment, install, publication, deployment, merge or release was performed.
