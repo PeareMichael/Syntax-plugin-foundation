@@ -47,13 +47,19 @@ function packageProject(project, output) {
   ], { cwd: ROOT, encoding: "utf8" });
 }
 
+function inspectPackage(output) {
+  return spawnSync(process.execPath, [CLI, "inspect", output], { cwd: ROOT, encoding: "utf8" });
+}
+
 test("draft package profile accepts exactly 61 payloads and emits 64 ZIP entries", async t => {
   const { temp, project } = await createProject(t);
   await setPayloadCount(project, 61);
   const output = path.join(temp, "boundary-61.zip");
   const result = packageProject(project, output);
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  const report = JSON.parse(result.stdout);
+  const inspected = inspectPackage(output);
+  assert.equal(inspected.status, 0, inspected.stderr || inspected.stdout);
+  const report = JSON.parse(inspected.stdout);
   assert.equal(report.payloadFiles, 61);
   const count = spawnSync(process.env.PYTHON ?? "python3", [
     "-c", "import sys,zipfile; print(len(zipfile.ZipFile(sys.argv[1]).infolist()))", output
@@ -70,6 +76,6 @@ test("draft package profile rejects 62 payloads before archive creation", async 
   const output = path.join(temp, "boundary-62.zip");
   const result = packageProject(project, output);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /61|maximum/i);
+  assert.match(result.stderr, /E_MANIFEST_SCHEMA|is too long/i);
   await assert.rejects(readFile(output));
 });
