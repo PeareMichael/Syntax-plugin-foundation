@@ -404,7 +404,10 @@ export function createPluginClient(transport, options = {}) {
     }
 
     const lifecycleSnapshot = snapshotLifecycleEvent(message);
-    for (const listener of lifecycleListeners) {
+    // Listener registration during delivery takes effect on the next event;
+    // removals still take effect immediately for listeners not yet invoked.
+    for (const listener of [...lifecycleListeners]) {
+      if (!lifecycleListeners.has(listener)) continue;
       try { listener(lifecycleSnapshot); } catch { reportViolation("lifecycle-listener-error"); }
     }
     } catch {
