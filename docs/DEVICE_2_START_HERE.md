@@ -118,3 +118,8 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 ### Follow-up exact-head CI status — 27 December 2026
 
 Rechecked both push and pull-request workflow runs and combined commit status for the requested Device 2 head: none exist. The workflow supports manual dispatch and includes full Goal 1, but no dispatch action is available in this session and there is no existing run to rerun. Lifecycle snapshot source/test review found no demonstrated runtime defect. Exact-head CI remains **not run/not verified**; manually dispatch against the requested head and inspect all job/test evidence before claiming acceptance. Keep PR #4 open, draft and unmerged.
+
+
+### Source review continuation and CI gate — 27 December 2026
+
+At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA push and pull-request run queries and combined status remain empty. Manual dispatch is configured in the workflow and runs the complete Goal 1 suite, but this session's GitHub actions have no dispatch operation. Exact-head CI is **NOT RUN / NOT VERIFIED**. Continued read-only review confirmed detached immutable lifecycle snapshots and listener exception containment. It also identified a small SDK follow-up: `onLifecycle` currently retains a listener registered after client disposal even though it can never receive events; define and test post-dispose registration semantics before changing it. The public lifecycle event TypeScript type is also generic rather than a discriminated union; this is a type-precision enhancement. No code was changed without executed regression tests. Keep PR #4 open, draft and unmerged; Device 1 and all approval boundaries remain untouched.
