@@ -296,3 +296,14 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - The exact compare from the tested source/test head to the current PR head contains only seven documentation/provenance files. No source, test, workflow, schema or package-tooling changes follow the tested commit.
 - Device 1 coordination ledger read-back remains unchanged: Device 2 consumer review is **PENDING**. H-0003/H-0004 acknowledgement and explicit owner acceptance remain outstanding. Matched readiness is **NOT READY**; final host profile, accepted host APIs and host test route remain blocked.
 
+
+## Latest plugin-side package/privacy evidence — CI #304 — 27 December 2026
+
+- Exact source/test head: `0ce4429d40f328403d638a3d542469e0e413936c`.
+- Exact-head CI #304 [52052635582](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52052635582): **SUCCESS — 144 passed, 0 failed, 0 skipped**.
+- D2-05 strict ZIP inspection rejects unreferenced padding between local entries and before the central directory. Existing ZIP structural, metadata, path, overlap, ZIP64, compression, and resource-limit checks remain passing.
+- D2-07/D2-08 now reject opaque URI schemes without slash delimiters, including `javascript:` and `data:`; simulated publisher rejects before provider invocation.
+- D2-09 package digests remain unchanged: Foundation Demo `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Universal Diagnostics `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`.
+- Current implementation branch / PR #4 head after documentation/provenance update: `61a0c6b035cf36d33067da01e1e17033fe670f60`; PR remains **OPEN / DRAFT / UNMERGED**. Source/test head remains `0ce4429d40f328403d638a3d542469e0e413936c`; changes after it are documentation/provenance only.
+- Device 1 ledger read-back: Device 2 consumer review remains **PENDING**. H-0003/H-0004 acknowledgement and owner acceptance are outstanding. Final host package profile, accepted host APIs and host test route remain blocked; matched readiness remains **NOT READY**.
+
