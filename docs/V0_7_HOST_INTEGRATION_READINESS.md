@@ -70,19 +70,19 @@ This section supersedes the older host-state summary above where it described De
 
 | Gate B evidence | Status | Notes |
 |---|---|---|
-| Universal plugin foundation, SDK and CLI | <badge color="success">Local evidence complete</badge> | Preserve existing V0.6 and five-cycle records. |
-| Minimal ordinary plugin | <badge color="success">Local/CI complete</badge> | Exact-head CI #320 passed; test-only placeholder package only. |
-| Diagnostics plugin source and least-privilege manifest | <badge color="success">Local/CI complete</badge> | Only `diagnostics.report.present@1`; no report body returned to plugin. |
-| Diagnostics safe errors, denial, revocation and one-request behaviour | <badge color="success">Local/CI complete</badge> | Fake transport explicitly labelled SIMULATED / LOCAL ONLY. |
-| Fresh-client-per-launch regression | <badge color="success">CI #321 passed</badge> | Proves SDK-client-scoped allowance in Device 2 tests only; host lifecycle mapping remains unproven. |
-| Package tooling, hostile ZIP and reproducibility | <badge color="success">Local/CI complete</badge> | Draft profile only; package remains not installable. |
-| Compatibility matrix and evidence handoff | <badge color="success">Updated</badge> | Includes current Device 1 branches, exact refs and unresolved deltas. |
-| Common accepted contract and package profile | <badge color="warning">Blocked</badge> | Explicit owner decision and immutable pin required. |
-| Confirmed host entrypoint/bridge/SDK client lifecycle | <badge color="warning">Blocked</badge> | No accepted mapping supplied. |
-| Diagnostics host method/provider and native report UI | <badge color="warning">Blocked</badge> | Device 1 runtime broker lacks method. |
-| Runtime-enforced permission revocation and in-flight cancellation | <badge color="warning">Blocked</badge> | PR #24 metadata gate alone is insufficient. |
-| Host trust/admission/consent and controlled test-install route | <badge color="warning">Blocked</badge> | Placeholder package cannot be installed. |
-| Real install → start → interact → diagnose → stop → remove | <badge color="warning">Blocked</badge> | Requires Device 1 host implementation and separately authorised owner/device acceptance. |
+| Universal plugin foundation, SDK and CLI | PASS — local evidence complete | Preserve existing V0.6 and five-cycle records. |
+| Minimal ordinary plugin | PASS — local/CI complete | Exact-head CI #320 passed; test-only placeholder package only. |
+| Diagnostics plugin source and least-privilege manifest | PASS — local/CI complete | Only `diagnostics.report.present@1`; no report body returned to plugin. |
+| Diagnostics safe errors, denial, revocation and one-request behaviour | PASS — local/CI complete | Fake transport explicitly labelled SIMULATED / LOCAL ONLY. |
+| Fresh-client-per-launch regression | PASS — CI #321 | Proves SDK-client-scoped allowance in Device 2 tests only; host lifecycle mapping remains unproven. |
+| Package tooling, hostile ZIP and reproducibility | PASS — local/CI complete | Draft profile only; package remains not installable. |
+| Compatibility matrix and evidence handoff | UPDATED | Includes current Device 1 branches, exact refs and unresolved deltas. |
+| Common accepted contract and package profile | BLOCKED | Explicit owner decision and immutable pin required. |
+| Confirmed host entrypoint/bridge/SDK client lifecycle | BLOCKED | No accepted mapping supplied. |
+| Diagnostics host method/provider and native report UI | BLOCKED | Device 1 runtime broker lacks method. |
+| Runtime-enforced permission revocation and in-flight cancellation | BLOCKED | PR #24 metadata gate alone is insufficient. |
+| Host trust/admission/consent and controlled test-install route | BLOCKED | Placeholder package cannot be installed. |
+| Real install → start → interact → diagnose → stop → remove | BLOCKED | Requires Device 1 host implementation and separately authorised owner/device acceptance. |
 
 ### Gate B disposition
 
