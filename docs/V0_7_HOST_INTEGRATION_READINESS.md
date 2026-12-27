@@ -120,3 +120,11 @@ This improves source-level host readiness, but does not close the Device 2 compa
 - Five original improve/test cycles: VERIFIED COMPLETE locally; see `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`.
 
 **Disposition:** Device 2 Gate B remains NOT READY; SM-02 joint integration remains HOLD. No contract downgrade, speculative adapter, package-profile relaxation, merge, signing, installation, trust enrolment, publication or release.
+
+
+## Latest Device 2 security qualification — CI #324
+
+- Source/test head `d219891493b09ff9068f0d19a05aff126292ba55`; CI #324 / `52189348526`: SUCCESS — **158 passed, 0 failed, 0 skipped**, plus Python/Diagnostics/Ajv/hostile ZIP/Commons Compress/deferred package checks and complete Goal 1 smoke.
+- New hardening closes hostile property-getter escapes on the Diagnostics options and injected client boundaries; fixed safe error mapping is tested.
+- Latest Diagnostics test package digest: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance is updated to the exact head/run.
+- This is plugin-side simulation and package qualification only; Device 1 still lacks the matching Diagnostics method/capability and accepted common contract. Gate B remains NOT READY; SM-02 remains HOLD.
