@@ -257,3 +257,14 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - D2-09 CI #270 regenerated and inspected both packages with unchanged SHA-256 values: Foundation Demo `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Universal Diagnostics `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`. Provenance now pins the exact source/test commit, CI run, schema and all eight semantic-negative report fixture blobs.
 - CI #268 and #269 failed on two test-harness defects: the 5 MiB rejection assertion expected prose not emitted by JSON Schema, and an escaped UNC test literal caused a JavaScript syntax error. Both were corrected in `ac79241f6ffeaeb64fa6d0e833fb7629bab40f07`; CI #270 proves the repaired tests pass. Failed runs remain visible.
 - PR #4 remains **OPEN / DRAFT / UNMERGED**. H-0003/H-0004 consumer acknowledgement, Device 1 owner acceptance, final package profile, accepted host APIs and host test route remain pending. No host/runtime/device acceptance, signing, installation, APK, publication, deployment or release is claimed.
+
+
+## Final live PR / source-test reconciliation after CI #270 — 27 December 2026
+
+- Live implementation branch and PR #4 head: \`device-2/universal-plugin-foundation-2026-12-26\` / \`56145a86d4e5230506fc453fd5f93f0cc49c9aee\`.
+- PR #4 remains **OPEN / DRAFT / UNMERGED**, base \`device-2/diagnostics-test-prep\`.
+- Latest source/test commit: \`ac79241f6ffeaeb64fa6d0e833fb7629bab40f07\`; exact-head CI #270 [52048880212](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048880212): **SUCCESS, 140 passed, 0 failed, 0 skipped**.
+- GitHub compare from the tested source/test commit to the current PR head shows exactly seven documentation-only files changed: \`docs/COMPATIBILITY_MATRIX.md\`, \`docs/DEVICE_2_HOST_HANDOFF.md\`, \`docs/DEVICE_2_START_HERE.md\`, \`docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_CLOSEOUT_2026-12-26.md\`, \`docs/DEVICE_2_UNIVERSAL_DIAGNOSTICS_PROGRESS.md\`, \`docs/contracts/DIAGNOSTICS_REPORT_SPECIFICATION.md\`, and \`docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json\`. No source, test, workflow, schema or package-tooling changes follow the tested commit.
+- H-0003 consumer acknowledgement and H-0004 consumer acknowledgement remain pending in Device 1 coordination. Device 1's canonical ledger still records the Device 2 Phase 1 consumer review as pending; Device 2 does not edit that ledger.
+- The immutable \`0.2.0-draft\` candidate remains unchanged, owner-unaccepted and not production-pinned. Final host package profile, accepted host APIs and executable host test route remain blocked. No host/runtime/device acceptance is claimed.
+
