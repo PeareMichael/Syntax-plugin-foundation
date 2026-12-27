@@ -67,7 +67,8 @@
       "invalid-content-uri.json": "e37c8d61a5acd397114e7d3cfbc455e218f69a4a",
       "invalid-ftp-url.json": "38442be0541ba0aaa4f4a26ce62d6e0a37a0e9c8",
       "invalid-unc-path.json": "a41546dd730cb149cc64c4dd2f33f0c457de32a8",
-      "invalid-network-endpoint.json": "1ef8a61fb69caca172bc0e4b82900841e682cf1b"
+      "invalid-network-endpoint.json": "1ef8a61fb69caca172bc0e4b82900841e682cf1b",
+      "invalid-severity-counts.json": "a062096ce6be0b9c80a718aa6a494cce004d2efd"
     }
   },
   "packageProfileQualification": {
