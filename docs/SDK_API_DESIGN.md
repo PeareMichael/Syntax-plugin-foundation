@@ -127,3 +127,10 @@ PF-1 must prove:
 8. Starter smoke flow creates and validates the sample reproducibly.
 
 No host-install claim is made until Device 1 provides and tests the actual host route.
+
+
+## 11. Lifecycle event delivery immutability
+
+The SDK validates each host lifecycle event before applying its state transition. It then creates a detached, frozen snapshot for plugin listeners. The snapshot copies the validated protocol fields and, for `lifecycle.start`, copies and freezes each granted-capability entry and the containing array. Listener code therefore cannot mutate the host-supplied event object, alter what later listeners observe, or make listener order affect the event contents. A listener that attempts mutation is isolated as a listener error; remaining listeners still receive the same unchanged snapshot.
+
+This is an SDK delivery/correctness guarantee only. It does not authenticate the host, change capability authority, or replace Device 1 validation. The TypeScript declaration marks lifecycle event properties and the parameter record readonly.
