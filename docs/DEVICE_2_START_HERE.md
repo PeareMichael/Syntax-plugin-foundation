@@ -326,3 +326,11 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - This verifies the exact Device 2 branch head for plugin-side/local conformance only. It does not establish Device 1 contract acceptance, host admission, signing/trust, installation, runtime execution or physical-device acceptance.
 - PR #4 remains open, draft and unmerged. The Device 1 / Device 2 contract delta remains unresolved; do not migrate the immutable contract pin or invent host APIs. No signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Next bounded review: continue ZIP64 local/central metadata parity and record-boundary cases, plus SDK transport callback exception/re-entrancy/teardown review. Change production code only for reproducible defects and rerun exact-head CI.
+
+
+## Central ZIP extra-field adversarial tests — CI #235 pending — 27 December 2026
+
+- Added test-only hostile archive cases for a truncated central-directory extra-field header and a declared extra-field payload length that exceeds the available bytes.
+- Test commit: `f1b5ed255f7a4b9983991d4f3b09cac918cef33d`; test file read-back blob: `fc3bae20bab65e35736d4e54e9d49b84e54763b2`.
+- Exact-head GitHub Actions run [#235 / 52044210243](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044210243) has started and was still **in progress** at the latest check. No test result is claimed yet.
+- This change adds adversarial coverage only; no production inspector, contract, SDK or host behaviour was changed. Preserve all existing pins and Device 1 ownership/approval boundaries.
