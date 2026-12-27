@@ -430,3 +430,16 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - Previous CI #230 remains successful on ZIP local-entry overlap and malformed-extra-field regressions: 123 passed, 0 failed. CI #229's single failure was the corrected test-fixture offset issue documented above.
 - PR #4 remains **open, draft and unmerged**. Device 1 remains separate; no host acceptance is inferred. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Next bounded review: extend hostile SDK transport cases around callback exceptions, send-response re-entrancy and teardown ordering; continue ZIP offset/prepended-data and local/central ZIP64 parity review. Preserve existing protocol semantics and change production code only for reproduced defects.
+
+
+
+## ZIP prepended-offset rejection and hostile SDK send re-entrancy — CI #232 — 27 December 2026
+
+- Exact tested source/test head: `398b1b4244b481c23603129beffc6deaaa6f25e5`.
+- Archive offset review found the inspector accepted a structurally valid ZIP with arbitrary bytes prepended when all central-directory local-header offsets were adjusted consistently. This is outside the canonical package emitted by the Device 2 builder. The inspector now rejects a non-zero offset for the first local entry.
+- Added a regression that prepends a marker, adjusts the EOCD central-directory offset and each central-directory local-header offset, verifies the resulting ZIP remains structurally parseable, and confirms inspection rejects it specifically as prepended data.
+- SDK hostile transport regressions cover a synchronous `lifecycle.stop` during `send` followed by a late re-entrant response (the request remains `SESSION_CLOSED`, pending count is zero, and the late response is diagnosed), plus a valid synchronous response followed by a transport throw (the response settles once). Existing SDK production logic passed; no speculative SDK production change was made.
+- Exact-head GitHub Actions [CI #232 / 52042813273](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52042813273): **SUCCESS**, all 27 workflow steps completed; complete Goal 1 suite **127 passed, 0 failed**. New regressions passed as tests 50, 51 and 83. Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress strict ZIP structural probe, deferred package/streaming validation, SDK TypeScript check and starter/package/Diagnostics/compatibility smoke checks passed.
+- Diagnostics remains a local test artifact only: placeholder signature, publisher trust not evaluated, host test blocked and `hostInstallable=false`. CI is Device 2 evidence only; no Device 1 host/runtime or physical-device acceptance is inferred.
+- PR #4 remains **open, draft and unmerged**. Device 1 remains separate. No contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Next bounded review: verify local/central ZIP64-extra parity and remaining offset/record-boundary edge cases; continue SDK callback-exception, unsubscribe/dispose re-entrancy and late-message ordering tests. Preserve immutable contract pins and only change production code for reproduced defects.
