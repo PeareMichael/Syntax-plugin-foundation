@@ -316,7 +316,7 @@ export function createPluginClient(transport, options = {}) {
     }
   };
 
-  const receive = message => {
+  const processMessage = message => {
     let processingId;
     let processingItem;
     try {
@@ -418,6 +418,22 @@ export function createPluginClient(transport, options = {}) {
       }
       rejectPending(null, safeFailure);
       reportViolation("malformed-host-message");
+    }
+  };
+
+  // Serialize re-entrant transport delivery. A listener may synchronously cause
+  // the host adapter to emit another event; queue it until every listener has
+  // observed the current event so callbacks cannot see lifecycle order inverted.
+  const incomingMessages = [];
+  let processingMessages = false;
+  const receive = message => {
+    incomingMessages.push(message);
+    if (processingMessages) return;
+    processingMessages = true;
+    try {
+      while (incomingMessages.length > 0) processMessage(incomingMessages.shift());
+    } finally {
+      processingMessages = false;
     }
   };
 
