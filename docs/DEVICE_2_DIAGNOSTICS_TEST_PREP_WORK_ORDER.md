@@ -135,3 +135,12 @@ There are two distinct gates:
 **SYNTAX host test ready:** only after Device 1 supplies the actual runtime, bridge, package admission/trust path and executable host test route. Until then, the plugin-side candidate is prepared for local testing and future host integration, but it is not installable in SYNTAX.
 
 Do not collapse these two gates into one status.
+
+
+## 8. Superseding Device 1 evidence note — 27 December 2026
+
+Section 2 above records the earlier Device 1 handoff review and remains historically accurate for the branch/commit it reviewed. A fresh re-audit now finds a separate Device 1 runtime candidate at `work/diagnostics-host-runtime-v0.1` (`4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf`) with a JavaScriptSandbox/MessagePort broker pinned to Host API 1.0.0. This candidate is not yet shown integrated into the newer PMS permission gate and its inspected method allowlist does not include `diagnostics.report.present`.
+
+Device 1 PR #24 adds lifecycle/permission metadata gating but explicitly leaves runtime-session termination and in-flight broker revocation enforcement unproven. The separate `contract/diagnostics-report-v1` branch defines the matching 0.2.0/API 1.1.0 Diagnostics proposal but remains draft.
+
+Therefore the original work-order boundary remains unchanged: continue independent Device 2 source/tests/docs and compatibility mapping only; no adapter against an unconfirmed bridge, no host integration claim, and no weakening/downgrading of the pinned candidate. See the updated `docs/COMPATIBILITY_MATRIX.md` and `docs/V0_7_HOST_INTEGRATION_READINESS.md` for exact refs and Gate B disposition.
