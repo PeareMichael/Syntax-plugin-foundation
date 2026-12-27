@@ -310,6 +310,29 @@ test("permission grant change updates the local capability view", async () => {
   assert.equal((await pending).presentation, "accepted");
 });
 
+test("hostile host response objects are contained and pending requests are rejected", async () => {
+  const secret = "Bearer malformed-host-object-secret";
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "A", body: "B" });
+  const result = new Proxy({ panelId: "panel-1", presentation: "accepted" }, {
+    get() { throw new Error(secret); }
+  });
+  assert.doesNotThrow(() => h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id,
+    ok: true, result
+  }));
+  await assert.rejects(pending, error => {
+    assert.equal(error.code, "INVALID_MESSAGE");
+    assert.equal(error.message, "The host message could not be processed.");
+    assert.equal(error.stack.includes(secret), false);
+    return true;
+  });
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["malformed-host-message"]);
+});
+
 test("malformed response envelopes reject matching requests", async () => {
   const violations = [];
   const h = harness({ onProtocolViolation: value => violations.push(value) });
