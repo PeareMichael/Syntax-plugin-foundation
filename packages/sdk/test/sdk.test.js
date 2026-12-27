@@ -56,6 +56,36 @@ test("panel input rejects null and undefined without synchronous throws", async 
   assert.equal(h.client.outstandingRequestCount, 0);
 });
 
+test("panel input contains throwing accessors and revoked proxies without dispatch", async () => {
+  const h = harness();
+  h.start();
+  const accessorInput = { body: "Body" };
+  Object.defineProperty(accessorInput, "title", {
+    enumerable: true,
+    get() { throw new Error("untrusted panel accessor secret"); }
+  });
+  const proxyInput = new Proxy({ title: "Title", body: "Body" }, {
+    get() { throw new Error("untrusted panel proxy secret"); }
+  });
+  const revocable = Proxy.revocable({ title: "Title", body: "Body" }, {});
+  revocable.revoke();
+
+  for (const input of [accessorInput, proxyInput, revocable.proxy]) {
+    let pending;
+    assert.doesNotThrow(() => {
+      pending = h.client.presentPanel(input);
+    });
+    await assert.rejects(pending, error =>
+      error.code === "INVALID_PARAMS" &&
+      error.message === "Panel input is invalid." &&
+      !error.message.includes("secret") &&
+      !error.stack.includes("secret")
+    );
+  }
+  assert.equal(h.sent.length, 0);
+  assert.equal(h.client.outstandingRequestCount, 0);
+});
+
 test("panel request uses the exact v1 envelope and resolves a matching response", async () => {
   const h = harness();
   h.start();
