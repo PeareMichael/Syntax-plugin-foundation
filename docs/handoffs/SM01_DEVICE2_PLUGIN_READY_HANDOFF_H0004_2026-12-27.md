@@ -216,3 +216,8 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 - Current PR #4 head: \`343213092f06f4236065824a38b7a82b43160a73\`, OPEN / DRAFT / UNMERGED. Compared with the tested source/test commit, only seven documentation/provenance files have changed; no source, test, workflow, schema or package-tooling changes follow the tested commit.
 - Matched readiness remains **NOT READY**. Device 1 acknowledgement of H-0003/H-0004 and owner acceptance remain pending; final host package profile, accepted host APIs and executable host test route remain blocked. No host/runtime/device acceptance or release is claimed.
 
+
+
+## Matched-readiness evidence artifact — 27 December 2026
+
+The structured Device 2 matched-readiness audit is now recorded at `docs/audits/DEVICE2_MATCHED_READINESS_2026-12-27.json` (commit `df5bc17ad4890e65c5bb9e72cd91d0bb08e61ebb`). It records plugin-side passes separately from final package-profile, paired host/adapter and physical-device gates, all of which remain blocked/pending Device 1 acceptance. The audit explicitly preserves PR #4 as open/draft/unmerged and forbids treating plugin-side CI as host acceptance.
