@@ -56,3 +56,13 @@ Therefore this new runtime candidate materially advances Device 1's source/CI re
 - Matched Device 2 Gate B readiness: **NOT READY**.
 - SM-02 joint integration: **HOLD** until the common contract/package profile is explicitly accepted and Device 1 supplies the Diagnostics method/provider/native report path and controlled host test-install evidence.
 - PR #4 remains **OPEN / DRAFT / UNMERGED**. No merge, signing, install, trust enrolment, publication, release or deployment was performed by this Device 2 continuation.
+
+
+## Superseding latest security-hardening checkpoint — CI #324
+
+- Exact source/test head `d219891493b09ff9068f0d19a05aff126292ba55`.
+- CI #324 / run `52189348526`: SUCCESS — **158 passed, 0 failed, 0 skipped**; full Goal 1 checks passed.
+- Hardened hostile property access on Diagnostics options and the injected SDK client; Proxy/getter regressions verify fixed safe diagnostics and no secret leakage.
+- Latest Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance updated to this exact source/test head and run.
+- The original five cycle results remain unchanged: 32 / 44 / 51 / 55 / 59 passed in their respective exact cycle runs. CI #324 is later maintenance/security hardening, not a sixth original cycle.
+- Device 1 PR #27 runtime progress is acknowledged, but host contract/capability mismatch and absent Diagnostics provider remain; Gate B NOT READY and SM-02 HOLD.
