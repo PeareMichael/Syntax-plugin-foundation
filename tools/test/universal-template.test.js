@@ -247,3 +247,12 @@ test("LOCAL GENERATOR: capability versions must match the exact pinned catalogue
     await rm(temporary, { recursive: true, force: true });
   }
 });
+
+
+test("LOCAL GENERATOR: output paths inside or above the repository are rejected", async () => {
+  const project = path.join(ROOT, ".syntax-generator-repo-output-" + process.pid);
+  const result = run(["create", "--template", "universal", "--out", project]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Refusing to write generated projects inside or above the repository/);
+  await assert.rejects(access(project));
+});
