@@ -127,3 +127,18 @@ No signing, publisher enrolment, trust-root change, plugin installation, capabil
 - The package smoke and Diagnostics smoke remain local-only and deterministic. Placeholder signing, untrusted publisher and `hostInstallable=false` remain explicit. No package installation was attempted.
 - PR #4 remains open, draft and unmerged. The immutable Device 2 `0.2.0-draft` contract pin remains unaccepted for production; Device 1 host contract reconciliation, trust/admission, consent, runtime, host report surface and controlled test-install path remain outstanding.
 - **Disposition:** Device 2 minimal plugin qualification is complete at the local/CI layer; Diagnostics plugin-side qualification is complete at the local/CI layer; actual host compatibility and Gate B matched readiness remain blocked. No signing, enrolment, install, publication, deployment, merge or release was performed.
+
+
+## 8. Device 1 latest consumer/interface re-audit — 27 December 2026
+
+**Read-only integration gate check; no host contract or Device 1 code changed.**
+
+- Device 1 PR #20 remains open/draft. Its contract reconciliation documents the 0.1.0/API 1.0.0 host baseline versus the 0.2.0/API 1.1.0 candidate; it does not record owner acceptance.
+- Device 1 PR #24 (`8c30d0d009ccd1d805e08495a50949de4caf5bf7`) passes its reported JVM/contract CI and improves permission/admission metadata gates. Its own remaining gaps explicitly include a runtime-session adapter/controller; it does not prove active runtime termination or in-flight request rejection after revocation.
+- Device 1's separate `work/diagnostics-host-runtime-v0.1` branch (`4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf`) has a JavaScriptSandbox/MessagePort broker candidate for Host API 1.0.0. The inspected broker method allowlist has five legacy methods and does not include `diagnostics.report.present`.
+- Device 1's `contract/diagnostics-report-v1` branch defines the matching 0.2.0/API 1.1.0 Diagnostics proposal, but it remains a draft contract/specification and is not evidence of a wired production broker/provider.
+- Device 2 Diagnostics requires Host API minimum 1.1.0; the inspected Device 1 runtime branch is pinned to 1.0.0. The package-profile delta also remains unresolved (Device 2 61 payload / 25 MiB / no descriptors versus Device 1 baseline 200 payload / 50 MiB / descriptors permitted).
+
+**Handoff disposition: HOLD — no joint integration proposal yet.** Device 2 may continue independent work against its immutable draft pin. Do not downgrade the Diagnostics API, weaken package checks, invent a bridge, alter Device 1, or treat CI as owner/device acceptance.
+
+Before SM-02, require explicit owner acceptance and one immutable common contract/package pin; Device 1 must implement and test the Diagnostics broker/provider, connect permission revocation to active runtime/in-flight requests, and provide the actual host bootstrap, trust/admission/consent and controlled test-install route. Device 2 Gate B remains **NOT READY**.
