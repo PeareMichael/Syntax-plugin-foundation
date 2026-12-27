@@ -343,3 +343,15 @@ Continue with concrete SDK/template boundary cases only. Review invalid host tim
 - The inventory audit is not complete. Remaining review includes source-tree race/symlink handling, archive structural/inventory edge cases and cross-tool parity tests. Continue universal-template adversarial conformance and SDK lifecycle fail-closed review from this head.
 - No contract/schema/fixture pin changed; no Device 1 repository or host API changed; no signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - PR #4 remains open, draft and unmerged; exact live PR metadata must be re-read after documentation updates.
+
+
+## SDK response-protocol mismatch cleanup — 27 December 2026
+
+- Continued the lifecycle/fail-closed review from source/test head `570c269cfa6559610fcaae74d8c713ae2b8fa31d`.
+- Found that `receive()` reported and discarded every envelope whose protocol did not match `syntax.plugin/1`. If such an envelope was a response carrying an ID that matched an outstanding request, the request was left pending indefinitely because the SDK has no independent request deadline in this path.
+- The SDK now detects a mismatched-protocol response with a matching pending ID, removes that pending entry and rejects it with the fixed public `INVALID_MESSAGE` error; unrelated pending requests are not touched. Non-response invalid envelopes retain the existing violation-only handling.
+- Added a regression test asserting the matching promise rejects safely, the pending count returns to zero and the violation callback receives only the stable `invalid-envelope` reason.
+- SDK source change commit `e01c851599bf67c16f0e6877be04f1e7753743e7`, blob `38900662b6e8488819d0ec60440fab8d60070a90`; SDK test final commit `2581dfd5eb7c1fdada115e8d3c18733428deb17f`, blob `1f9ea4faba84f2cc26ce2357a28d1dfa6fd1b139`.
+- Exact-head CI remains pending/unverified. The available GitHub workflow lookup returned no run for the prior source/test SHA, and the connected GitHub actions expose read/log/rerun operations but no workflow-dispatch operation. Do not claim this regression executed.
+- The special-filesystem-entry validator repair and this SDK fix are committed, but both exact-head test executions are awaiting CI. Further inventory, template adversarial and lifecycle review remains open.
+- No Device 1 changes, immutable contract/schema/fixture migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
