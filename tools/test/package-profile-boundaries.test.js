@@ -289,7 +289,7 @@ test("draft package inspector accepts an archive exactly 25 MiB", async t => {
     "        manifest['files'].append({'path': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})",
     "        payloads[name] = data",
     "    manifest['files'].sort(key=lambda item: item['path'].encode('ascii'))",
-    "    manifest_raw = (json.dumps(manifest, indent=2) + '\\n').encode('utf-8')",
+    "    manifest_raw = (json.dumps(manifest, indent=2) + '\n').encode('utf-8')",
     "    manifest_path.write_bytes(manifest_raw)",
     "    statement = {'format': package_plugin.PUBLISHER_FORMAT, 'pluginId': manifest['id'], 'pluginVersion': manifest['version'], 'publisherId': manifest['publisher']['id'], 'manifestSha256': hashlib.sha256(manifest_raw).hexdigest(), 'payloadInventorySha256': package_plugin.inventory_digest(manifest), 'packageFormat': package_plugin.PACKAGE_FORMAT, 'keyId': package_plugin.TEST_KEY_ID, 'createdAt': package_plugin.TEST_CREATED_AT, 'signatureAlgorithm': 'Ed25519'}",
     "    entries = {'manifest.json': manifest_raw, 'META-INF/syntax/publisher.json': rfc8785.dumps(statement), 'META-INF/syntax/publisher.sig': bytes(64), **payloads}",
