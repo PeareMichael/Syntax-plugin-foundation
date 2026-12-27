@@ -363,3 +363,12 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Device 2's five-cycle re-audit is recorded in `docs/audits/SM01_DEVICE2_FIVE_CYCLE_EVIDENCE_REAUDIT_2026-12-27.md` on the canonical coordination branch. All five exact historical cycle runs and their test counts were independently rechecked.
 - Current host integration handoff is refreshed in `docs/DEVICE_2_HOST_HANDOFF.md` §12. H-0003 Phase 1 consumer review remains pending Device 1 acknowledgement/owner contract acceptance.
 - PR #4 remains open/draft/unmerged. Host tests, signing/trust, installation, runtime, APK and physical-device acceptance are not claimed.
+
+
+## Latest D2-04 SDK timeout regression — CI #256 — 27 December 2026
+
+- Added host-delivered `REQUEST_TIMEOUT` regression: fixed safe message, no host-provided text/stack leakage, pending request cleanup and late-response rejection.
+- Exact source/test head `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`; exact-head CI [#256 / 52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): **SUCCESS**, 132 passed, 0 failed, 0 skipped.
+- No SDK-local timeout timer or host deadline/cancellation policy was invented.
+- D2-03 cross-repository automation passed in candidate-preparation CI [#255 / 52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058); it compares exact pinned Device 1 and Device 2 draft profiles and is explicitly not acceptance.
+- H-0003, H-0004 and D2-01 evidence re-audit are published in the canonical Device 2 coordination records. Device 1 consumer acknowledgement/owner contract decision remain pending.
