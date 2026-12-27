@@ -147,3 +147,19 @@ Device 2 will now continue the nine-vector candidate restoration and other indep
 - Device 2 implementation-branch CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2, SUCCESS: 130/130 Goal 1 tests on source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
 - Implementation branch documentation read-back now records the CI #236 closeout and candidate fixture restoration in Start Here, progress, Cycle 5 closeout and compatibility matrix.
 - Device 1 requested to acknowledge the restored fixture proposal, verify the exact branch/pins, and return any semantic or compatibility corrections. Owner acceptance remains pending.
+
+
+## Automated exact-pin cross-repository comparison — CI #255 — 27 December 2026
+
+- Added `tools/compare_contract_snapshots.py` and workflow checkout of the exact Device 1 host baseline commit `0d3045c28aa98aa54447e26b4c11f8924f8a515a`; Device 2 candidate snapshot base remains `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Exact workflow head: `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`.
+- Exact CI [run #255 / 52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS. Cross-repository comparison step passed, along with Python 91 checks, independent Ajv, 44-case hostile ZIP generation, Commons Compress structural probe and deferred package/streaming checks.
+- Machine-readable comparison output classified the result as `READ_ONLY_DRAFT_COMPATIBILITY_COMPARISON_NOT_ACCEPTANCE` and verified:
+  - host contract 0.1.0-draft / API 1.0.0; candidate 0.2.0-draft / API 1.1.0;
+  - negative schema fixture sets equal (4) and negative semantic fixture sets equal (11); candidate retains all host positive fixtures and adds four (6 → 10); hostile archive cases 42 → 44;
+  - only added capability and method are `diagnostics.report.present`;
+  - manifest `files.maxItems` 200 → 61;
+  - compressed package 25 MiB and per-file 5 MiB remain equal; expanded payload 50 → 25 MiB; expansion ratio remains 100:1;
+  - safe directory markers and conditional data descriptors allowed by host baseline but forbidden by candidate;
+  - publisher-statement schema is byte-identical.
+- This automates the compatibility delta, not acceptance. It intentionally fails if an unreviewed capability, method, fixture regression or package-profile delta appears. It does not alter either source pin or make the contracts compatible.
