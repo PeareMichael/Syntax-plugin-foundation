@@ -139,3 +139,16 @@ Device 1's experimental runtime branch `work/syntax-android-plugin-runtime-isola
 - Fixture-set blob `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`; Python validator blob `7f84454dba4cb74fe2e49e3d300fc9b42692816e`; Ajv validator blob `efa22bc11ebef685c88943187c4d4699ecb3a470`.
 - CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS — Python 91 checks; exact expected semantic rejection for all eight semantic vectors; schema rejection for the runtime-pair vector; Ajv and fixture-index parity; 44-case hostile ZIP, Commons Compress and deferred package/streaming checks passed.
 - This candidate-preparation branch does not change the immutable snapshot or production contract pin. Device 1 parser/resource alignment and owner acceptance remain pending.
+
+
+## Automated cross-repository comparison evidence — 27 December 2026
+
+The exact Device 1 baseline and Device 2 draft candidate are compared in candidate-preparation CI, not inferred from version strings:
+
+- Device 1 baseline commit: `0d3045c28aa98aa54447e26b4c11f8924f8a515a`.
+- Device 2 candidate base commit: `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Comparison script: `tools/compare_contract_snapshots.py` on `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`.
+- Exact comparison workflow head `6da4122d8e1ad4ede42651a3b93c9076ae1c5887`; CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058): SUCCESS.
+- Output classification: `READ_ONLY_DRAFT_COMPATIBILITY_COMPARISON_NOT_ACCEPTANCE`.
+- Verified negative fixture sets now match (4 schema / 11 semantic); positive fixtures 6 → 10; hostile archive cases 42 → 44; only additional capability/method is `diagnostics.report.present`; manifest files max 200 → 61; expanded payload 50 → 25 MiB; directory entries and data descriptors become forbidden; publisher-statement schema byte-identical.
+- The comparison is a regression guard, not a production compatibility or owner-acceptance claim.
