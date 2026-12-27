@@ -157,3 +157,71 @@ test("LOCAL GENERATOR: an independent non-Diagnostics Foundation Demo uses the s
     await rm(temporary, { recursive: true, force: true });
   }
 });
+
+
+test("LOCAL GENERATOR: capability reason length is bounded and declarations reject extra fields", async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "syntax-capability-reason-boundary-"));
+  try {
+    const acceptedProject = path.join(temporary, "accepted");
+    const acceptedReason = "r".repeat(160);
+    const acceptedCapabilities = JSON.stringify([{
+      id: "ui.panel.present",
+      version: 1,
+      reason: acceptedReason
+    }]);
+    const accepted = run([
+      "create", "--template", "universal",
+      "--capabilities-json", acceptedCapabilities,
+      "--out", acceptedProject
+    ]);
+    assert.equal(accepted.status, 0, accepted.stderr || accepted.stdout);
+    const acceptedManifest = JSON.parse(
+      await readFile(path.join(acceptedProject, "manifest.json"), "utf8")
+    );
+    assert.equal(acceptedManifest.requestedCapabilities[0].reason, acceptedReason);
+    const acceptedValidation = run(["validate", acceptedProject]);
+    assert.equal(acceptedValidation.status, 0, acceptedValidation.stderr || acceptedValidation.stdout);
+
+    const tooLongProject = path.join(temporary, "too-long");
+    const tooLong = run([
+      "create", "--template", "universal",
+      "--capabilities-json", JSON.stringify([{
+        id: "ui.panel.present",
+        version: 1,
+        reason: "r".repeat(161)
+      }]),
+      "--out", tooLongProject
+    ]);
+    assert.notEqual(tooLong.status, 0);
+    assert.match(tooLong.stderr, /Invalid capability declaration at index 0/);
+
+    const whitespaceProject = path.join(temporary, "whitespace");
+    const whitespace = run([
+      "create", "--template", "universal",
+      "--capabilities-json", JSON.stringify([{
+        id: "ui.panel.present",
+        version: 1,
+        reason: "   "
+      }]),
+      "--out", whitespaceProject
+    ]);
+    assert.notEqual(whitespace.status, 0);
+    assert.match(whitespace.stderr, /Invalid capability declaration at index 0/);
+
+    const extraFieldProject = path.join(temporary, "extra-field");
+    const extraField = run([
+      "create", "--template", "universal",
+      "--capabilities-json", JSON.stringify([{
+        id: "ui.panel.present",
+        version: 1,
+        reason: "A bounded reason.",
+        unexpected: true
+      }]),
+      "--out", extraFieldProject
+    ]);
+    assert.notEqual(extraField.status, 0);
+    assert.match(extraField.stderr, /Invalid capability declaration at index 0/);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+});
