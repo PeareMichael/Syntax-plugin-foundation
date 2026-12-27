@@ -550,6 +550,27 @@ test("safe diagnostic conversion contains hostile error proxies", () => {
   }
 });
 
+test("lifecycle listeners receive an immutable isolated event snapshot", () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  let observed;
+  h.client.onLifecycle(event => {
+    event.params.sessionContext = "listener-mutated-session-context";
+    event.params.grantedCapabilities[0].id = "storage.private";
+  });
+  h.client.onLifecycle(event => { observed = event; });
+  h.start(["ui.panel.present"]);
+
+  assert.equal(observed.event, "lifecycle.start");
+  assert.equal(observed.params.sessionContext, "test-session-context-0001");
+  assert.deepEqual(observed.params.grantedCapabilities, [{ id: "ui.panel.present", version: 1 }]);
+  assert.equal(Object.isFrozen(observed), true);
+  assert.equal(Object.isFrozen(observed.params), true);
+  assert.equal(Object.isFrozen(observed.params.grantedCapabilities), true);
+  assert.equal(Object.isFrozen(observed.params.grantedCapabilities[0]), true);
+  assert.deepEqual(violations, ["lifecycle-listener-error"]);
+});
+
 test("host-state and update lifecycle events are delivered in order and can be unsubscribed", () => {
   const h = harness();
   h.start();
