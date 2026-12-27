@@ -93,7 +93,7 @@ Both descriptors still identify `syntax-js-sandbox` as proposed/unverified. Neit
 
 ## 4. Evidence boundaries and current implementation state
 
-- Device 2 exact source/test head: `1661af0de574235a757463f89d5e76b34f7ff16d`; CI [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059) passed 97 tests. This is Device 2 contract, schema, SDK/plugin-local, package-tool and simulated-adapter evidence.
+- Device 2 exact source/test head: `b6f4fda560176f5ba5dde5f5832de1f89a9f4d3c`; CI [52031711831](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031711831) passed 98 tests. This is Device 2 contract, schema, SDK/plugin-local, package-tool and simulated-adapter evidence.
 - Device 2 Diagnostics test package digest: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; signature status `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, `hostInstallable=false`.
 - Device 1 PMS metadata integration PR #22 and strict package preflight PR #23 are draft host-side work. Package preflight is not a complete install/admission transaction; a signature verification result is not user consent or installation permission. Instrumentation-source compilation is not executed instrumentation testing.
 - Device 1 PR #20 is a draft contract reconciliation proposal; no production migration or common accepted contract pin is recorded.
