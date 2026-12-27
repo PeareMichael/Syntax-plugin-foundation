@@ -275,7 +275,7 @@ test("restored named manifest-negative coverage replaces the nine omitted indexe
       return /host API version is outside declared range/;
     }],
     ["manifest.invalid-unknown-capability", async (project, manifest) => {
-      manifest.requestedCapabilities.push({ id: "unknown.capability", version: 1 });
+      manifest.requestedCapabilities.push({ id: "unknown.capability", version: 1, reason: "negative fixture coverage" });
       await writeManifest(project, manifest);
       return /unknown capability ID/;
     }],
