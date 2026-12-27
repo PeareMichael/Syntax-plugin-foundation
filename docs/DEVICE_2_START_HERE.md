@@ -200,3 +200,12 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - Latest PR #4 branch head at this checkpoint: 9541282f086e7adc212a41a1aa5a06a9cd168504; PR #4 remains open, draft and unmerged.
 - This is Device 2 local/CI evidence only. Device 1 host integration, host admission, trust, signing, APK build/install and physical-device acceptance remain separate and unclaimed. No merge, publication, deployment or release.
 - Continue with lifecycle revocation/fail-closed semantics, capability isolation and manifest/package inventory adversarial review. Preserve the immutable contract and all approval boundaries.
+
+
+## Package builder source isolation — CI #203 — 27 December 2026
+
+- Exact tested source/test head: 076dc69a47e2ac23ee5f3e89d11d216560856a73; CI run [#203 / 52037247922](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52037247922) passed all 27 workflow steps.
+- Goal 1 Node suite: 112 passed, 0 failed; SDK TypeScript consumer check passed. Python contract/semantic, Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress structural, deferred package/streaming and all starter/package/Diagnostics/compatibility smoke checks passed.
+- Package builder now rejects output destinations inside the plugin source project. Regression coverage confirms no archive is created and the project remains valid afterwards.
+- PR #4 remains open, draft and unmerged. No Device 1 integration, signing, trust enrolment, APK build/install, publication, deployment, merge or release.
+- Next: continue lifecycle revocation/fail-closed and manifest inventory consistency review. Preserve Device 1 separation and pinned contracts.
