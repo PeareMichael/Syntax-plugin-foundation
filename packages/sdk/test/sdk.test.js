@@ -323,6 +323,24 @@ test("malformed response envelopes reject matching requests", async () => {
   assert.deepEqual(violations, ["malformed-response"]);
 });
 
+test("request ID factory exceptions become safe rejected promises", async () => {
+  const secret = "Bearer request-id-factory-secret";
+  const h = harness({ requestIdFactory: () => { throw new Error(secret); } });
+  h.start();
+  let pending;
+  assert.doesNotThrow(() => {
+    pending = h.client.presentPanel({ title: "A", body: "B" });
+  });
+  await assert.rejects(pending, error => {
+    assert.equal(error.code, "INVALID_MESSAGE");
+    assert.equal(error.message, "The request ID could not be generated.");
+    assert.equal(error.stack.includes(secret), false);
+    return true;
+  });
+  assert.equal(h.sent.length, 0);
+  assert.equal(h.client.outstandingRequestCount, 0);
+});
+
 test("request ID factory must return unique protocol-safe IDs", async () => {
   const invalid = harness({ requestIdFactory: () => "bad id" });
   invalid.start();
