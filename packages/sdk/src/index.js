@@ -333,6 +333,15 @@ export function createPluginClient(transport, options = {}) {
     for (const listener of lifecycleListeners) {
       try { listener(message); } catch { reportViolation("lifecycle-listener-error"); }
     }
+    } catch {
+      const safeFailure = new SyntaxPluginError("INVALID_MESSAGE", "The host message could not be processed.");
+      if (processingItem) {
+        pending.delete(processingId);
+        processingItem.reject(safeFailure);
+      }
+      rejectPending(null, safeFailure);
+      reportViolation("malformed-host-message");
+    }
   };
 
   let unsubscribe;
