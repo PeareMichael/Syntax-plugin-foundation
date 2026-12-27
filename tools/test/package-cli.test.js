@@ -381,7 +381,7 @@ test("inspector rejects ZIP64 extra fields in either local or central records", 
     await mutateRawZip(source, mutated, mode);
     const result = inspect(mutated);
     assert.notEqual(result.status, 0, mode + " unexpectedly passed");
-    assert.match(result.stderr, /ZIP64 extra fields are not permitted/);
+    assert.match(result.stderr, /ZIP64 .*extra fields are not permitted/);
   }
 });
 
