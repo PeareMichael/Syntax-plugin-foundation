@@ -296,6 +296,43 @@ test("dispose unsubscribes and rejects outstanding requests", async () => {
 });
 
 
+test("late transport responses after disposal are ignored without reviving pending work", async () => {
+  let listener;
+  let requestMessage;
+  const violations = [];
+  const client = createPluginClient({
+    send(message) { requestMessage = message; },
+    subscribe(callback) { listener = callback; return () => {}; }
+  }, { onProtocolViolation: reason => violations.push(reason) });
+
+  listener({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.start",
+    params: {
+      hostApiVersion: "1.1.0",
+      pluginVersion: "1.0.0",
+      grantedCapabilities: [{ id: "ui.panel.present", version: 1 }],
+      sessionContext: "test-session-context-0001"
+    }
+  });
+  const pending = client.presentPanel({ title: "Dispose", body: "Late response" });
+  assert.equal(client.outstandingRequestCount, 1);
+  client.dispose();
+  await assert.rejects(pending, error => error.code === "SESSION_CLOSED");
+
+  assert.doesNotThrow(() => listener({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "response",
+    id: requestMessage.id,
+    ok: true,
+    result: { panelId: "late-panel", presentation: "accepted" }
+  }));
+  assert.equal(client.isActive, false);
+  assert.equal(client.outstandingRequestCount, 0);
+  assert.deepEqual(violations, ["unknown-or-late-response"]);
+});
+
 test("storage get, put and delete success responses are method-correlated", async () => {
   const h = harness();
   h.start();
