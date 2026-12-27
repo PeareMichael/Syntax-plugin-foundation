@@ -228,3 +228,13 @@ The SDK already returns a no-op unsubscribe function after session termination. 
 All real-host steps in §5 remain BLOCKED until Device 1 supplies the actual host path and runs the exact package through admission/consent → install → start → interact → Diagnostics → stop → remove. Fake transport, schema validation, local package inspection and CI do not substitute for this evidence.
 
 No signing, publisher enrolment, APK build/install, production host adapter, contract migration, merge, publication, deployment or release was performed.
+
+
+## 13. Latest Device 2 SDK / cross-repository qualification — 27 December 2026
+
+- Exact SDK source/test head: `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`.
+- Exact-head CI #256 [52046718332](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046718332): **SUCCESS**, 132 passed, 0 failed, 0 skipped.
+- New test covers host-delivered `REQUEST_TIMEOUT`, fixed safe error mapping, pending-request cleanup and rejection of a late response. The SDK does not add a local timer or assume host deadline/cancellation ownership.
+- The Phase 1 candidate-preparation branch also has a read-only cross-repository comparison: `tools/compare_contract_snapshots.py` checks Device 1 host baseline `0d3045c28aa98aa54447e26b4c11f8924f8a515a` against Device 2 candidate base `1f9d3233befd44851fcf4e8e934891b8f6a022ea`. CI #255 [52046641058](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046641058) passed and verified the documented fixture/package/capability/protocol deltas. It is explicitly not contract acceptance.
+- Current canonical records: H-0003 consumer review, H-0004 plugin-ready handoff and SM-01 D2-01 five-cycle re-audit, all read-back verified in the Device 2 coordination branch.
+- PR #4 remains open/draft/unmerged. Host admission, trust, consent, installation, runtime, report storage and physical-device acceptance remain Device 1 / owner gates.
