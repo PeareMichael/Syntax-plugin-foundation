@@ -102,6 +102,18 @@ test("symlink payload entries are rejected", async t => {
   assert.match(result.stderr, /E_PAYLOAD_SYMLINK/);
 });
 
+test("special filesystem entries in the payload tree are rejected", async t => {
+  const { project, temp } = await fixture(t);
+  const fifo = path.join(project, "plugin/untracked.pipe");
+  const created = spawnSync(process.env.PYTHON ?? "python3", [
+    "-c", "import os,sys; os.mkfifo(sys.argv[1])", fifo
+  ], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(created.status, 0, created.stderr || created.stdout);
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /E_PAYLOAD_SPECIAL_FILE: plugin\\/untracked\\.pipe/);
+});
+
 test("create refuses to overwrite an existing project directory", async t => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-existing-"));
   try {
