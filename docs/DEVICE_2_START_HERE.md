@@ -269,3 +269,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - [CI #221 / 52040445496](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52040445496): **SUCCESS** on the exact head; all 27 workflow steps passed; SDK TypeScript check passed; Goal 1 suite **120 passed, 0 failed**. Python contract/semantic, Diagnostics privacy/schema, independent Ajv, hostile ZIP, strict ZIP structural, deferred package/streaming and all starter/package/Diagnostics/compatibility smoke checks passed.
 - Exact tested source/test head: `85584728fbd075ad39e2f494e93abe136969ef2e`. Both authoritative documents were updated and read back after CI #221. PR #4 remains **open, draft and unmerged**. Device 1 is separate; no host acceptance is inferred. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
 - Continue adversarial archive parity and deeper SDK lifecycle/event-ordering review from this exact tested head.
+
+ 
+## Latest development checkpoint — CI #228 — 27 December 2026
+
+- Exact tested source/test head: `ecd30db37e6b1350d7cda22d56b20a989789b67a`.
+- SDK transport messages are now serialized through a FIFO queue to prevent re-entrant lifecycle events from overtaking an event currently being delivered. The two-listener regression proves callback order remains event order.
+- ZIP inspection now compares every local file header with central-directory metadata, including signature, flags, compression, filename, CRC, sizes, extra fields and data bounds. Regression cases for local flags, compression method, CRC and filename mismatch pass by being rejected.
+- [CI #228 / 52041298223](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52041298223): **SUCCESS** on the exact head; all 27 workflow steps passed; Goal 1 suite **122 passed, 0 failed**. Python contract/semantic, Diagnostics privacy/schema, independent Ajv, hostile ZIP, Commons Compress structural, deferred package/streaming and all smoke checks passed.
+- PR #4 remains **open, draft and unmerged**. Device 1 is separate; no host acceptance is inferred. No contract migration, signing, trust enrolment, APK build/install, deployment, publication, merge or release.
+- Continue adversarial local/central ZIP metadata and SDK lifecycle/re-entrancy/teardown review from this tested head.
