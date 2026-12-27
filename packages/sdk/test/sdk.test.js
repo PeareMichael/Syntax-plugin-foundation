@@ -877,3 +877,33 @@ test("lifecycle listeners added during dispatch begin receiving events on the ne
   secondUnsubscribe();
   h.client.dispose();
 });
+
+test("reentrant transport events are delivered after all listeners observe the current event", () => {
+  const h = harness();
+  const order = [];
+  let emitted = false;
+  h.client.onLifecycle(event => {
+    order.push("first:" + event.event);
+    if (event.event === "lifecycle.start" && !emitted) {
+      emitted = true;
+      h.emit({
+        protocol: SYNTAX_PROTOCOL_VERSION,
+        type: "event",
+        event: "lifecycle.host_state_changed",
+        params: { state: "degraded" }
+      });
+    }
+  });
+  h.client.onLifecycle(event => {
+    order.push("second:" + event.event);
+  });
+
+  h.start();
+  assert.deepEqual(order, [
+    "first:lifecycle.start",
+    "second:lifecycle.start",
+    "first:lifecycle.host_state_changed",
+    "second:lifecycle.host_state_changed"
+  ]);
+  h.client.dispose();
+});
