@@ -370,3 +370,14 @@ The host contract on that exact branch is still `0.1.0-draft` / API `1.0.0`. The
 Accordingly, this handoff acknowledges the runtime progress but does not claim compatibility or authorize integration. Device 1 must publish an accepted common contract/package profile and implement the Diagnostics host method, provider, privacy-validated report persistence and native presentation, plus the controlled test-install route. Do not substitute `health.summary.read`, downgrade the Device 2 contract or weaken package validation.
 
 Latest Device 2 plugin-side verification: source/test head `a4bfee2bcfe066044bf9c8fb91fa9dfd037ce058`, CI #322 / `52189020932` SUCCESS, 157 tests passed with no failures or skips and full Goal 1 local checks passing. Five-cycle ledger: `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`. Package remains placeholder-signed and not host-installable. PR #4 remains open/draft/unmerged.
+
+
+## Superseding Device 2 plugin-side candidate — CI #324
+
+Latest exact source/test head: `d219891493b09ff9068f0d19a05aff126292ba55`; CI #324 / run `52189348526`: **SUCCESS — 158 passed, 0 failed, 0 skipped**. The complete Goal 1 checks passed, including Python/Diagnostics schema/privacy validation, independent Ajv, hostile ZIP/Commons Compress/deferred package checks and reproducible package smoke.
+
+The Diagnostics boundary now catches hostile getters on the options object and injected SDK client, returning a fixed safe diagnostic rather than allowing an exception to escape. Regression tests cover Proxy/getter attacks and secret non-disclosure.
+
+Latest Universal Diagnostics test package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; updated provenance record pins this digest, source commit and CI run. The earlier `2da343...` digest is for the previous plugin source version. Signature remains a test placeholder; trust is not evaluated; host installability is false.
+
+This does not change the Device 1 compatibility HOLD: PR #27's current host contract/catalogue and broker still do not expose `diagnostics.report.present@1`.
