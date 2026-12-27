@@ -313,3 +313,12 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Provenance file `docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json` now pins source/test head `9a062b574ace33f7e144c4ef1da487fc620593ab`, run #292 and 143/143 tests.
 - This supersedes CI #288 as the latest plugin-side source/test verification checkpoint. Earlier failures and dependency/tooling retries remain in CI history and are not counted as passing runs.
 - Host install/lifecycle acceptance remains **BLOCKED — Device 1 dependency**. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, `hostInstallable=false`. The 0.2.0-draft contract remains unaccepted and unpinned; PR #4 remains open/draft/unmerged.
+
+
+## Latest exact-head confirmation — CI #295 — 27 December 2026
+
+- Exact source/test head: `093393e1a8b3cd73adb11dbe947b6a00fbf17151`.
+- Exact-head CI #295 [52050438247](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050438247): **SUCCESS — 143 passed, 0 failed, 0 skipped**.
+- The exact 25 MiB compressed archive acceptance, greater-than-25 MiB preflight rejection, 25 MiB expanded payload boundary, per-file ceiling and 61/62 payload count tests all passed on this corrected head.
+- CI #293/#294 exposed a nested Python/JavaScript newline-escaping defect in the exact-size fixture; the fixture now constructs valid strict manifest bytes without embedding a broken string literal. Those failed runs remain visible; #295 is the passing exact-head evidence.
+- Device 2 remains qualified only against the immutable `0.2.0-draft` candidate. Final host profile, paired host acceptance and Device 1 owner approval remain pending. PR #4 remains open/draft/unmerged.
