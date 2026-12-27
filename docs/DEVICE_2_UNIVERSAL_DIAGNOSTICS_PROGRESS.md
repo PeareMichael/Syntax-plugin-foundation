@@ -302,3 +302,14 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - D2-05 now proves both sides of the compressed package limit: an archive exactly 25 MiB is accepted, while an archive greater than 25 MiB is rejected before ZIP parsing. The same suite still passes exact 25 MiB expanded-payload acceptance and +1-byte rejection, per-file and file-count boundaries.
 - CI #290 failed because the new exact-size fixture emitted invalid strict JSON; the fixture now emits the exact manifest bytes without an unnecessary trailing escape sequence. CI #292 verifies the corrected test. The failed attempt remains visible in history.
 - The tested package profile remains immutable Device 2 `0.2.0-draft` only. No final host profile or Device 1 acceptance is claimed; PR #4 remains open/draft/unmerged.
+
+
+## Latest exact-head verification — CI #292 — 27 December 2026
+
+- Exact Device 2 source/test head: `9a062b574ace33f7e144c4ef1da487fc620593ab`.
+- Exact-head CI #292 [52050287817](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050287817): **SUCCESS — 143 passed, 0 failed, 0 skipped**. Python semantic/privacy validation, independent Ajv, hostile ZIP structural corpus, package inspector and full Goal 1 suite all passed.
+- The compressed-package boundary fixture generator now emits a manifest byte sequence without a trailing newline, matching the package generator's canonical manifest bytes and digest calculation. CI #292 verifies the corrected exact head.
+- Foundation Demo SHA-256 remains `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Universal Diagnostics SHA-256 remains `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`. CI regenerated and inspected both; local/reference inspection only.
+- Provenance file `docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json` now pins source/test head `9a062b574ace33f7e144c4ef1da487fc620593ab`, run #292 and 143/143 tests.
+- This supersedes CI #288 as the latest plugin-side source/test verification checkpoint. Earlier failures and dependency/tooling retries remain in CI history and are not counted as passing runs.
+- Host install/lifecycle acceptance remains **BLOCKED — Device 1 dependency**. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, `hostInstallable=false`. The 0.2.0-draft contract remains unaccepted and unpinned; PR #4 remains open/draft/unmerged.
