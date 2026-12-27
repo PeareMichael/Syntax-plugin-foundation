@@ -123,3 +123,14 @@ Rechecked both push and pull-request workflow runs and combined commit status fo
 ### Source review continuation and CI gate — 27 December 2026
 
 At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA push and pull-request run queries and combined status remain empty. Manual dispatch is configured in the workflow and runs the complete Goal 1 suite, but this session's GitHub actions have no dispatch operation. Exact-head CI is **NOT RUN / NOT VERIFIED**. Continued read-only review confirmed detached immutable lifecycle snapshots and listener exception containment. It also identified a small SDK follow-up: `onLifecycle` currently retains a listener registered after client disposal even though it can never receive events; define and test post-dispose registration semantics before changing it. The public lifecycle event TypeScript type is also generic rather than a discriminated union; this is a type-precision enhancement. No code was changed without executed regression tests. Keep PR #4 open, draft and unmerged; Device 1 and all approval boundaries remain untouched.
+
+
+### SDK lifecycle registration hardening — 27 December 2026
+
+- Source change: `packages/sdk/src/index.js` now returns a no-op unsubscribe function when `onLifecycle` is called after the client has stopped or been disposed. This prevents callbacks from being retained after the event-delivery lifetime has ended.
+- Added regression coverage in `packages/sdk/test/sdk.test.js` for post-disposal registration.
+- Source commit: `b7c12351c9f1b1c619d71bdd632ee307d511a952`.
+- Test commit / current branch head at this checkpoint: `0680882bc8c3d3c1db02fa76a67023afdc485e87`.
+- Both files were read back from the branch after writing.
+- **Validation boundary:** the GitHub Actions workflow cannot be manually dispatched with the available actions in this session; exact-head CI and test execution are therefore **PENDING / NOT VERIFIED**. Do not add this change to the passing 99-test count until the full Goal 1 workflow passes on the new head.
+- PR #4 remains open, draft and unmerged. No host contract migration, signing, trust enrollment, APK build, installation, publication or release was performed.
