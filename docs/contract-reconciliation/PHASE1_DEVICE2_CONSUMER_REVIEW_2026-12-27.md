@@ -221,3 +221,16 @@ This is Device 2's consumer review response only. It is **not** Device 1 acknowl
 - CI #283 includes the IPv6 and private/internal DNS report privacy cases in both semantic validation and simulated publisher rejection. New fixture blob: `979bc7510f596434908d13d6d3beda2a18fde8c8`.
 - This supersedes CI #270 as the latest plugin-side evidence. Package profile, immutable pins and Device 1 host baseline are unchanged.
 - Matched readiness remains **NOT READY**. Device 2 has strengthened its draft plugin-side evidence only. Device 1 acknowledgement/owner acceptance, accepted final package profile, package identity mapping, Diagnostics host broker/API and real host test route remain pending. No host integration or device acceptance is inferred from CI #283.
+
+
+## Superseding exact-head and package-profile addendum — CI #283 — 27 December 2026
+
+- Latest plugin source/test commit: \`7fb810f43ff05f5f2f323d6876acbe43574a14f2\`.
+- Exact-head CI #283 [52049694693](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049694693): **SUCCESS — 141 passed, 0 failed, 0 skipped**. This supersedes CI #273 as the latest source/test checkpoint.
+- D2-05 aggregate expanded-size boundary is now covered: the inspector accepts exactly 25 MiB / 26,214,400 bytes and rejects 25 MiB + 1 byte / 26,214,401 bytes. The deflated test packages remain below the 25 MiB compressed ceiling and 100:1 expansion ratio. Together with the existing 61/62 payload, 64 ZIP entry and 5 MiB per-file tests, this is still qualification of the immutable Device 2 \`0.2.0-draft\` candidate only.
+- D2-07/D2-08 privacy now includes parsed IPv6 endpoint detection and bounded internal DNS suffix matching; schema-valid IPv6 fixture and publisher-reference-model rejection are included in CI #283. Rejected values do not reach the simulated provider.
+- D2-09 package digests remain unchanged: Foundation Demo \`df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b\`; Universal Diagnostics \`2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da\`. Provenance now includes aggregate boundary and IPv6 evidence.
+- CI #272 and #276 exposed test-only harness defects (template delimiter and IPv6 regex compilation); the fixes are covered by CI #283. Earlier failed runs remain visible and are not counted as passes.
+- Current PR #4 head: \`343213092f06f4236065824a38b7a82b43160a73\`, OPEN / DRAFT / UNMERGED. Compared with the tested source/test commit, only seven documentation/provenance files have changed; no source, test, workflow, schema or package-tooling changes follow the tested commit.
+- Matched readiness remains **NOT READY**. Device 1 acknowledgement of H-0003/H-0004 and owner acceptance remain pending; final host package profile, accepted host APIs and executable host test route remain blocked. No host/runtime/device acceptance or release is claimed.
+
