@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T23:39:23Z",
+  "generatedAt": "2026-12-27T23:48:00Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "d219891493b09ff9068f0d19a05aff126292ba55",
+  "sourceAndTestCommit": "5c6ed813f8ec757c171920abe4efe6455d2ea5d6",
   "workflow": {
-    "runNumber": 324,
-    "runId": 52189348526,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52189348526",
+    "runNumber": 328,
+    "runId": 52190239832,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52190239832",
     "conclusion": "success",
     "tests": {
-      "passed": 158,
+      "passed": 159,
       "failed": 0,
       "skipped": 0
     }
@@ -58,7 +58,8 @@
     "The contract is a draft candidate and has not been accepted by the owner or promoted to a production pin.",
     "The final Device 1 package profile is not accepted; package tooling is qualified only against the immutable Device 2 draft snapshot.",
     "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed.",
-    "The latest CI #324 source commit adds defensive handling for hostile Diagnostics client/option property getters; this remains local plugin-side validation and does not establish a real host bridge."
+    "The latest CI #324 source commit adds defensive handling for hostile Diagnostics client/option property getters; this remains local plugin-side validation and does not establish a real host bridge.",
+    "SDK receive queue is bounded to 64 re-entrant host messages. Overflow terminates the local client, rejects pending work, clears grants/listeners and detaches transport; CI #328 verifies the fail-closed boundary. This is SDK-side test evidence, not host lifecycle/device acceptance."
   ],
   "reportContractQualification": {
     "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
