@@ -221,3 +221,12 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 ## Matched-readiness evidence artifact — 27 December 2026
 
 The structured Device 2 matched-readiness audit is now recorded at `docs/audits/DEVICE2_MATCHED_READINESS_2026-12-27.json` (commit `df5bc17ad4890e65c5bb9e72cd91d0bb08e61ebb`). It records plugin-side passes separately from final package-profile, paired host/adapter and physical-device gates, all of which remain blocked/pending Device 1 acceptance. The audit explicitly preserves PR #4 as open/draft/unmerged and forbids treating plugin-side CI as host acceptance.
+
+
+## Latest exact-head verification — CI #288 — 27 December 2026
+
+- Latest plugin source/test head: `d1d30990e248a82a614bec565c248a7a45e9c884`.
+- Exact-head CI #288 [52049953248](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049953248): **SUCCESS — 142 passed, 0 failed, 0 skipped**.
+- D2-05 now explicitly qualifies the compressed package ceiling: a structurally valid candidate ZIP whose compressed archive exceeds 25 MiB is rejected at the package-size preflight before ZIP parsing. The test uses five 5 MiB deterministic pseudo-random payloads so the archive exceeds the 25 MiB ceiling. Together with the earlier tests, coverage includes 61/62 payload-file count, 64 ZIP entries, 5 MiB/5 MiB+1 per-file, 25 MiB/25 MiB+1 expanded payload, and compressed archive size above 25 MiB.
+- D2-07/D2-08 privacy tests for IPv6 and bounded internal DNS endpoint suffixes remain passing; D2-09 reference package digests remain unchanged and provenance is updated to CI #288.
+- Qualification remains limited to immutable Device 2 `0.2.0-draft`; Device 1 final package profile/owner acceptance and host API/test route remain pending. PR #4 remains **OPEN / DRAFT / UNMERGED**. No host/runtime/device acceptance or release is claimed.
