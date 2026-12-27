@@ -1,0 +1,79 @@
+# SM-01 Device 2 → Device 1 Plugin-Ready / Host Integration Handoff — 27 December 2026
+
+**Handoff ID:** H-0004  
+**Producer:** DEVICE_2 — `PeareMichael/Syntax-plugin-foundation`  
+**Consumer:** DEVICE_1 — `PeareMichael/Syntax`  
+**Status:** DEVICE 2 PLUGIN-SIDE EVIDENCE PUBLISHED; DEVICE 1 CONSUMER REVIEW REQUIRED.  
+**Shared milestone:** SM-01 matched readiness; SM-02 joint integration is not yet open.
+
+## 1. Exact Device 2 implementation evidence
+
+- Implementation branch: `device-2/universal-plugin-foundation-2026-12-26`.
+- Latest source/test commit: `4ffd47e551cea14f2bad30868d341bb84ca78085`.
+- Latest implementation branch documentation tip at handoff: `8b5df7fccca7d8e9ad2ff155e832423002559170` (documentation-only follow-up; source/test commit remains `4ffd47e...`).
+- PR #4: OPEN / DRAFT / UNMERGED.
+- Exact source/test CI [#253 / 52046291654](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52046291654): SUCCESS, **131 passed, 0 failed, 0 skipped**. All contract, schema/privacy, Ajv, hostile ZIP, Commons Compress, deferred package/streaming, SDK/CLI/package/example/handoff/recovery and reproducibility steps passed.
+- Earlier corrected ZIP test exact-head CI [#236 / 52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), retry attempt 2: SUCCESS, **130/130 tests**.
+- Five-cycle evidence re-audit: [SM-01 Device 2 Five-Cycle Evidence Re-audit](../audits/SM01_DEVICE2_FIVE_CYCLE_EVIDENCE_REAUDIT_2026-12-27.md). All five original cycle runs and logs were rechecked: V0.2 32/32, V0.3 44/44, V0.4 51/51, V0.5 55/55, V0.6 59/59. D2-01 is COMPLETE.
+
+## 2. Prepared plugin-side artifacts
+
+| Artifact | Identity | SHA-256 | Status |
+|---|---|---|---|
+| Minimal Foundation Demo | `org.example.syntax.foundation-demo` v`0.1.0` | `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b` | Test package only |
+| Universal Diagnostics | `org.example.syntax.universal-diagnostics` v`0.1.0` | `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656` | Test package only; `diagnostics.report.present@1` |
+
+Both packages are generated and inspected by Device 2's local toolchain. The Diagnostics artifact contains only the existing 64-byte test placeholder, not a signature. Publisher trust is `NOT_EVALUATED`, host test is `BLOCKED`, and `hostInstallable=false`. Neither package may be treated as signed, trusted or installable.
+
+The Diagnostics plugin sends one foreground/user-initiated report request and receives only an opaque report ID plus accepted status. Report data remains host-generated and host-side; no report body is returned to plugin code.
+
+## 3. Contract review and candidate fixture follow-up
+
+- Device 1 host baseline: `0.1.0-draft` / Host API `1.0.0`.
+- Device 2 candidate: `0.2.0-draft` / Host API `1.1.0`.
+- Device 2 candidate source pin: `PeareMichael/Syntax@293baa3555d3292b93427fbc203b01d3415c805f`.
+- Immutable Device 2 snapshot branch: `contract/0.2.0-draft-snapshot`, commit `1f9d3233befd44851fcf4e8e934891b8f6a022ea`.
+- Immutable fixture-set blob: `6cd090451842b570551f11acedbfa0e1605712de`.
+- Device 2 Phase 1 consumer review H-0003: `docs/contract-reconciliation/PHASE1_DEVICE2_CONSUMER_REVIEW_2026-12-27.md`; Device 1 acknowledgement and owner acceptance remain pending.
+- Candidate-preparation branch: `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`, exact tested head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`.
+- Candidate CI [#252 / 52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS; Python 91 checks; nine restored negative manifest vectors rejected for exact intended reasons; Ajv fixture-index parity, 44-case hostile ZIP, Commons Compress and deferred package/streaming checks passed.
+- The nine restored vectors comprise unsupported runtime pair; trailing slash; trailing dot; reserved device name; case-fold collision; incompatible host API minimum; exclusive maximum boundary; unknown capability; unsupported capability version.
+- The candidate branch is not merged into the immutable snapshot. No production contract pin or migration occurred.
+
+## 4. Device 1 host details required before adapter or joint integration
+
+Please return exact source paths, symbols, immutable host contract decision and executable test route for:
+
+1. **Runtime/entrypoint:** supported JS runtime/version, plugin entrypoint invocation, bootstrap, teardown, stop/restart/crash/update handling.
+2. **Transport:** actual bridge interface and serialization boundary; mapping to SDK `send(message)` / `subscribe(listener)` or a documented alternative.
+3. **Session/protocol:** session binding, request ID/correlation, maximum outstanding requests, host deadlines, timeout delivery, cancellation, late-response rejection and lifecycle ordering.
+4. **Permissions:** host capability grant/deny/revocation decision, user consent UI/persistence and dispatch-time enforcement.
+5. **Package admission:** accepted manifest/package limits, strict ZIP parser rules, publisher signature/trust decision, staging/rollback and exact packageName mapping.
+6. **Diagnostics:** host-generated report source, privacy allowlist/redaction, schema validation, native presentation, storage, provenance and user-controlled copy/export.
+7. **Test route:** host branch/commit, build/runtime identity, exact command and test result for admission → consent → install → start → interact → Diagnostics → stop → remove.
+
+The matrix currently identifies candidate package-profile deltas: payload count 200 → 61; expanded payload 50 MiB → 25 MiB; total ZIP entries 205 → 64; explicit directory entries and data-descriptor entries become forbidden. Device 1 must align its manifest validator, package descriptor, ZIP inspector and prose if the owner accepts this stricter profile. Device 1's host `packageName` field is not present in the manifest and needs an explicit host mapping decision. Device 2 will not infer either rule.
+
+## 5. Device 2 ownership and next SM-01 work
+
+Device 2 continues:
+- SDK and public API hardening;
+- plugin-side lifecycle/protocol conformance;
+- minimal Foundation Demo and Universal Diagnostics;
+- candidate package tooling and compatibility tests;
+- report schema/privacy fixtures and simulated host-mediated publisher interface;
+- reproducible package/provenance handoff and exact-head CI.
+
+Device 1 alone owns host trust, publisher identity, admission, consent, installation, rollback, runtime/broker enforcement, capability authority, host Diagnostics generation/storage and physical-device acceptance.
+
+D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01. Contract-dependent package finalisation remains a checkpoint until the owner accepts one reconciled contract. SM-02 joint integration begins only after both devices reach matched readiness.
+
+## 6. Required Device 1 response
+
+1. Acknowledge H-0003 and H-0004 after independently reading exact branch/commit/CI evidence.
+2. Confirm the owner-facing package profile and production contract decision remain pending or provide the accepted immutable pin.
+3. Resolve the host `packageName` mapping and host parser/resource ceiling alignment.
+4. Provide the actual host runtime/entrypoint/transport/session APIs and test route when implemented.
+5. Identify any Device 2 fixture/API corrections and the next authorised interface checkpoint.
+
+**No production integration is claimed.** Device 2 has not changed Device 1 source, signed or enrolled a publisher, built/installed an APK, installed a plugin, merged a PR, published, deployed or released anything.
