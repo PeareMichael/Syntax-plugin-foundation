@@ -132,3 +132,17 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Latest verified source/test head: `1219d3a568a603b3301bea33be81c767f5f005b6`. PR #4 remains open, draft and unmerged. No host integration, contract change, signing, installation, merge, publication, deployment or release.
 
 **Next:** continue bounded host-independent SDK review; retain the accepted Device 1 contract and production host-interface gate.
+
+
+## 27 December 2026 — immutable lifecycle event delivery
+
+- **Finding:** The SDK validated lifecycle events and updated its local lifecycle/grant state before notifying listeners, but passed the same host-supplied mutable event object to every listener. An earlier listener could mutate nested start-event capability entries or session context, causing later listeners to observe altered event data. This was a plugin-side event-delivery integrity issue; it did not grant host authority, but it made listener order observable and unreliable.
+- **Implementation:** `packages/sdk/src/index.js` now creates a detached, frozen lifecycle snapshot after validation and state processing. All supported event parameter fields are copied explicitly; start-event capability entries and their array are frozen. Every registered listener receives the same immutable snapshot. Listener mutation attempts are contained as `lifecycle-listener-error`, and later listeners still run.
+- **Implementation commit:** `3a8e94e13aa680aad6146830ebd723296910e4f4`.
+- **Regression test commit:** `cbff72104334383b9d836100fa7dfaf3ed8482b4`. Test proves the first listener cannot mutate session context or granted-capability entries and the next listener observes the original frozen values.
+- **Type declaration commit:** `87085930a024f8750e90099be9fe1df61de8c967`. Lifecycle event fields and parameter record are marked readonly in the public TypeScript declarations.
+- **Design documentation commit:** `57889dbf3c822448c1fb4946769b7c105e089673`. SDK API design now specifies immutable lifecycle event delivery and clarifies that it is not host authentication or an authority boundary.
+- **Latest implementation branch HEAD:** `57889dbf3c822448c1fb4946769b7c105e089673`; source, test, declaration and design documentation were fetched from the branch and read-back verified.
+- **CI status:** At the time of this record, GitHub Actions returned no workflow run and no check run for the exact new head; combined commit status is pending with zero statuses. **The new regression test and full CI have not yet been executed/verified.** Previous 103/103 result applies only to the earlier exact source/test head `d311a63c00bb05becb95c8e1840782062a407136`; it must not be carried forward as validation of this change.
+- **Next verification:** Obtain an exact-head workflow run for `57889dbf3c822448c1fb4946769b7c105e089673`; inspect all job conclusions and test counts. Repair any failure, rerun full CI, then read back the resulting evidence in this progress record and Start Here pointer.
+- **Boundaries:** No Device 1 code, host API contract, schema, capability authority, transport protocol, package signing, publisher trust, APK, installation, merge, publication, deployment or release was changed. PR #4 remains open, draft and unmerged.
