@@ -406,3 +406,21 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - Exact-head full contract-conformance workflow [#321 / 52188625690](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52188625690): **SUCCESS**. Python schema/semantic and Diagnostics privacy validation, independent Ajv, deterministic hostile ZIP generation, Commons Compress structural probe, deferred package/streaming validation and complete `npm run verify:goal1` all passed.
 - This verifies Device 2 plugin/client behaviour only. It does not prove Device 1 creates a fresh SDK client for every actual runtime launch; that must be confirmed in host integration after the common contract and runtime route are accepted.
 - No contract, production dependency, package profile, signature, trust state or Device 1 source changed. PR #4 remains open/draft/unmerged. Device 2 Gate B remains NOT READY.
+
+
+## Latest exact-head qualification — CI #322 — 27 December 2026
+
+- Source/test head: `a4bfee2bcfe066044bf9c8fb91fa9dfd037ce058`.
+- Exact push CI #322 / run `52189020932`: **SUCCESS**.
+- SDK/CLI Node suite: **157 passed, 0 failed, 0 skipped**. The complete Goal 1 verification step also passed Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, deterministic hostile ZIP generation, Commons Compress structural checks, deferred package/streaming validation and template/package smoke checks.
+- New regression: hostile acknowledgement Proxy and throwing `reportId` getter are rejected as a fixed `INTERNAL_ERROR`; the attacker-controlled host text is not exposed.
+- Reproducible Universal Diagnostics package SHA-256 remains `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`.
+- The package remains a local test artifact: `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, `hostInstallable=false`, host test `BLOCKED`.
+
+## Device 1 latest runtime candidate — compatibility remains blocked
+
+Device 1 PR #27 now contains the integrated PMS runtime candidate at `1e3e5adffa6072162772dd98fc839c2554fc492c`, including the runtime composition root, AndroidX sandbox adapter, broker, host handlers and lifecycle stop/revoke hooks. This is newer evidence than the earlier separate runtime branch and is recorded in the compatibility matrix.
+
+However, the PR #27 source still pins host contract `0.1.0-draft` / API `1.0.0`; its broker and capability catalogue do not expose `diagnostics.report.present@1`. Device 2 remains on `0.2.0-draft` / API `1.1.0`. PR #20 is still a draft contract proposal. Therefore no compatible Diagnostics bridge or accepted production contract is established; keep host integration blocked.
+
+The original five-cycle evidence has been reconciled in `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`: 32, 44, 51, 55 and 59 passing tests in their respective exact cycle runs. The five local cycles are complete, but the original real-host install/lifecycle acceptance remains incomplete.
