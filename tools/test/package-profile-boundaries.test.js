@@ -79,3 +79,33 @@ test("draft package profile rejects 62 payloads before archive creation", async 
   assert.match(result.stderr, /E_MANIFEST_SCHEMA|is too long/i);
   await assert.rejects(readFile(output));
 });
+
+test("draft package profile accepts a 5 MiB payload and rejects 5 MiB plus one byte", async t => {
+  const { temp, project } = await createProject(t);
+  const manifestPath = path.join(project, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const mainPath = path.join(project, "plugin", "main.js");
+  const exact = Buffer.alloc(5 * 1024 * 1024, 0x61);
+  await writeFile(mainPath, exact);
+  manifest.files[0].size = exact.length;
+  manifest.files[0].sha256 = createHash("sha256").update(exact).digest("hex");
+  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+
+  const acceptedPath = path.join(temp, "file-limit-accepted.zip");
+  const accepted = packageProject(project, acceptedPath);
+  assert.equal(accepted.status, 0, accepted.stderr || accepted.stdout);
+  const inspected = inspectPackage(acceptedPath);
+  assert.equal(inspected.status, 0, inspected.stderr || inspected.stdout);
+  assert.equal(JSON.parse(inspected.stdout).payloadFiles, 1);
+
+  const over = Buffer.concat([exact, Buffer.from([0x61])]);
+  await writeFile(mainPath, over);
+  manifest.files[0].size = over.length;
+  manifest.files[0].sha256 = createHash("sha256").update(over).digest("hex");
+  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  const rejectedPath = path.join(temp, "file-limit-rejected.zip");
+  const rejected = packageProject(project, rejectedPath);
+  assert.notEqual(rejected.status, 0, "5 MiB plus one byte unexpectedly passed");
+  assert.match(rejected.stderr, /5 MiB/);
+  await assert.rejects(readFile(rejectedPath));
+});
