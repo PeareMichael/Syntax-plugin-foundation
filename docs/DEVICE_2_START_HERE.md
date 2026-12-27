@@ -86,7 +86,7 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 ## Latest SDK lifecycle delivery improvement — 27 December 2026
 
 - Implementation branch: `device-2/universal-plugin-foundation-2026-12-26`.
-- Exact current branch HEAD: `57889dbf3c822448c1fb4946769b7c105e089673`.
+- Latest code/design commit: `57889dbf3c822448c1fb4946769b7c105e089673`. Resolve the current branch tip from the live GitHub branch ref; subsequent documentation commits advance the ref without changing SDK code.
 - Change: lifecycle notifications are copied into a detached immutable snapshot before listener fan-out. Start-event capability entries and the containing array are frozen. A listener cannot mutate data observed by subsequent listeners.
 - Source commit: `3a8e94e13aa680aad6146830ebd723296910e4f4`.
 - Regression test commit: `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
@@ -102,5 +102,5 @@ For the unresolved host/plugin contract delta, use the [Device 1 ↔ Device 2 Co
 - Progress evidence update commit: `97104dca9c3b83d1912e9fe786dee497c014f3c0`.
 - Start Here evidence update commit: `9699dc38965e26b1d8fcd51a391f8dea13f1f4d7`.
 - Both documentation files were fetched again from the implementation branch and their lifecycle-snapshot evidence and CI-pending warnings were verified.
-- **Current branch HEAD is now the Start Here documentation commit** `9699dc38965e26b1d8fcd51a391f8dea13f1f4d7`. The latest code/test change remains source `3a8e94e13aa680aad6146830ebd723296910e4f4` plus regression test `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
+- The current branch tip is authoritative from the live GitHub branch ref; this file and subsequent progress updates are committed on that branch. The latest code/test change remains source `3a8e94e13aa680aad6146830ebd723296910e4f4` plus regression test `cbff72104334383b9d836100fa7dfaf3ed8482b4`.
 - No workflow dispatch capability is available in the connected GitHub actions for this session. The workflow file permits `workflow_dispatch`, but no dispatch was submitted. The new exact-head CI is therefore still pending, not failed and not passed. Run it from the repository Actions page using the SYNTAX Plugin Contract Conformance workflow, or after an authorised workflow trigger is available.
