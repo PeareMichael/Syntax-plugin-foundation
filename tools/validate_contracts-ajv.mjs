@@ -49,6 +49,13 @@ for(const [fixture,schema] of Object.entries(negative)){
  if(validate(readJson(fixture))) throw new Error("negative fixture unexpectedly passed "+fixture);
  console.log("PASS AJV EXPECTED-REJECTION "+fixture);
 }
+const fixtureSet=readJson("contracts/fixtures/fixture-set.json");
+const sameMembers=(left,right)=>left.length===right.length && left.every(value=>right.includes(value));
+if(!sameMembers(fixtureSet.positiveFixtures,Object.keys(positive)) ||
+   !sameMembers(fixtureSet.negativeSchemaFixtures,Object.keys(negative))) {
+ throw new Error("fixture-set index differs from Ajv runner inventory");
+}
+console.log("PASS AJV fixture-set index parity");
 const vector=readJson("contracts/fixtures/jcs-cross-language-vector.json");
 const jsCanonical=canonicalize(vector);
 const output=process.env.JCS_OUTPUT;
