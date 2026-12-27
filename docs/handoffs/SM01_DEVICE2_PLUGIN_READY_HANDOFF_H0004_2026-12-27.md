@@ -135,3 +135,22 @@ D2-01 five-cycle re-audit is complete. D2-02 through D2-10 continue under SM-01.
 - Comparing tested source/test head to current PR head shows six later files only: five documentation updates and the JSON artifact provenance record. No source, test, workflow, schema or package-tooling files changed after the tested head.
 - Earlier CI #257 [52047570579](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047570579) failed at the Commons Compress setup because Maven Central returned HTTP 429 while resolving `exec-maven-plugin:3.5.1`; it did not reach the structural probe. The subsequent CI #258 [52047572810](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047572810) passed the same structural stage and full suite (132/132), followed by CI #259 (133/133) and #260 (135/135). Treat #257 as transient dependency-rate-limit failure, not a source regression.
 - Current implementation branch tip/PR head `d13636805350dc3b5cb51ca38f70c6061ad0208a`; latest tested source/test commit `a6ba5b1407476dd566ba263a507e022c94976a4c`.
+
+
+## Latest D2-05 through D2-10 producer update — 27 December 2026
+
+**Producer status:** DEVICE 2 PLUGIN-SIDE QUALIFICATION UPDATED; DEVICE 1 CONSUMER ACKNOWLEDGEMENT AND OWNER ACCEPTANCE STILL PENDING.
+
+
+
+## 27 December 2026 — D2-05 through D2-10 qualification follow-up
+
+- Exact plugin source/test head: `4635b28e07c8a4ed83a97b5cbb76011f819b5d55`.
+- Exact-head CI #267 [52048609776](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52048609776): **SUCCESS — 138 passed, 0 failed, 0 skipped**. Python report semantic/privacy fixtures, independent Ajv, hostile ZIP structural probe, deferred package/streaming checks and complete Goal 1 suite passed.
+- D2-05 package-profile boundary tests: exactly 61 payload files accepted and inspected as 64 ZIP entries; 62 payload files rejected by manifest validation before archive creation. This qualifies only the immutable Device 2 `0.2.0-draft` candidate, not the final Device 1 host profile.
+- D2-07 privacy: new schema-valid semantic-negative fixtures reject a bare IPv4 endpoint and a MAC hardware identifier in report display text. Python semantic validation and the publisher reference model both reject these values.
+- D2-08 publisher simulation: the added test proves these sensitive values are rejected before any provider call. No real provider, credentials or publication was used.
+- D2-09: CI #267 regenerated and inspected the reference packages; Foundation Demo SHA-256 `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Universal Diagnostics SHA-256 `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`. Updated provenance records the exact source/test head, run, schema and privacy fixture blobs.
+- D2-10: five-cycle evidence remains audited, but actual host install/lifecycle acceptance remains blocked; Gate B / matched readiness is not claimed complete.
+- CI #266 exposed two assertions in the newly added boundary test that incorrectly read the build output instead of the inspector output and expected a numeric schema error message. The test was corrected; CI #267 is the passing exact-head evidence. The failed run remains visible in history.
+- PR #4 remains **OPEN / DRAFT / UNMERGED**. H-0003/H-0004 consumer acknowledgement and owner acceptance remain pending. No final host profile, production pin, host API/test route, signing, installation, APK, publication, deployment or release is claimed.
