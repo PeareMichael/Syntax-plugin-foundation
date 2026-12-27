@@ -73,3 +73,17 @@ Continue bounded, host-independent SDK/plugin quality review only where a concre
 - This remains local SDK evidence only; no Device 1 host runtime claim. PR #4 remains open, draft and unmerged.
 
 **Next:** continue bounded SDK/template conformance review without inventing host-side timeout, cancellation or runtime semantics.
+
+
+## 27 December 2026 — master-plan reconciliation and latest verified head
+
+- Cross-device authority: `PeareMichael/Syntax/docs/SYNTAX_PMS_MASTER_PLAN_AND_SOURCE_OF_TRUTH_2026-12-27.md`, Device 1 branch `milestone/device-1-host-autonomous-remaining-work-2026-12-26`, commit `2201116c7d39984f50c73fb5fcf5e6bb1b815098`. It defines three separate gates: Device 2 foundation, Device 1 host implementation, and owner-run physical-device acceptance after explicit APK-build approval.
+- Device 2 branch `device-2/universal-plugin-foundation-2026-12-26`, exact source/test head `1661af0de574235a757463f89d5e76b34f7ff16d`; PR #4 remains open, draft and unmerged.
+- SDK request-ID factory exceptions are now contained and returned as a fixed safe rejected promise. Regression test verifies no synchronous throw, no message dispatch, no pending request leak and no secret text in the error stack.
+- Implementation `d5dda85661d4bc8faa17e7803b851c812069b891`; test `1661af0de574235a757463f89d5e76b34f7ff16d`.
+- Exact-head CI [52031339059](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52031339059) **SUCCESS**: **97 tests passed, 0 failed**. Contract/semantic validation, Diagnostics report schema/privacy fixtures, independent Ajv, hostile ZIP, deferred package/streaming checks and starter/Diagnostics generation/package reproducibility passed.
+- Test-only Diagnostics package digest: `1c47535787f1a85459b325cbd2c2d2de1e3aea1508afd2130e2a33f2fed5e656`; placeholder signature, publisher trust not evaluated, host test blocked, hostInstallable false.
+- Contract mismatch remains unresolved: Device 2 candidate `0.2.0-draft` / API `1.1.0` pinned to `293baa3555d3292b93427fbc203b01d3415c805f`; Device 1 current production baseline remains `0.1.0-draft` / API `1.0.0` in its open draft integration/preflight records. Device 1 PR #20 is only a proposal; no accepted migration exists.
+- Host runtime, real install, capability enforcement, host Diagnostics execution and physical-device acceptance remain **BLOCKED**. No APK, signing, trust enrolment, merge, external publication, deployment or release.
+
+**Next:** continue bounded host-independent SDK/template review under the master plan. Do not invent Device 1 host semantics or alter the immutable contract snapshot.
