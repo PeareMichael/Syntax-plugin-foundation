@@ -355,7 +355,7 @@ def validate_local_header(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> No
     fields = struct.unpack("<4s2B4HL2L2H", raw)
     (signature, _version, _reserved, flags, compression, _time, _date,
      crc, compressed_size, file_size, name_length, extra_length) = fields
-    if signature != b"PK\\x03\\x04":
+    if signature != b"PK\x03\x04":
         fail("invalid ZIP local file header signature")
     if flags != info.flag_bits or compression != info.compress_type:
         fail("ZIP local and central flags or compression method differ")
