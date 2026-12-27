@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-27T03:19:25Z",
+  "generatedAt": "2026-12-27T03:21:42Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "7fb810f43ff05f5f2f323d6876acbe43574a14f2",
+  "sourceAndTestCommit": "d1d30990e248a82a614bec565c248a7a45e9c884",
   "workflow": {
-    "runNumber": 283,
-    "runId": 52049694693,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049694693",
+    "runNumber": 288,
+    "runId": 52049953248,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52049953248",
     "conclusion": "success",
     "tests": {
-      "passed": 141,
+      "passed": 142,
       "failed": 0,
       "skipped": 0
     }
@@ -98,7 +98,10 @@
       "rejectedExpandedPayloadBytes": 26214401,
       "expandedPayloadLimitEnforcedByInspector": true,
       "expandedBoundaryTestPath": "tools/test/package-profile-boundaries.test.js",
-      "expandedBoundaryTestBlob": "1b00e8ac12c0b910dd7686848fa6bac6d732a5e4"
+      "expandedBoundaryTestBlob": "1b00e8ac12c0b910dd7686848fa6bac6d732a5e4",
+      "compressedPackageBytesLimit": 26214400,
+      "oversizedCompressedArchiveRejected": true,
+      "oversizedCompressedArchiveTest": "draft package inspector rejects a compressed archive larger than 25 MiB before ZIP parsing"
     },
     "hostProfileAccepted": false
   },
