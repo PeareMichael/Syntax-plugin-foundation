@@ -20,7 +20,7 @@ function containsIpv6(value) {
   return candidates.some(candidate => candidate.includes("::") || candidate.split(":").length === 8);
 }
 function sensitiveText(value) {
-  return /https?:\/\/|\b[A-Z][A-Z0-9+.-]{1,31}:\/\/|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s])(?:[A-Z]:\\|\\\\)[^\s]+|\\\\[^\\\s]+\\[^\\\s]+|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])|\b(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+(?:COM|NET|ORG|IO|DEV|APP|CO|UK|GOV|EDU|INVALID|TEST|INTERNAL|LOCAL|CORP|LAN|HOME)(?::\d{1,5})?\b/i.test(value) || containsIpv6(value);
+  return /https?:\/\/|\b[A-Z][A-Z0-9+.-]{0,31}:\/{1,2}|\bwww\.|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\bBearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[\s])(?:[A-Z]:\\|\\\\)[^\s]+|\\\\[^\\\s]+\\[^\\\s]+|\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b|(?:^|[\s=:])(?:\/[A-Za-z0-9._-]+){2,}(?:$|[\s])|(?<![\w.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![\w.])|(?<![0-9A-F])(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}(?![0-9A-F])|\b(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+(?:COM|NET|ORG|IO|DEV|APP|CO|UK|GOV|EDU|INVALID|TEST|INTERNAL|LOCAL|CORP|LAN|HOME)(?::\d{1,5})?\b/i.test(value) || containsIpv6(value);
 }
 function validUtcTimestamp(value) {
   if (typeof value !== "string") return false;
@@ -382,6 +382,8 @@ test("CONTRACT REFERENCE / SIMULATED: non-HTTP URIs, UNC paths and named network
   const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
   const values = [
     "content://com.example.provider/private",
+    "x://hidden/endpoint",
+    "file:/private/diagnostics.json",
     "ftp://reports.example.com/private",
     "\\\\fileserver\\reports\\diagnostics.json",
     "api.example.com:443",
