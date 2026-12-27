@@ -38,10 +38,10 @@ export interface PluginResponse {
 }
 
 export interface PluginLifecycleEvent {
-  protocol: "syntax.plugin/1";
-  type: "event";
-  event: string;
-  params: Record<string, unknown>;
+  readonly protocol: "syntax.plugin/1";
+  readonly type: "event";
+  readonly event: string;
+  readonly params: Readonly<Record<string, unknown>>;
 }
 
 export interface SafeDiagnostic {
