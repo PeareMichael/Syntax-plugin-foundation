@@ -359,3 +359,14 @@ No signing, publisher enrolment, APK build/install, production host adapter, con
 - The 0.2.0-draft snapshot remains immutable; \`ownerAccepted=false\`, \`productionPinned=false\`, and \`hostProfileAccepted=false\`. H-0003/H-0004 acknowledgement, explicit owner acceptance, accepted host APIs and executable host test route remain outstanding. D2-10 matched readiness remains **NOT READY**.
 - Intermediate CI #306–#309 failures were test-fixture/assertion construction issues during the new negative-case work; the corrected exact head is CI #310 above. These failed runs are retained in GitHub Actions history and are not counted as passing evidence.
 
+
+
+## 27 December 2026 — Device 1 runtime candidate recheck and current boundary
+
+Device 1's latest PR #27 branch now contains a production-path PMS runtime composition root, AndroidX JavaScriptSandbox adapter, bounded host broker/handler registry, one-shot Run authorization, trust/grant rechecks and stop/revoke lifecycle hooks. Exact PR head: `1e3e5adffa6072162772dd98fc839c2554fc492c`. The PR remains open, draft and unmerged. CI and a signed validation APK workflow are recorded on Device 1, but no emulator/physical-device acceptance or plugin execution has been demonstrated.
+
+The host contract on that exact branch is still `0.1.0-draft` / API `1.0.0`. The broker exposes panel, private-storage and health-summary methods only; the host capability catalogue does not include `diagnostics.report.present@1`. Device 2's immutable candidate remains `0.2.0-draft` / API `1.1.0` and requires that method. Contract PR #20 remains draft and unaccepted.
+
+Accordingly, this handoff acknowledges the runtime progress but does not claim compatibility or authorize integration. Device 1 must publish an accepted common contract/package profile and implement the Diagnostics host method, provider, privacy-validated report persistence and native presentation, plus the controlled test-install route. Do not substitute `health.summary.read`, downgrade the Device 2 contract or weaken package validation.
+
+Latest Device 2 plugin-side verification: source/test head `a4bfee2bcfe066044bf9c8fb91fa9dfd037ce058`, CI #322 / `52189020932` SUCCESS, 157 tests passed with no failures or skips and full Goal 1 local checks passing. Five-cycle ledger: `docs/DEVICE_2_FIVE_CYCLE_EVIDENCE_RECONCILIATION_2026-12-27.md`. Package remains placeholder-signed and not host-installable. PR #4 remains open/draft/unmerged.
