@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T03:26:36Z",
+  "generatedAt": "2026-12-27T03:29:57Z",
   "status": "NOT_READY",
   "scope": "Device 2 plugin-side evidence compared with Device 1 host baseline; not an acceptance or release record.",
   "device2": {
     "repository": "PeareMichael/Syntax-plugin-foundation",
     "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-    "sourceAndTestHead": "093393e1a8b3cd73adb11dbe947b6a00fbf17151",
+    "sourceAndTestHead": "da3bee3f188c778be40fa40b7e1222da2431dea9",
     "pullRequest": 4,
     "pullRequestState": "OPEN",
     "pullRequestDraft": true,
     "pullRequestMerged": false,
     "latestCi": {
-      "runNumber": 295,
-      "runId": 52050438247,
+      "runNumber": 301,
+      "runId": 52050780409,
       "conclusion": "SUCCESS",
       "passed": 143,
       "failed": 0,
       "skipped": 0,
-      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050438247"
+      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409"
     },
     "contractCandidate": "syntax.plugin-host@0.2.0-draft",
     "contractSourceCommit": "293baa3555d3292b93427fbc203b01d3415c805f",
@@ -41,7 +41,7 @@
     },
     "diagnosticsReportPrivacy": {
       "status": "PASS_REFERENCE_VALIDATION",
-      "evidence": "Schema-valid semantic-negative fixtures for paths, credentials, URI schemes, IPv4, IPv6, MAC and named endpoints."
+      "evidence": "Schema-valid semantic-negative fixtures reject sensitive credentials, paths, URI schemes including single-character x:// and file:/, IPv4/IPv6 endpoints, MAC identifiers and named public/internal DNS endpoints; ten fixture blobs pinned in provenance. CI #301."
     },
     "publisherSimulation": {
       "status": "PASS_REFERENCE_ONLY",
