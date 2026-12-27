@@ -190,3 +190,32 @@ This pointer is a navigation/handoff record, not a second roadmap. The Device 1 
 - Therefore Device 2 continues the defined plugin-side SDK, template, package, Diagnostics, report/privacy, compatibility, tests and handoff work; this is not permission for unbounded new framework scope, host runtime implementation, contract migration or SM-02 integration before matched readiness.
 - Current Device 2 evidence: source/test head `61aace79bdf4adf1bdcd5fc3c200b2ba550147bf`, CI #256 SUCCESS 132/132; cross-repository draft comparison CI #255 SUCCESS. PR #4 remains open/draft/unmerged.
 - Device 1 consumer acknowledgement for H-0003/H-0004 and explicit owner contract acceptance remain pending.
+
+
+## D2-05 through D2-10 qualification update — 27 December 2026
+
+**Producer status:** DEVICE 2 PLUGIN-SIDE EVIDENCE UPDATED — DEVICE 1 CONSUMER ACKNOWLEDGEMENT STILL PENDING.
+
+- Current implementation source/test head: `a6ba5b1407476dd566ba263a507e022c94976a4c`.
+- Exact-head CI #260 [52047635657](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047635657): SUCCESS, **135 passed, 0 failed, 0 skipped**.
+- D2-05: package build/inspection, hostile archive, package boundaries and reproducibility reverified against the immutable Device 2 0.2.0-draft candidate. The final host profile is still unaccepted.
+- D2-06: Universal Diagnostics enforces one report attempt per SDK client/session, with a fixed `RESOURCE_LIMIT` result on repeats. CI #259 [52047603576](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047603576): SUCCESS, 133/133.
+- D2-07: report semantic validation now checks exact severity-count distribution against recent error records. New schema-valid/semantic-invalid fixture `invalid-severity-counts.json`. CI #258 [52047572810](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047572810): SUCCESS, 132/132.
+- D2-08: publisher reference tests bind approval to exact report digest and reject malformed idempotency keys before provider invocation. Simulated only.
+- D2-09: Diagnostics test package SHA-256 `2da34394159185d7a5c378c7f2c7fabd3f66716a172244eaeca9250964e774da`; Foundation Demo SHA-256 `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`. Byte-for-byte package reproduction passed in CI #260.
+- D2-09 provenance: `docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json`, exact source/test commit `a6ba5b1407476dd566ba263a507e022c94976a4c`, file blob `c91bf95682fa50fdecc85c27a52729dc103833bf`.
+- D2-10: five-cycle evidence remains audited; host lifecycle remains blocked and Goal 1 is not declared complete.
+- All artifacts remain test-only: placeholder signature, publisher trust NOT_EVALUATED, host test BLOCKED, `hostInstallable=false`.
+- No Device 1 source, host authority, immutable contract pin, PR state, signing, installation, APK, publication, deployment or release was changed.
+
+
+### Current SM-01 status — D2-05 through D2-10
+
+- Latest implementation source/test head `a6ba5b1407476dd566ba263a507e022c94976a4c`; CI #260 [52047635657](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52047635657): SUCCESS, 135/135.
+- D2-05 package toolchain and reproducibility locally verified against draft candidate; final host profile pending.
+- D2-06 one-report-attempt-per-client enforcement passed CI #259, 133/133.
+- D2-07 report severity distribution semantic check and negative fixture passed CI #258, 132/132.
+- D2-08 publisher interface approval-digest and idempotency-negative tests included in CI #260.
+- D2-09 reproducible package digests and provenance record published.
+- D2-10 five-cycle audit retained; actual host install/lifecycle remains blocked.
+- Device 1 consumer acknowledgement and owner contract acceptance remain pending.
