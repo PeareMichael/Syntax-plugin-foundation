@@ -25,7 +25,19 @@ NEGATIVE_SCHEMA = {
  "contracts/fixtures/protocol.invalid-unknown-method.json":"schemas/plugin-protocol.schema.json",
  "contracts/fixtures/publisher-statement.invalid-non-utc.json":"schemas/publisher-statement.schema.json",
  "contracts/fixtures/manifest.invalid-runtime-pair.json":"schemas/plugin-manifest.schema.json"}
-NEGATIVE_SEMANTIC = ["contracts/fixtures/manifest.invalid-duplicate-capability-id.json","contracts/fixtures/manifest.invalid-api-range.json","contracts/fixtures/manifest.invalid-entry-not-in-inventory.json","contracts/fixtures/manifest.invalid-path-trailing-slash.json","contracts/fixtures/manifest.invalid-path-trailing-dot.json","contracts/fixtures/manifest.invalid-path-reserved-device-name.json","contracts/fixtures/manifest.invalid-path-case-collision.json","contracts/fixtures/manifest.invalid-host-api-incompatible.json","contracts/fixtures/manifest.invalid-host-api-maximum-exclusive.json","contracts/fixtures/manifest.invalid-unknown-capability.json","contracts/fixtures/manifest.invalid-unsupported-capability-version.json"]
+NEGATIVE_SEMANTIC = {
+ "contracts/fixtures/manifest.invalid-duplicate-capability-id.json":"duplicate requested capability ID",
+ "contracts/fixtures/manifest.invalid-api-range.json":"host API minimum must be lower than maximumExclusive",
+ "contracts/fixtures/manifest.invalid-entry-not-in-inventory.json":"entry path absent from files inventory",
+ "contracts/fixtures/manifest.invalid-path-trailing-slash.json":"path contains empty or dot segment",
+ "contracts/fixtures/manifest.invalid-path-trailing-dot.json":"path segment has trailing dot/space",
+ "contracts/fixtures/manifest.invalid-path-reserved-device-name.json":"path contains reserved device name",
+ "contracts/fixtures/manifest.invalid-path-case-collision.json":"inventory path collision after NFC/casefold",
+ "contracts/fixtures/manifest.invalid-host-api-incompatible.json":"host API version is outside declared range",
+ "contracts/fixtures/manifest.invalid-host-api-maximum-exclusive.json":"host API version is outside declared range",
+ "contracts/fixtures/manifest.invalid-unknown-capability.json":"unknown capability ID",
+ "contracts/fixtures/manifest.invalid-unsupported-capability-version.json":"unsupported capability version"
+}
 
 def unique_pairs(pairs):
     result = {}
@@ -230,12 +242,13 @@ def main():
         instance=load(root,fixture)
         if not list(validators[schema_path].iter_errors(instance)): raise AssertionError("negative schema fixture unexpectedly passed: "+fixture)
         results.append("PASS EXPECTED-REJECTION "+fixture)
-    for fixture in NEGATIVE_SEMANTIC:
+    for fixture, expected in NEGATIVE_SEMANTIC.items():
         instance=load(root,fixture)
         assert_schema(instance,manifest_schema,fixture,validators["schemas/plugin-manifest.schema.json"])
         semantic=semantic_errors(instance,catalogue)
-        if not semantic: raise AssertionError("semantic fixture unexpectedly passed: "+fixture)
-        results.append("PASS EXPECTED-SEMANTIC-REJECTION "+fixture+": "+"; ".join(semantic))
+        if not any(expected in item for item in semantic):
+            raise AssertionError("semantic fixture did not trigger expected rule: "+fixture+" expected "+expected+"; got "+str(semantic))
+        results.append("PASS EXPECTED-SEMANTIC-REJECTION "+fixture+": "+expected)
     valid=load(root,"contracts/fixtures/manifest.valid-minimal.json")
     valid_raw=(root/"contracts/fixtures/manifest.valid-minimal.json").read_bytes()
     if semantic_errors(valid,catalogue): raise AssertionError("valid minimal manifest failed semantic checks")
@@ -384,8 +397,13 @@ def main():
             results.append("PASS RFC8785 NUMBER "+vector["id"])
     if len(ref_vectors["vectors"])!=index["jcsReferenceVectorCount"] or len(number_vectors["vectors"])!=index["jcsNumberSerializationVectorCount"]:
         raise AssertionError("RFC8785 vector index counts mismatch")
-    if len(index["positiveFixtures"])!=len(POSITIVE) or len(index["negativeSchemaFixtures"])!=len(NEGATIVE_SCHEMA) or len(index["negativeSemanticFixtures"])!=len(NEGATIVE_SEMANTIC):
-        raise AssertionError("fixture index counts differ from runner inventory")
+    if (set(index["positiveFixtures"])!=set(POSITIVE) or
+        set(index["negativeSchemaFixtures"])!=set(NEGATIVE_SCHEMA) or
+        set(index["negativeSemanticFixtures"])!=set(NEGATIVE_SEMANTIC) or
+        len(index["positiveFixtures"])!=len(POSITIVE) or
+        len(index["negativeSchemaFixtures"])!=len(NEGATIVE_SCHEMA) or
+        len(index["negativeSemanticFixtures"])!=len(NEGATIVE_SEMANTIC)):
+        raise AssertionError("fixture index entries differ from runner inventory")
     archive_index=load(root,index["hostileArchiveCaseIndex"])
     case_ids=[x["id"] for x in archive_index["cases"]]
     if index["hostileArchiveCaseCount"]!=len(case_ids) or len(case_ids)!=len(set(case_ids)):
