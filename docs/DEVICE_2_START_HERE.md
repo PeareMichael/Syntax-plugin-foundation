@@ -166,3 +166,14 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - PR #4 read-back: head `480a36b6c98f81c346e0d0dbc08f979d8bf373fc`, open, draft, unmerged.
 - Approval boundaries preserved: no merge, signing, trust enrolment, APK build/install, deployment, publication or release.
 - Next bounded review: expand adversarial CLI/template fixtures around capability declaration edge cases and generated inventory consistency; keep the immutable contract pins and Device 1 ownership untouched.
+
+
+## Capability declaration boundary regression — CI #195 — 27 December 2026
+
+- Added `tools/test/universal-template.test.js` regression coverage for capability declaration reason and shape boundaries.
+- Confirms a 160-character nonblank reason is accepted, appears unchanged in the generated manifest and passes local validation; a 161-character reason, whitespace-only reason and declaration with an unexpected extra field are rejected before output is created.
+- Exact source/test commit: `07980d5dd12490fae9922c8e239fd12e8307d5ba`; test file read back from the branch with blob `fc49c80449b6f8e20ea86c34a14b980523f3c75c`.
+- GitHub Actions run #195 / `52036585710`: **SUCCESS**, all 27 workflow steps passed. Exact Node suite: **107 passed, 0 failed**. SDK TypeScript consumer check `tsc --noEmit -p tsconfig.sdk.json` passed. Python Draft 2020-12 and semantic checks, Diagnostics privacy fixtures, independent Ajv, hostile ZIP generation, Commons Compress structural probe, deferred package/streaming checks, complete Goal 1 suite, and starter/package/Diagnostics smoke tests all passed.
+- No implementation repair was needed; the new tests confirm the existing fail-closed generator behaviour.
+- PR #4 read-back at the tested source/test head: open, draft, unmerged. No merge, signing, trust enrolment, host installation, APK build, deployment, publication or release.
+- Next: continue the bounded universal-template inventory and CLI adversarial review; keep Device 2 host-independent and preserve the pinned contract.
