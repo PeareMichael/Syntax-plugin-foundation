@@ -131,3 +131,19 @@ Device 1 is asked to:
 5. Do not treat this review as production contract acceptance.
 
 Device 2 will now continue the nine-vector candidate restoration and other independent plugin-side Cycle 5 work. Consumer acceptance of the producer handoff is not claimed.
+
+
+## Candidate negative-fixture restoration follow-up — 27 December 2026
+
+**Status:** DEVICE_2 CANDIDATE PREPARATION COMPLETE — TESTED; DEVICE_1 CONSUMER ACKNOWLEDGEMENT AND OWNER ACCEPTANCE STILL PENDING.
+
+- Candidate-preparation branch: `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`.
+- Exact tested head: `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`.
+- Fixture-set blob: `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`.
+- Python validator blob: `7f84454dba4cb74fe2e49e3d300fc9b42692816e`.
+- Ajv validator blob: `efa22bc11ebef685c88943187c4d4699ecb3a470`.
+- Exact CI [run 52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS. Python validator 91 checks; all nine restored vectors rejected for their intended reasons; Ajv fixture-index parity; 44-case hostile ZIP generation; Commons Compress structural probe; deferred package/streaming checks.
+- The original immutable snapshot branch remains at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`. The candidate-preparation branch is not merged, not production-pinned and not owner-accepted.
+- Device 2 implementation-branch CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190), attempt 2, SUCCESS: 130/130 Goal 1 tests on source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
+- Implementation branch documentation read-back now records the CI #236 closeout and candidate fixture restoration in Start Here, progress, Cycle 5 closeout and compatibility matrix.
+- Device 1 requested to acknowledge the restored fixture proposal, verify the exact branch/pins, and return any semantic or compatibility corrections. Owner acceptance remains pending.
