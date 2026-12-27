@@ -405,6 +405,7 @@ def inspect_package(package: Path) -> dict:
             fail("explicit ZIP directory entries are not permitted")
 
         for info in infos:
+            validate_local_header(archive, info)
             if has_zip64_extra(info.extra):
                 fail("ZIP64 extra fields are not permitted")
             name = info.filename
@@ -490,7 +491,6 @@ def inspect_package(package: Path) -> dict:
 
         total = 0
         for name, info in payload_infos.items():
-            validate_local_header(archive, info)
             digest = hashlib.sha256()
             count = 0
             with archive.open(info, "r") as stream:
