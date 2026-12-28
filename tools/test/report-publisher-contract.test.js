@@ -397,7 +397,7 @@ test("CONTRACT REFERENCE / SIMULATED: an idempotency key stays bound after provi
     report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey, approval: approvalFor()
   });
   const changed = clone(BASE_REPORT);
-  changed.overallStatus = "degraded";
+  changed.overallStatus = "unknown";
   const conflict = await host.publish({
     report: changed, destinationId: DESTINATION, idempotencyKey, approval: approvalFor(changed)
   });
@@ -414,7 +414,7 @@ test("CONTRACT REFERENCE / SIMULATED: an approval receipt remains bound to repor
     report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval
   });
   const changed = clone(BASE_REPORT);
-  changed.overallStatus = "degraded";
+  changed.overallStatus = "unknown";
   const otherKey = createHash("sha256").update("different report and destination operation").digest("hex");
   const replay = await host.publish({
     report: changed, destinationId: DESTINATION, idempotencyKey: otherKey,
