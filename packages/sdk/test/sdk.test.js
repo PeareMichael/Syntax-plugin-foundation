@@ -1245,3 +1245,31 @@ test("hostile inbound accessors fail closed without exposing attacker-controlled
   assert.equal(h.subscriberCount, 0);
   assert.deepEqual(violations, ["invalid-inbound-message"]);
 });
+
+test("inbound snapshot treats __proto__ as inert data without prototype mutation", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: reason => violations.push(reason) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Prototype", body: "Must reject extra result field" });
+  const result = { panelId: "unexpected", presentation: "accepted" };
+  Object.defineProperty(result, "__proto__", {
+    value: { polluted: true },
+    enumerable: true,
+    configurable: true
+  });
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "response",
+    id: h.sent[0].id,
+    ok: true,
+    result
+  });
+
+  await assert.rejects(pending, error => error.code === "INVALID_MESSAGE");
+  assert.equal(Object.getPrototypeOf(result), Object.prototype);
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.equal(({}).polluted, undefined);
+  assert.equal(h.client.isActive, true);
+  assert.deepEqual(violations, ["method-result-mismatch"]);
+  h.client.dispose();
+});
