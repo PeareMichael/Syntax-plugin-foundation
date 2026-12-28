@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-28T00:11:50Z",
+  "generatedAt": "2026-12-28T00:14:01Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "70c4064a2ad36a1df673a92a314aa363391e504a",
+  "sourceAndTestCommit": "6d7e2d6fa4e38102c44038a261e0b815b92b2fac",
   "workflow": {
-    "runNumber": 329,
-    "runId": 52193021102,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52193021102",
+    "runNumber": 335,
+    "runId": 52193280360,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52193280360",
     "conclusion": "success",
     "tests": {
-      "passed": 160,
+      "passed": 163,
       "failed": 0,
       "skipped": 0
     }
@@ -60,7 +60,8 @@
     "No signature verification, publisher trust decision, host admission, consent, installation, runtime execution, host Diagnostics generation/storage, Android integration or physical-device acceptance was performed.",
     "The latest CI #324 source commit adds defensive handling for hostile Diagnostics client/option property getters; this remains local plugin-side validation and does not establish a real host bridge.",
     "SDK receive queue is bounded to 64 re-entrant host messages. Overflow terminates the local client, rejects pending work, clears grants/listeners and detaches transport; CI #328 verifies the fail-closed boundary. This is SDK-side test evidence, not host lifecycle/device acceptance.",
-    "CI #329 adds a regression for re-entrant queue overflow occurring synchronously inside transport.subscribe(), verifying that the unsubscribe function is invoked immediately after subscribe returns. This remains local SDK/CI evidence, not Android host/device acceptance."
+    "CI #329 adds a regression for re-entrant queue overflow occurring synchronously inside transport.subscribe(), verifying that the unsubscribe function is invoked immediately after subscribe returns. This remains local SDK/CI evidence, not Android host/device acceptance.",
+    "Latest inbound snapshot hardening was validated at exact head by CI #335 (163/163). Intermediate CI #330–#334 failures were retained in provenance and resolved before #335; they are not counted as passing evidence."
   ],
   "reportContractQualification": {
     "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
@@ -172,5 +173,67 @@
       "failed": 0,
       "skipped": 0
     }
+  },
+  "priorWorkflow329": {
+    "runNumber": 329,
+    "runId": 52193021102,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52193021102",
+    "conclusion": "success",
+    "tests": {
+      "passed": 160,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "intermediateValidation": {
+    "failedRuns": [
+      {
+        "runNumber": 330,
+        "runId": 52193080761,
+        "head": "060464e13c128c6de98f27e4e494d1b39dfd7034",
+        "tests": {
+          "passed": 149,
+          "failed": 11
+        },
+        "resolvedBy": "367f2df309b76fc3f0f11a906cf252329741d107 and 5b4a9f9e30959222f342ffe6579c24f3f7282654"
+      },
+      {
+        "runNumber": 331,
+        "runId": 52193084427,
+        "head": "bf3008a91b0e39a7bd0e049f98ae97c7b644d2bd",
+        "tests": {
+          "passed": 152,
+          "failed": 11
+        },
+        "resolvedBy": "367f2df309b76fc3f0f11a906cf252329741d107 and 5b4a9f9e30959222f342ffe6579c24f3f7282654"
+      },
+      {
+        "runNumber": 332,
+        "runId": 52193139912,
+        "head": "a65fb83552d48eaafef645aa2514b910419971a2",
+        "tests": {
+          "passed": 152,
+          "failed": 11
+        },
+        "resolvedBy": "367f2df309b76fc3f0f11a906cf252329741d107 and 5b4a9f9e30959222f342ffe6579c24f3f7282654"
+      },
+      {
+        "runNumber": 333,
+        "runId": 52193214226,
+        "head": "367f2df309b76fc3f0f11a906cf252329741d107",
+        "conclusion": "failure",
+        "resolvedBy": "5b4a9f9e30959222f342ffe6579c24f3f7282654"
+      },
+      {
+        "runNumber": 334,
+        "runId": 52193275824,
+        "head": "5b4a9f9e30959222f342ffe6579c24f3f7282654",
+        "tests": {
+          "passed": 162,
+          "failed": 1
+        },
+        "resolvedBy": "6d7e2d6fa4e38102c44038a261e0b815b92b2fac"
+      }
+    ]
   }
 }
