@@ -25,7 +25,7 @@
     "contractOwnerAccepted": false,
     "productionPin": false,
     "provenanceManifest": "docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json",
-    "pullRequestHead": "9d05c091a7a617624388aaffd86a37423b2f1894"
+    "pullRequestHead": "c50873187d3100d4b48b048fe856d2c5425ea0d7"
   },
   "dimensions": {
     "universalPluginFoundation": {
