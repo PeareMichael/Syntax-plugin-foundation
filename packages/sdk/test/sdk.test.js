@@ -1174,3 +1174,74 @@ test("queue overflow during synchronous transport subscription detaches after su
   ]);
   client.dispose();
 });
+
+
+test("inbound messages are snapshotted before queued delivery to prevent host mutation races", () => {
+  const h = harness();
+  const observed = [];
+  let queued;
+  h.client.onLifecycle(event => {
+    if (event.event === "lifecycle.start") {
+      queued = {
+        protocol: SYNTAX_PROTOCOL_VERSION,
+        type: "event",
+        event: "lifecycle.host_state_changed",
+        params: { state: "degraded" }
+      };
+      h.emit(queued);
+      queued.params.state = "offline";
+    } else {
+      observed.push(event.params.state);
+    }
+  });
+  h.start([]);
+  assert.deepEqual(observed, ["degraded"]);
+  h.client.dispose();
+});
+
+test("oversized inbound host messages fail closed and reject pending requests", async () => {
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Pending", body: "Must not hang" });
+  const requestId = h.sent[0].id;
+  assert.doesNotThrow(() => h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "response",
+    id: requestId,
+    ok: true,
+    result: { panelId: "p".repeat(70 * 1024), presentation: "accepted" }
+  }));
+  await assert.rejects(pending, error =>
+    error.code === "RESOURCE_LIMIT" &&
+    error.message === "The inbound host message exceeded the SDK resource limit."
+  );
+  assert.equal(h.client.isActive, false);
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.equal(h.subscriberCount, 0);
+  assert.deepEqual(violations, ["inbound-message-resource-limit"]);
+});
+
+test("hostile inbound accessors fail closed without exposing attacker-controlled errors", async () => {
+  const secret = "Bearer hostile-inbound-getter-secret";
+  const violations = [];
+  const h = harness({ onProtocolViolation: value => violations.push(value) });
+  h.start();
+  const pending = h.client.presentPanel({ title: "Pending", body: "Must reject" });
+  const response = { protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id, ok: true };
+  Object.defineProperty(response, "result", {
+    enumerable: true,
+    get() { throw new Error(secret); }
+  });
+  assert.doesNotThrow(() => h.emit(response));
+  await assert.rejects(pending, error =>
+    error.code === "INVALID_MESSAGE" &&
+    error.message === "The inbound host message could not be safely inspected." &&
+    !error.message.includes(secret) &&
+    !error.stack.includes(secret)
+  );
+  assert.equal(h.client.isActive, false);
+  assert.equal(h.client.outstandingRequestCount, 0);
+  assert.equal(h.subscriberCount, 0);
+  assert.deepEqual(violations, ["invalid-inbound-message"]);
+});
