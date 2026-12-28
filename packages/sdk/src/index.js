@@ -1,6 +1,9 @@
 const PROTOCOL = "syntax.plugin/1";
 const MAX_PENDING = 16;
 const MAX_QUEUED_MESSAGES = 64;
+const MAX_INBOUND_MESSAGE_BYTES = 64 * 1024;
+const MAX_INBOUND_MESSAGE_NODES = 2048;
+const MAX_INBOUND_MESSAGE_DEPTH = 20;
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 const SEMVER_PATTERN = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const ERROR_CODES = new Set([
@@ -272,6 +275,84 @@ function validateStorageValue(value, depth = 1) {
   }
 }
 
+function snapshotInboundMessage(message) {
+  let bytes = 0;
+  let nodes = 0;
+  const ancestors = new WeakSet();
+  const addBytes = amount => {
+    bytes += amount;
+    if (bytes > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound message byte limit exceeded.");
+  };
+  const clone = (value, depth) => {
+    nodes += 1;
+    if (nodes > MAX_INBOUND_MESSAGE_NODES || depth > MAX_INBOUND_MESSAGE_DEPTH) {
+      throw new RangeError("Inbound message structure limit exceeded.");
+    }
+    if (value === null) { addBytes(4); return null; }
+    if (typeof value === "string") { addBytes(utf8ByteLength(value) + 2); return value; }
+    if (typeof value === "boolean") { addBytes(value ? 4 : 5); return value; }
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) throw new TypeError("Inbound message contains a non-finite number.");
+      addBytes(String(value).length);
+      return value;
+    }
+    if (typeof value !== "object") throw new TypeError("Inbound message is not strict JSON.");
+    if (ancestors.has(value)) throw new TypeError("Inbound message contains a cycle.");
+    ancestors.add(value);
+    try {
+      if (Array.isArray(value)) {
+        if (Object.getPrototypeOf(value) !== Array.prototype) throw new TypeError("Inbound array prototype is invalid.");
+        const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+        const length = lengthDescriptor?.value;
+        if (!Number.isSafeInteger(length) || length < 0 || length > 256) {
+          throw new RangeError("Inbound array length is outside the supported bound.");
+        }
+        const keys = Reflect.ownKeys(value);
+        if (keys.length !== length + 1 || keys.some(key =>
+          key !== "length" && (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= length)
+        )) throw new TypeError("Inbound array has unsupported properties.");
+        const output = [];
+        addBytes(2);
+        for (let index = 0; index < length; index += 1) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+          if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+            throw new TypeError("Inbound array contains a hole or accessor.");
+          }
+          output.push(clone(descriptor.value, depth + 1));
+          addBytes(index + 1 < length ? 1 : 1);
+        }
+        addBytes(1);
+        return output;
+      }
+      const prototype = Object.getPrototypeOf(value);
+      if (prototype !== Object.prototype && prototype !== null) {
+        throw new TypeError("Inbound object prototype is invalid.");
+      }
+      const keys = Reflect.ownKeys(value);
+      if (keys.length > 256 || keys.some(key => typeof key !== "string")) {
+        throw new RangeError("Inbound object member limit exceeded.");
+      }
+      const output = Object.create(null);
+      addBytes(2);
+      for (const key of keys) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+          throw new TypeError("Inbound object contains an accessor.");
+        }
+        addBytes(utf8ByteLength(key) + 3);
+        output[key] = clone(descriptor.value, depth + 1);
+      }
+      addBytes(1);
+      return output;
+    } finally {
+      ancestors.delete(value);
+    }
+  };
+  const snapshot = clone(message, 0);
+  if (!isRecord(snapshot)) throw new TypeError("Inbound message envelope must be an object.");
+  return snapshot;
+}
+
 function validResponseEnvelope(message) {
   if (!isRecord(message) || message.protocol !== PROTOCOL || message.type !== "response" ||
       typeof message.id !== "string" || !ID_PATTERN.test(message.id) || typeof message.ok !== "boolean") return false;
@@ -429,7 +510,27 @@ export function createPluginClient(transport, options = {}) {
   let processingMessages = false;
   let queueOverflowed = false;
   let unsubscribe;
-  const failClosedOnQueueOverflow = () => {
+  const failClosedOnInboundLimit = (violation, message) => {
+    if (queueOverflowed) return;
+    queueOverflowed = true;
+    incomingMessages.length = 0;
+    active = false;
+    ended = true;
+    grants.clear();
+    rejectPending(null, new SyntaxPluginError("RESOURCE_LIMIT", message));
+    lifecycleListeners.clear();
+    reportViolation(violation);
+    if (typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
+  };
+  const failClosedOnInvalidInbound = () => {
     if (queueOverflowed) return;
     queueOverflowed = true;
     incomingMessages.length = 0;
@@ -437,11 +538,11 @@ export function createPluginClient(transport, options = {}) {
     ended = true;
     grants.clear();
     rejectPending(null, new SyntaxPluginError(
-      "RESOURCE_LIMIT",
-      "The inbound host message queue exceeded its limit."
+      "INVALID_MESSAGE",
+      "The inbound host message could not be safely inspected."
     ));
     lifecycleListeners.clear();
-    reportViolation("inbound-message-queue-overflow");
+    reportViolation("invalid-inbound-message");
     if (typeof unsubscribe === "function") {
       const cleanup = unsubscribe;
       unsubscribe = undefined;
@@ -454,11 +555,28 @@ export function createPluginClient(transport, options = {}) {
   };
   const receive = message => {
     if (queueOverflowed) return;
-    if (processingMessages && incomingMessages.length >= MAX_QUEUED_MESSAGES) {
-      failClosedOnQueueOverflow();
+    let snapshot;
+    try {
+      snapshot = snapshotInboundMessage(message);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        failClosedOnInboundLimit(
+          "inbound-message-resource-limit",
+          "The inbound host message exceeded the SDK resource limit."
+        );
+      } else {
+        failClosedOnInvalidInbound();
+      }
       return;
     }
-    incomingMessages.push(message);
+    if (processingMessages && incomingMessages.length >= MAX_QUEUED_MESSAGES) {
+      failClosedOnInboundLimit(
+        "inbound-message-queue-overflow",
+        "The inbound host message queue exceeded its limit."
+      );
+      return;
+    }
+    incomingMessages.push(snapshot);
     if (processingMessages) return;
     processingMessages = true;
     try {
