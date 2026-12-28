@@ -429,8 +429,14 @@ test("CONTRACT REFERENCE / SIMULATED: an approval receipt remains bound to repor
     report: changed, destinationId: DESTINATION, idempotencyKey: otherKey,
     approval: approvalFor(changed, DESTINATION, { receiptId: approval.receiptId })
   });
+  const destinationKey = createHash("sha256").update("different destination operation").digest("hex");
+  const destinationReplay = await host.publish({
+    report: BASE_REPORT, destinationId: OTHER_DESTINATION, idempotencyKey: destinationKey,
+    approval: approvalFor(BASE_REPORT, OTHER_DESTINATION, { receiptId: approval.receiptId })
+  });
   assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
   assert.deepEqual(replay, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.deepEqual(destinationReplay, { status: "failed", code: "CONSENT_EXPIRED" });
   assert.equal(attempts, 1);
 });
 
