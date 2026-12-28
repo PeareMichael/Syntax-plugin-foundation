@@ -70,3 +70,11 @@
 - Added tests for mutation-after-enqueue, oversized response, hostile accessor and throwing Proxy structural trap. Earlier #331/#332 failures were corrected and are not counted as passing.
 - Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; placeholder signature and untrusted/non-installable state unchanged.
 - Device 1 remains API 1.0.0 and lacks the Diagnostics host method; accepted common API 1.1.0 and device lifecycle evidence remain absent. Matched Gate B and SM-02 remain HOLD.
+
+
+## Device 2 latest exact-head verification — 28 December 2026
+
+- Added a prototype-safe inbound snapshot regression: an enumerable own `__proto__` field remains inert data, is rejected by the exact method-result schema, and cannot mutate object prototypes.
+- Exact Device 2 source/test head: `59eb7e139423a59e6227df21a5bf116bbe206313`.
+- Exact-head CI #336 / run `52193478068`: **SUCCESS — 164 passed, 0 failed, 0 skipped**. This supersedes CI #335's 163-test checkpoint; the full Goal 1 suite and all package/contract checks passed.
+- Device 1 contract and host handler findings above remain unchanged. Matched Gate B is still NOT READY; no integration or contract weakening.
