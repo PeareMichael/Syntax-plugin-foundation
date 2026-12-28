@@ -378,3 +378,11 @@ Re-audit after Device 1's newer PMS runtime work:
 - CI #338 / run [52197590509](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509): **SUCCESS — 166 passed, 0 failed, 0 skipped**; terminal-stop listener cleanup plus all Goal 1 contract/schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package, template and reproducible package checks passed.
 - Universal Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
 - This is bounded SDK-local evidence only. It does not change Host API 1.1.0, grant host capability, or prove Device 1 runtime/physical-device acceptance.
+
+
+## 28 December 2026 — Device 2 report/publisher conformance hardening
+
+- Exact source/test head `52e9c9e27738492019c20918807de096bb0ce168`; CI #350 [52201500704](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704): **SUCCESS — 169 passed, 0 failed, 0 skipped**.
+- D2-07 aggregate semantics now require plugin-state and permission counts to be no lower than visible detailed records; truncated inventory may still make aggregates higher. Added schema-valid negative fixtures, including the `not-requested` → `notRequested` mapping.
+- D2-08 fake publisher now permanently binds an idempotency key to report digest + destination across provider failure and binds each receipt to the exact operation tuple. Conflicting retries and receipt replays are rejected before provider invocation.
+- This is plugin-side draft/reference validation only. The package profile and contract remain unaccepted; host trust/admission, Diagnostics method/provider/report storage and physical-device acceptance remain Device 1 / owner gates. Matched Gate B NOT READY; SM-02 HOLD.
