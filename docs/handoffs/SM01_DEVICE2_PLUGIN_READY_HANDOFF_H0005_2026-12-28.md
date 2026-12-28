@@ -65,3 +65,10 @@ Until then, keep PR #4 draft/open/unmerged and matched Gate B on HOLD.
 ## 6. Actions not performed
 
 No Device 1 production source changes, contract migration, package-profile relaxation, signing/key creation/enrolment, APK build, installation, plugin execution, real publisher/provider call, credentials access, public publication, merge, release or deployment.
+
+
+## 7. Fresh Device 1 host contract read-back — 28 December 2026
+
+A read-only re-audit of the live Device 1 PR #27 head `13510f5343a0b4947dfcd2e1f3163f64126e5e84` confirms the host remains on `syntax.plugin-host 0.1.0-draft` / Host API `1.0.0`. The current contract/capability catalogue and production broker/handler registry contain no `diagnostics.report.present` method or capability. Exact file blob pins and findings are recorded in `docs/audits/DEVICE1_HOST_CONTRACT_REAUDIT_2026-12-28.md` in the Device 2 repository.
+
+Device 1 has added a data-source inventory and owner-decision options, but explicitly leaves the Diagnostics method, report provider/repository/native UI, report-safe source gaps and production contract migration unresolved. PR #27 and PR #20 remain open/draft/unmerged. This fresh read-back confirms the matched Gate B blocker; it does not imply a rejection of the Device 2 proposal.
