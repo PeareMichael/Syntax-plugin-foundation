@@ -1,6 +1,7 @@
 const PROTOCOL = "syntax.plugin/1";
 const MAX_PENDING = 16;
 const MAX_QUEUED_MESSAGES = 64;
+const MAX_LIFECYCLE_LISTENERS = 64;
 const MAX_INBOUND_MESSAGE_BYTES = 64 * 1024;
 const MAX_INBOUND_MESSAGE_NODES = 2048;
 const MAX_INBOUND_MESSAGE_DEPTH = 20;
@@ -696,6 +697,11 @@ export function createPluginClient(transport, options = {}) {
       // A stopped or disposed client cannot deliver another lifecycle event. Do not retain
       // callbacks registered after that boundary.
       if (disposed || ended) return () => false;
+      // Bound plugin-owned callback retention. Re-registering the same function does not
+      // consume another slot because lifecycleListeners is a Set.
+      if (!lifecycleListeners.has(listener) && lifecycleListeners.size >= MAX_LIFECYCLE_LISTENERS) {
+        throw new SyntaxPluginError("RESOURCE_LIMIT", "The maximum number of lifecycle listeners has been reached.");
+      }
       lifecycleListeners.add(listener);
       return () => lifecycleListeners.delete(listener);
     },

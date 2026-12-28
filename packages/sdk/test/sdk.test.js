@@ -1273,3 +1273,30 @@ test("inbound snapshot treats __proto__ as inert data without prototype mutation
   assert.deepEqual(violations, ["method-result-mismatch"]);
   h.client.dispose();
 });
+
+
+test("lifecycle listener registration is bounded and releases capacity on unsubscribe", () => {
+  const h = harness();
+  const calls = [];
+  const listeners = Array.from({ length: 64 }, (_, index) => () => calls.push(index));
+  const unsubscribe = listeners.map(listener => h.client.onLifecycle(listener));
+
+  // Re-registering an existing callback must not consume an additional slot.
+  assert.doesNotThrow(() => h.client.onLifecycle(listeners[0]));
+  assert.throws(
+    () => h.client.onLifecycle(() => {}),
+    error => error instanceof SyntaxPluginError &&
+      error.code === "RESOURCE_LIMIT" &&
+      error.message === "The maximum number of lifecycle listeners has been reached."
+  );
+
+  // Removing a callback frees exactly one slot for a new listener.
+  assert.equal(unsubscribe[0](), true);
+  const replacement = () => calls.push("replacement");
+  assert.doesNotThrow(() => h.client.onLifecycle(replacement));
+  h.start([]);
+  assert.equal(calls.length, 64);
+  assert.equal(calls.includes(0), false);
+  assert.equal(calls.includes("replacement"), true);
+  h.client.dispose();
+});

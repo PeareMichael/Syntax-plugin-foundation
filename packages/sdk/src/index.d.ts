@@ -129,6 +129,7 @@ export interface SyntaxPluginClient {
   putStorage(key: string, value: JsonValue): Promise<{ stored: true }>;
   deleteStorage(key: string): Promise<{ deleted: boolean }>;
   presentDiagnosticsReport(detailLevel?: "overview" | "detailed"): Promise<DiagnosticsReportResult>;
+  /** Registers a lifecycle callback; at most 64 distinct listeners may be retained per client. Exceeding the limit throws SyntaxPluginError with code RESOURCE_LIMIT. */
   onLifecycle(listener: (event: PluginLifecycleEvent) => void): () => void;
   dispose(): void;
   readonly isActive: boolean;
