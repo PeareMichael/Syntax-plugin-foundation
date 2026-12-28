@@ -41,3 +41,14 @@
 **Disposition:** matched Gate B remains **NOT READY**; SM-02 joint integration remains **HOLD**. Do not implement an adapter, integrate, downgrade API requirements, substitute `health.summary.read`, relax the package profile, or infer owner acceptance from CI or a signed build. Re-audit when Device 1 publishes a new explicitly accepted contract, matching Diagnostics host implementation, or actual device evidence.
 
 **Approval boundary:** no Device 1 source changes, no cross-repository contract mutation, no signing or installation by Device 2, no trust enrolment, no plugin execution, no publication, merge, release or deployment was performed by this audit. PR #4 remains draft.
+
+
+## Latest recheck — 28 December 2026
+
+- Live PR metadata read-back: Device 1 PR #27 remains open/draft/unmerged at head `1e3e5adffa6072162772dd98fc839c2554fc492c`; PR #20 remains open/draft/unmerged at `7edd3331473f76f55c4aa02b848b81b4951a19e8`. Device 2 PR #4 remains open/draft/unmerged.
+- PR #27's description currently claims its current head is `381df6c7ee2587a4f5a7184a41254aa1ab324575`, but live PR metadata resolves to `1e3e5adffa6072162772dd98fc839c2554fc492c`. The former commit exists and its diff is a documentation-only updater manifest guide correction; it is not the PR head. Treat live PR metadata and branch file read-back as authoritative, and reconcile the stale PR description before using its stated head as evidence.
+- Latest PR #27 discussion records successful signed validation build #52184480051 on exact source head `1e3e5adffa6072162772dd98fc839c2554fc492c`. The discussion explicitly says the build does not establish device installation or physical-device acceptance.
+- The latest remaining-work checklist in PR #27 still leaves actual device inventory, sandbox probe, runtime/lifecycle tests and physical install/run/revoke/remove acceptance unchecked. No new device-executed evidence or accepted API 1.1.0 migration was found.
+- Exact branch contract, capability catalogue and `PluginHostHandlerRegistry` remain as recorded above: API 1.0.0; no `diagnostics.report.present@1` capability, handler or provider.
+- Device 2 exact source/test head is now `70c4064a2ad36a1df673a92a314aa363391e504a`; CI #329 / run `52193021102` succeeded with **160 passed, 0 failed, 0 skipped**. Added a test-only synchronous-subscription queue-overflow regression. Diagnostics package digest and blocked trust/install status are unchanged.
+- **Gate B decision unchanged:** matched Gate B NOT READY; SM-02 HOLD. No integration or contract weakening.
