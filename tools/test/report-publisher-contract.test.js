@@ -46,6 +46,32 @@ function reportErrors(report) {
     else if (value && typeof value === "object") Object.values(value).forEach(visit);
   };
   visit(report);
+
+  // A detailed report may truncate its visible inventory, but aggregate counts
+  // must never be lower than the records that are actually included.
+  const runtimeCounts = report.sections?.pluginRuntime?.counts;
+  const visiblePluginCounts = { enabled: 0, disabled: 0, failed: 0 };
+  const visibleStateMap = { enabled: "enabled", "installed-disabled": "disabled", failed: "failed" };
+  for (const plugin of report.plugins ?? []) {
+    const aggregateState = visibleStateMap[plugin.state];
+    if (aggregateState) visiblePluginCounts[aggregateState] += 1;
+  }
+  for (const [state, count] of Object.entries(visiblePluginCounts)) {
+    if (runtimeCounts && runtimeCounts[state] < count) errors.push("inconsistent-plugin-counts");
+  }
+
+  const permissionCounts = report.sections?.permissions;
+  const visiblePermissionCounts = { granted: 0, denied: 0, revoked: 0, notRequested: 0 };
+  for (const plugin of report.plugins ?? []) {
+    for (const capability of plugin.capabilities ?? []) {
+      if (Object.hasOwn(visiblePermissionCounts, capability.grantState)) {
+        visiblePermissionCounts[capability.grantState] += 1;
+      }
+    }
+  }
+  for (const [state, count] of Object.entries(visiblePermissionCounts)) {
+    if (permissionCounts && permissionCounts[state] < count) errors.push("inconsistent-permission-counts");
+  }
   return errors;
 }
 
@@ -287,6 +313,30 @@ test("CONTRACT REFERENCE / SIMULATED: Windows paths, GitHub tokens and JWT-like 
     report.plugins[0].displayName = value;
     assert.deepEqual(await host.preview({ report, destinationId: DESTINATION }), { status: "rejected", code: "REPORT_REJECTED" });
   }
+});
+
+test("CONTRACT REFERENCE / SIMULATED: inconsistent visible plugin and permission aggregates are rejected before provider invocation", async () => {
+  const providerCalls = [];
+  const host = fakeHostPublisher({ provider: successProvider(providerCalls) });
+  const invalidPluginCounts = clone(BASE_REPORT);
+  invalidPluginCounts.plugins[0].state = "failed";
+  const pluginResult = await host.publish({
+    report: invalidPluginCounts,
+    destinationId: DESTINATION,
+    idempotencyKey: digest(invalidPluginCounts),
+    approval: approvalFor(invalidPluginCounts)
+  });
+  const invalidPermissionCounts = clone(BASE_REPORT);
+  invalidPermissionCounts.plugins[0].capabilities[0].grantState = "revoked";
+  const permissionResult = await host.publish({
+    report: invalidPermissionCounts,
+    destinationId: DESTINATION,
+    idempotencyKey: digest(invalidPermissionCounts),
+    approval: approvalFor(invalidPermissionCounts)
+  });
+  assert.deepEqual(pluginResult, { status: "failed", code: "REPORT_REJECTED" });
+  assert.deepEqual(permissionResult, { status: "failed", code: "REPORT_REJECTED" });
+  assert.equal(providerCalls.length, 0);
 });
 
 test("CONTRACT REFERENCE / SIMULATED: oversized reports are rejected before provider invocation", async () => {
