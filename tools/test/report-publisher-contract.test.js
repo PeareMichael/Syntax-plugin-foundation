@@ -57,6 +57,7 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
   const calls = [];
   const completed = new Map();
   const inFlight = new Map();
+  const boundOperations = new Map();
   const usedReceipts = new Map();
   const destinations = new Map([[DESTINATION, "Configured SYNTAX report destination"]]);
 
@@ -91,20 +92,31 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
         return { status: "failed", code: "CONSENT_EXPIRED" };
       }
       if (!/^[a-f0-9]{64}$/.test(idempotencyKey || "")) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
+      const operationBinding = boundOperations.get(idempotencyKey);
+      if (operationBinding && (operationBinding.reportDigest !== reportDigest || operationBinding.destinationId !== destinationId)) {
+        return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
+      }
+      if (typeof approval.receiptId !== "string" || !approval.receiptId.trim() || approval.receiptId.length > 256) {
+        return { status: "failed", code: "CONSENT_EXPIRED" };
+      }
+      const receiptBinding = usedReceipts.get(approval.receiptId);
+      if (receiptBinding && (receiptBinding.idempotencyKey !== idempotencyKey ||
+          receiptBinding.reportDigest !== reportDigest || receiptBinding.destinationId !== destinationId)) {
+        return { status: "failed", code: "CONSENT_EXPIRED" };
+      }
+      // Keep the operation binding after provider failure so a key can only ever
+      // identify one report/destination. Retries of that exact operation remain valid.
+      boundOperations.set(idempotencyKey, { reportDigest, destinationId });
+      usedReceipts.set(approval.receiptId, { idempotencyKey, reportDigest, destinationId });
       const prior = completed.get(idempotencyKey);
       if (prior) {
-        if (prior.reportDigest !== reportDigest || prior.destinationId !== destinationId) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
         return { status: "already_published", publicationId: prior.publicationId, publishedAt: prior.publishedAt };
       }
       const pending = inFlight.get(idempotencyKey);
       if (pending) {
-        if (pending.reportDigest !== reportDigest || pending.destinationId !== destinationId) return { status: "failed", code: "IDEMPOTENCY_CONFLICT" };
         const result = await pending.promise;
         return result.status === "published" ? { status: "already_published", publicationId: result.publicationId, publishedAt: result.publishedAt } : result;
       }
-      const receiptBinding = usedReceipts.get(approval.receiptId);
-      if (receiptBinding && receiptBinding !== idempotencyKey) return { status: "failed", code: "CONSENT_EXPIRED" };
-      usedReceipts.set(approval.receiptId, idempotencyKey);
       const request = { operation: "create_or_update_report", report: clone(report), destinationId, idempotencyKey };
       calls.push(request);
       const promise = (async () => {
@@ -375,6 +387,42 @@ test("CONTRACT REFERENCE / SIMULATED: failed publication can retry the same boun
   assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
   assert.equal(retry.status, "published");
   assert.equal(attempts, 2);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: an idempotency key stays bound after provider failure", async () => {
+  let attempts = 0;
+  const host = fakeHostPublisher({ provider: { async publish() { attempts += 1; throw new Error(SECRET); } } });
+  const idempotencyKey = digest(BASE_REPORT);
+  const first = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey, approval: approvalFor()
+  });
+  const changed = clone(BASE_REPORT);
+  changed.overallStatus = "degraded";
+  const conflict = await host.publish({
+    report: changed, destinationId: DESTINATION, idempotencyKey, approval: approvalFor(changed)
+  });
+  assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
+  assert.deepEqual(conflict, { status: "failed", code: "IDEMPOTENCY_CONFLICT" });
+  assert.equal(attempts, 1);
+});
+
+test("CONTRACT REFERENCE / SIMULATED: an approval receipt remains bound to report and destination after provider failure", async () => {
+  let attempts = 0;
+  const host = fakeHostPublisher({ provider: { async publish() { attempts += 1; throw new Error(SECRET); } } });
+  const approval = approvalFor();
+  const first = await host.publish({
+    report: BASE_REPORT, destinationId: DESTINATION, idempotencyKey: digest(BASE_REPORT), approval
+  });
+  const changed = clone(BASE_REPORT);
+  changed.overallStatus = "degraded";
+  const otherKey = createHash("sha256").update("different report and destination operation").digest("hex");
+  const replay = await host.publish({
+    report: changed, destinationId: DESTINATION, idempotencyKey: otherKey,
+    approval: approvalFor(changed, DESTINATION, { receiptId: approval.receiptId })
+  });
+  assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
+  assert.deepEqual(replay, { status: "failed", code: "CONSENT_EXPIRED" });
+  assert.equal(attempts, 1);
 });
 
 test("CONTRACT REFERENCE / SIMULATED: non-HTTP URIs, UNC paths and named network endpoints are rejected before publication", async () => {
