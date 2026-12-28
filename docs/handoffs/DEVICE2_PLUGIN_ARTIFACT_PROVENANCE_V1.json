@@ -1,20 +1,21 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-28T00:50:16.430Z",
+  "generatedAt": "2026-12-28T01:22:34.893Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "994895516b41ad41f515d50e8a98f5ae5cc39bbb",
+  "sourceAndTestCommit": "52e9c9e27738492019c20918807de096bb0ce168",
   "workflow": {
-    "runNumber": 338,
-    "runId": 52197590509,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509",
+    "runNumber": 350,
+    "runId": 52201500704,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704",
     "conclusion": "success",
     "tests": {
-      "passed": 166,
+      "passed": 169,
       "failed": 0,
       "skipped": 0
-    }
+    },
+    "latestEvidenceNote": "CI #350 also verifies report aggregate consistency and publisher operation/receipt binding across provider failures; no real provider or credentials were used."
   },
   "contract": {
     "id": "syntax.plugin-host",
@@ -80,7 +81,10 @@
       "invalid-ipv6-endpoint.json": "979bc7510f596434908d13d6d3beda2a18fde8c8",
       "invalid-single-char-uri.json": "c4dd71c9630f7e9fa53ef1cf3187bb0a10cfb94b",
       "invalid-file-uri.json": "91a2d1eec5d212d439c0a1f5053369ae2270d84d",
-      "invalid-opaque-uri.json": "325715d06945f4c147c798d333baae92a24efe23"
+      "invalid-opaque-uri.json": "325715d06945f4c147c798d333baae92a24efe23",
+      "invalid-plugin-state-counts.json": "babcbf82fff97cab4b984071e15a2d34a2d2d8b7",
+      "invalid-permission-counts.json": "985cfa7575eca71f52aebafbcef9019ca8d0065a",
+      "invalid-not-requested-permission-counts.json": "bdcd45118b1b37b5166937b2a453d6ee98e670a5"
     },
     "privacyCoverage": [
       "URLs and non-HTTP URI schemes",
@@ -94,7 +98,23 @@
       "opaque URI schemes without slash delimiters, including javascript: and data:",
       "opaque javascript: and data: URI schemes"
     ],
-    "validatorBlob": "b260f28221bdc7d669577918d0e5d1969eb52ece"
+    "validatorBlob": "ff48f943360c9761088022c33c9c54c4e98efb09",
+    "aggregateConsistency": {
+      "visibleInventoryMayBeTruncated": true,
+      "aggregateCountsMayExceedVisibleRecords": true,
+      "aggregateCountsMustNotUndercountVisibleRecords": true,
+      "pluginStateMapping": {
+        "enabled": "enabled",
+        "installed-disabled": "disabled",
+        "failed": "failed"
+      },
+      "permissionStateMapping": {
+        "granted": "granted",
+        "denied": "denied",
+        "revoked": "revoked",
+        "not-requested": "notRequested"
+      }
+    }
   },
   "packageProfileQualification": {
     "candidate": "syntax.plugin-host@0.2.0-draft",
@@ -161,11 +181,15 @@
       "opaque javascript URI scheme",
       "opaque data URI scheme",
       "opaque javascript URI scheme",
-      "opaque data URI scheme"
+      "opaque data URI scheme",
+      "idempotency-key reuse with a different report/destination after provider failure",
+      "approval-receipt replay across report/destination after provider failure"
     ],
     "realProviderCalled": false,
     "credentialsUsed": false,
-    "testBlob": "6f20c185b020a405f9ea7ab23ecf43a507e69fde"
+    "testBlob": "8d1fb24069f324c68cdc78dedd7766a33745cf73",
+    "operationBindingAcrossProviderFailures": true,
+    "receiptBindsReportDigestAndDestination": true
   },
   "previousWorkflow": {
     "runNumber": 329,
