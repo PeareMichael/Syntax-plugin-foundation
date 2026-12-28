@@ -75,10 +75,11 @@
   },
   "blockers": [
     "Device 1 consumer acknowledgement of H-0003/H-0004/H-0005 and explicit owner acceptance are pending.",
+    "Device 1 live PR #27 head 13510f5343a0b4947dfcd2e1f3163f64126e5e84 still exposes Host API 1.0.0 and has no diagnostics.report.present method/capability in its current contract, catalogue, broker or handler registry.",
     "Device 1 has not supplied an accepted final package profile or production contract pin.",
     "packageName/host package identity mapping remains unresolved.",
     "Accepted Diagnostics host API, broker enforcement/revocation semantics and real host test route are not supplied.",
-    "Device 1 host implementation and paired host/adapter tests are not available."
+    "Device 1 host report provider/repository/native UI and paired host/adapter tests are not available."
   ],
   "nextGates": [
     "Device 1 acknowledges the consumer review and H-0004 producer handoff.",
@@ -93,5 +94,36 @@
     "inferHostAcceptanceFromPluginTests": false,
     "signingInstallationApkPublicationDeploymentOrRelease": false
   },
-  "latestFollowUpAudit": "docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md"
+  "latestFollowUpAudit": "docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md",
+  "device1CurrentReadback": {
+    "repository": "PeareMichael/Syntax",
+    "pullRequest27": {
+      "branch": "device-1/personal-pms-browser-updater-followup-2026-12-27",
+      "head": "13510f5343a0b4947dfcd2e1f3163f64126e5e84",
+      "state": "OPEN",
+      "draft": true,
+      "merged": false
+    },
+    "pullRequest20": {
+      "branch": "device-1/plugin-contract-reconciliation-2026-12-26",
+      "head": "7edd3331473f76f55c4aa02b848b81b4951a19e8",
+      "state": "OPEN",
+      "draft": true,
+      "merged": false
+    },
+    "hostContract": "syntax.plugin-host@0.1.0-draft",
+    "hostApi": "1.0.0",
+    "capabilityCatalogue": "1.0.0-draft",
+    "diagnosticsMethodPresent": false,
+    "diagnosticsCapabilityPresent": false,
+    "exactFileBlobs": {
+      "contracts/plugin-capabilities.json": "801743cb9babc85a8eec833cae999f2653a77db6",
+      "docs/contracts/PLUGIN_HOST_CONTRACT.md": "e4442b50ce3bb82914d82b1185fcd47a2fc88952",
+      "docs/contracts/PLUGIN_CAPABILITY_CATALOGUE.md": "3975c395f16e9177cc5d0bf4e0c3b440ead0eccb",
+      "app/src/main/java/com/pearemichael/syntax/plugin/PluginHostOperationBroker.java": "1dc07379cc8ca0465339f50451c4bc3df1743594",
+      "app/src/main/java/com/pearemichael/syntax/plugin/PluginHostOperationRegistry.java": "335b7e620ec945670b19570c57b624f277be7ff4",
+      "app/src/main/java/com/pearemichael/syntax/plugin/PluginCapabilityCatalog.java": "f1286cc85887952fe332deea1056429775719736"
+    },
+    "audit": "docs/audits/DEVICE1_HOST_CONTRACT_REAUDIT_2026-12-28.md"
+  }
 }
