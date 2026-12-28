@@ -72,3 +72,15 @@ Regression tests cover mutation after enqueue, oversized messages, hostile Proxy
 - Package digest unchanged: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
 
 The failed intermediate runs are intentionally recorded rather than hidden. CI #335 supersedes them for the current exact source/test head. This is still SDK/plugin-side local evidence only; it does not prove Android host lifecycle, publisher trust, installation or device acceptance.
+
+## Latest recheck — 28 December 2026, 00:14 UTC
+
+- Live Device 1 PR metadata: PR #27 remains open/draft/unmerged at head 1e3e5adffa6072162772dd98fc839c2554fc492c; PR #20 remains open/draft/unmerged at head 7edd3331473f76f55c4aa02b848b81b4951a19e8.
+- Exact PR #27 branch read-back still reports contracts/host-contract.json descriptor 0.1.0-draft, hostApi.version=1.0.0; capability catalogue 1.0.0-draft; neither catalogue nor PluginHostHandlerRegistry contains diagnostics.report.present@1.
+- The PR #27 description has a stale head reference (381df6c7...); live PR metadata is authoritative and resolves to 1e3e5ad.... The stale referenced commit is documentation-only and not the current PR head.
+- Latest PR #27 discussion still records the actual device inventory/sandbox probe and device-executed lifecycle acceptance as unchecked/blocked. The signed validation APK CI run proves build/signature checks only, not install/run/revoke/remove execution.
+- No explicit owner acceptance of the API 1.1.0 contract or package profile was found. No accepted Diagnostics broker/provider/native report UI was found.
+- Device 2 source/test exact head: 6d7e2d6fa4e38102c44038a261e0b815b92b2fac; CI #335 / run 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped. SDK inbound messages are now bounded and snapshotted (64 KiB, 2,048 nodes, depth 20, 256 members/items per container) before queueing/processing; hostile structures fail closed and mutation-after-enqueue is prevented. Detailed audit: docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md.
+- Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; placeholder signature, trust not evaluated, host test blocked, hostInstallable=false.
+
+**Disposition:** matched Gate B remains NOT READY; SM-02 remains HOLD. No integration, API downgrade, capability substitution or package-profile relaxation.
