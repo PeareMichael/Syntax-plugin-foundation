@@ -336,7 +336,7 @@ function snapshotInboundMessage(message) {
       if (keys.length > 256 || keys.some(key => typeof key !== "string")) {
         throw new RangeError("Inbound object member limit exceeded.");
       }
-      const output = Object.create(null);
+      const output = {};
       addBytes(2);
       for (const key of keys) {
         const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -345,7 +345,9 @@ function snapshotInboundMessage(message) {
         }
         if (key.length > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound key limit exceeded.");
         addBytes(utf8ByteLength(key) + 3);
-        output[key] = clone(descriptor.value, depth + 1);
+        Object.defineProperty(output, key, {
+          value: clone(descriptor.value, depth + 1), enumerable: true, writable: true, configurable: true
+        });
       }
       addBytes(1);
       return output;
