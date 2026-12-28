@@ -353,9 +353,9 @@ function snapshotInboundMessage(message) {
       ancestors.delete(value);
     }
   };
-  const snapshot = clone(message, 0);
-  if (!isRecord(snapshot)) throw new TypeError("Inbound message envelope must be an object.");
-  return snapshot;
+  // Preserve malformed JSON primitives as bounded snapshots so protocol validation
+  // can report invalid envelopes in order instead of treating them as clone failures.
+  return clone(message, 0);
 }
 
 function validResponseEnvelope(message) {
