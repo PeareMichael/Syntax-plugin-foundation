@@ -398,3 +398,14 @@ The five-cycle ledger is complete; compatibility matrix, readiness checklist, ha
 Latest exact source/test head 6d7e2d6fa4e38102c44038a261e0b815b92b2fac; CI #335 / 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped. The SDK now snapshots host messages before queueing or processing them and enforces a 64 KiB message budget, 2,048 structural nodes, depth 20 and 256 members/items per container. Accessor/proxy inspection failures and resource-limit violations fail closed; post-enqueue host mutation cannot change a queued message. Existing re-entrant queue bound of 64 remains.
 
 This remains local SDK/CI proof only. Device 1 contract/API, Diagnostics provider/native UI, trusted host admission and physical-device lifecycle evidence remain unresolved. No integration or contract weakening is authorized. Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; test placeholder signature, trust not evaluated and hostInstallable=false.
+
+
+## SDK lifecycle listener resource hardening — CI #338 — 28 December 2026
+
+- Source/test head: `994895516b41ad41f515d50e8a98f5ae5cc39bbb` (source blob `4ad8a5906b9b4e3466a13287aca031b848435fec`; test blob `a6419be8ee1bbc61263c15bc92b8cb35d8e42ce6`).
+- Added a per-client ceiling of 64 distinct lifecycle listeners. Re-registering the same callback does not consume another slot; attempting a 65th distinct callback throws a fixed `RESOURCE_LIMIT` error; unsubscribing frees a slot. The TypeScript API declaration documents the bound.
+- Closed a listener-retention gap on normal session termination: all registered callbacks receive the terminal `lifecycle.stop` event, then the SDK clears the listener set. A regression confirms unsubscribe returns false after stop because the listener has already been released.
+- CI #337 / run [52197448421](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197448421): **SUCCESS — 165 passed, 0 failed, 0 skipped**; bounded listener registration and slot reuse passed.
+- CI #338 / run [52197590509](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509): **SUCCESS — 166 passed, 0 failed, 0 skipped**; terminal-stop listener cleanup plus all Goal 1 contract/schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package, template and reproducible package checks passed.
+- Universal Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
+- This is bounded SDK-local evidence only. It does not change Host API 1.1.0, grant host capability, or prove Device 1 runtime/physical-device acceptance.

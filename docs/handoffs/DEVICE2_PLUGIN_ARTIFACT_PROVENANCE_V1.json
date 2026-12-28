@@ -1,17 +1,17 @@
 {
   "manifestVersion": 1,
   "status": "LOCAL_TEST_ARTIFACT_PROVENANCE_ONLY",
-  "generatedAt": "2026-12-28T00:15:49Z",
+  "generatedAt": "2026-12-28T00:50:16.430Z",
   "repository": "PeareMichael/Syntax-plugin-foundation",
   "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-  "sourceAndTestCommit": "59eb7e139423a59e6227df21a5bf116bbe206313",
+  "sourceAndTestCommit": "994895516b41ad41f515d50e8a98f5ae5cc39bbb",
   "workflow": {
-    "runNumber": 336,
-    "runId": 52193478068,
-    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52193478068",
+    "runNumber": 338,
+    "runId": 52197590509,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509",
     "conclusion": "success",
     "tests": {
-      "passed": 164,
+      "passed": 166,
       "failed": 0,
       "skipped": 0
     }
@@ -63,7 +63,9 @@
     "CI #329 adds a regression for re-entrant queue overflow occurring synchronously inside transport.subscribe(), verifying that the unsubscribe function is invoked immediately after subscribe returns. This remains local SDK/CI evidence, not Android host/device acceptance.",
     "Latest inbound snapshot hardening was validated at exact head by CI #335 (163/163). Intermediate CI #330–#334 failures were retained in provenance and resolved before #335; they are not counted as passing evidence.",
     "CI #335 / exact source-test head 6d7e2d6fa4e38102c44038a261e0b815b92b2fac adds strict bounded snapshots for inbound host messages: 64 KiB total, 2,048 nodes, depth 20, 256 members/items per container; accessor/proxy inspection failures fail closed and queued messages are detached from subsequent host mutation. CI #335 passed 163 tests. This remains SDK-local evidence, not Device 1 Android host or device acceptance.",
-    "CI #336 adds a prototype-pollution regression for an own __proto__ property in an inbound result. The SDK's safe property definition preserves it as data, method schema validation rejects the extra field, and no prototype is mutated. Exact-head suite: 164 passed, 0 failed, 0 skipped."
+    "CI #336 adds a prototype-pollution regression for an own __proto__ property in an inbound result. The SDK's safe property definition preserves it as data, method schema validation rejects the extra field, and no prototype is mutated. Exact-head suite: 164 passed, 0 failed, 0 skipped.",
+    "CI #337 and #338 add a per-client maximum of 64 distinct lifecycle listeners; duplicate callback registration consumes no additional slot, exceeding the limit returns RESOURCE_LIMIT, and unsubscribe releases a slot.",
+    "CI #338 verifies that lifecycle.stop is delivered to the registered listeners and then the SDK releases the listener set. This is local SDK resource-lifecycle evidence only; it is not Android host or physical-device acceptance."
   ],
   "reportContractQualification": {
     "schemaBlob": "88673b2d2ea34ca598b5c73837d7874bb7d58350",
@@ -259,6 +261,30 @@
     "conclusion": "success",
     "tests": {
       "passed": 163,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "sdkLifecycleListenerHardening": {
+    "sourceCommit": "994895516b41ad41f515d50e8a98f5ae5cc39bbb",
+    "testCommit": "994895516b41ad41f515d50e8a98f5ae5cc39bbb",
+    "sourceBlob": "4ad8a5906b9b4e3466a13287aca031b848435fec",
+    "testBlob": "a6419be8ee1bbc61263c15bc92b8cb35d8e42ce6",
+    "typesBlob": "982bf44aca94c71d7a554e9ac5ad49f426baefde",
+    "maximumDistinctListeners": 64,
+    "duplicateCallbackConsumesSlot": false,
+    "excessRegistration": "RESOURCE_LIMIT",
+    "unsubscribeReleasesSlot": true,
+    "terminalStopDeliveredBeforeListenerRelease": true,
+    "listenersReleasedAfterTerminalStop": true
+  },
+  "priorWorkflow337": {
+    "runNumber": 337,
+    "runId": 52197448421,
+    "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197448421",
+    "conclusion": "success",
+    "tests": {
+      "passed": 165,
       "failed": 0,
       "skipped": 0
     }

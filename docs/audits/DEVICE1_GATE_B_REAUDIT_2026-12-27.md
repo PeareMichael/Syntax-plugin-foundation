@@ -78,3 +78,12 @@
 - Exact Device 2 source/test head: `59eb7e139423a59e6227df21a5bf116bbe206313`.
 - Exact-head CI #336 / run `52193478068`: **SUCCESS — 164 passed, 0 failed, 0 skipped**. This supersedes CI #335's 163-test checkpoint; the full Goal 1 suite and all package/contract checks passed.
 - Device 1 contract and host handler findings above remain unchanged. Matched Gate B is still NOT READY; no integration or contract weakening.
+
+
+## Fresh Device 1 contract/runtime compatibility recheck — 28 December 2026
+
+- Live Device 1 PR #27 remains OPEN / DRAFT / UNMERGED at head `7f8829b195a70118e632b445119d135b4aa9c6b8`; PR #20 remains OPEN / DRAFT / UNMERGED at `7edd3331473f76f55c4aa02b848b81b4951a19e8`.
+- Exact PR #27 branch read-back: `contracts/host-contract.json` blob `7bd84c02b187a9d630e8c868b68c4be8d67f4e85`, descriptor `0.1.0-draft`, Host API `1.0.0`; capability catalogue blob `801743cb9babc85a8eec833cae999f2653a77db6`, version `1.0.0-draft`; handler registry blob `f15ae731b177e6d3af0a7b030f00e2239689cd73`. Neither catalogue nor handler registry contains `diagnostics.report.present@1`.
+- PR #27 description still carries an older head reference (`381df6c7...`); live PR metadata above is authoritative. Its remaining checklist still requires actual device inventory/sandbox probe, device-executed hostile-input/lifecycle/revocation acceptance and real install/run/diagnose/stop/remove evidence. Instrumentation-source compilation and signed validation build are not device execution.
+- PR #20 remains a draft contract proposal. No explicit owner acceptance of API 1.1.0 or the Device 2 package profile was found.
+- **Matched Gate B remains NOT READY; SM-02 remains HOLD.** No API downgrade, capability substitution, speculative adapter, package-profile relaxation or integration.
