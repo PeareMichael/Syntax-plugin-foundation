@@ -433,3 +433,12 @@ The structured Device 2 matched-readiness audit is now recorded at `docs/audits/
 - Latest producer addendum: [H-0005](SM01_DEVICE2_PLUGIN_READY_HANDOFF_H0005_2026-12-28.md).
 - Latest audit: [publisher binding and diagnostics aggregate hardening](../audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md).
 - Matched readiness remains **NOT READY**; Device 1 consumer acknowledgement/owner decision, accepted API/package profile and host test route remain outstanding. PR #4 remains draft/open/unmerged; SM-02 remains HOLD.
+
+
+## Fresh Device 1 host re-audit pointer — 28 December 2026
+
+- Live Device 1 PR #27 head re-read: `13510f5343a0b4947dfcd2e1f3163f64126e5e84`; PR remains open/draft/unmerged. PR #20 remains open/draft/unmerged at `7edd3331473f76f55c4aa02b848b81b4951a19e8`.
+- Current host contract/capability catalogue remain `0.1.0-draft` / API `1.0.0`; no Diagnostics method or capability exists in the contract, catalogue, broker or handler registry.
+- Read-only audit: [DEVICE1_HOST_CONTRACT_REAUDIT_2026-12-28.md](../audits/DEVICE1_HOST_CONTRACT_REAUDIT_2026-12-28.md).
+- Updated matched readiness JSON records the exact Device 1 file blobs and remains **NOT_READY**.
+- H-0005 is the current Device 2 producer addendum. Owner/Device 1 acknowledgement and accepted contract/package profile plus real host test route remain outstanding. No speculative integration; SM-02 remains HOLD.
