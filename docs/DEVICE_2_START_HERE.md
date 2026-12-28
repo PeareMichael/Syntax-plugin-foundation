@@ -493,3 +493,13 @@ At implementation head `116978af8577b0129f247fb04e1233375f2bcdfa`, exact-SHA pus
 - The 0.2.0-draft snapshot remains immutable; \`ownerAccepted=false\`, \`productionPinned=false\`, and \`hostProfileAccepted=false\`. H-0003/H-0004 acknowledgement, explicit owner acceptance, accepted host APIs and executable host test route remain outstanding. D2-10 matched readiness remains **NOT READY**.
 - Intermediate CI #306–#309 failures were test-fixture/assertion construction issues during the new negative-case work; the corrected exact head is CI #310 above. These failed runs are retained in GitHub Actions history and are not counted as passing evidence.
 
+
+## Latest Device 2 continuation — CI #350 / 28 December 2026
+
+- Exact source/test head: `52e9c9e27738492019c20918807de096bb0ce168`.
+- Exact-head CI #350 [52201500704](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704): **SUCCESS — 169 passed, 0 failed, 0 skipped**.
+- Added report aggregate consistency checks: plugin-state and permission totals cannot undercount visible detailed records; `not-requested` maps to `notRequested`. Three schema-valid negative fixtures pass rejection checks.
+- Hardened the simulated publisher's idempotency and approval binding across failed provider attempts; same-operation retry is still allowed, conflicting report/destination reuse is rejected.
+- Audit: `docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md`.
+- Package digests remain unchanged. Diagnostics is still placeholder-signed, trust not evaluated, host test blocked and not installable.
+- Matched Gate B NOT READY; SM-02 HOLD. PR #4 remains draft/open/unmerged. No host integration, signing, install, merge, publication or release.
