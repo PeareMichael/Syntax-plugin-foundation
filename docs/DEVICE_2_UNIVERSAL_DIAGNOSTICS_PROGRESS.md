@@ -445,3 +445,12 @@ The original five-cycle evidence has been reconciled in `docs/DEVICE_2_FIVE_CYCL
 - Security audit: `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
 - Provenance record now pins source/test head, CI #328 and Diagnostics package digest `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
 - Device 2 local/plugin-side Gate B preparation is complete. Host-side matched acceptance remains blocked by Device 1's API 1.0.0 contract and missing Diagnostics host method/provider; physical-device lifecycle and revocation acceptance is not evidenced. No integration until contract acceptance and host evidence.
+
+## Latest SDK security continuation — CI #335 — 28 December 2026
+
+- Exact source/test head: 6d7e2d6fa4e38102c44038a261e0b815b92b2fac.
+- CI #335 / run 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped; full Goal 1 verification passed.
+- New SDK inbound-message hardening: strict bounded snapshots before queueing/processing (64 KiB, 2,048 nodes, depth 20, 256 members/items per container); accessor and hostile Proxy structural failures fail closed; queued data is isolated from host mutation. Existing 64-message re-entrant queue bound and subscription-time overflow cleanup remain.
+- New regression coverage proves mutation-after-enqueue isolation, oversized-message termination, hostile accessor/proxy containment, and retains all prior queue lifecycle cases.
+- Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; signature placeholder, publisher trust not evaluated, host test blocked and hostInstallable=false.
+- Device 1 still exposes API 1.0.0 and lacks diagnostics.report.present@1; no owner-accepted API 1.1.0 migration or physical-device lifecycle evidence found. Matched Gate B remains NOT READY; SM-02 HOLD.
