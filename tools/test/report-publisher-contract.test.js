@@ -336,8 +336,18 @@ test("CONTRACT REFERENCE / SIMULATED: inconsistent visible plugin and permission
     idempotencyKey: digest(invalidPermissionCounts),
     approval: approvalFor(invalidPermissionCounts)
   });
+  const invalidNotRequestedCounts = clone(BASE_REPORT);
+  invalidNotRequestedCounts.plugins[0].capabilities[0].grantState = "not-requested";
+  invalidNotRequestedCounts.sections.permissions.notRequested = 0;
+  const notRequestedResult = await host.publish({
+    report: invalidNotRequestedCounts,
+    destinationId: DESTINATION,
+    idempotencyKey: digest(invalidNotRequestedCounts),
+    approval: approvalFor(invalidNotRequestedCounts)
+  });
   assert.deepEqual(pluginResult, { status: "failed", code: "REPORT_REJECTED" });
   assert.deepEqual(permissionResult, { status: "failed", code: "REPORT_REJECTED" });
+  assert.deepEqual(notRequestedResult, { status: "failed", code: "REPORT_REJECTED" });
   assert.equal(providerCalls.length, 0);
 });
 
