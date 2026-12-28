@@ -409,3 +409,14 @@ This remains local SDK/CI proof only. Device 1 contract/API, Diagnostics provide
 - CI #338 / run [52197590509](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509): **SUCCESS — 166 passed, 0 failed, 0 skipped**; terminal-stop listener cleanup plus all Goal 1 contract/schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package, template and reproducible package checks passed.
 - Universal Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
 - This is bounded SDK-local evidence only. It does not change Host API 1.1.0, grant host capability, or prove Device 1 runtime/physical-device acceptance.
+
+
+## D2-07 / D2-08 aggregate and publisher binding follow-up — CI #350
+
+Exact source/test head `52e9c9e27738492019c20918807de096bb0ce168`; exact-head CI [52201500704](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704) succeeded with **169 passed, 0 failed, 0 skipped**.
+
+The report semantic validator now rejects plugin-state and permission aggregates that undercount visible detailed records (including the `not-requested` → `notRequested` mapping), with three new schema-valid negative fixtures. The simulated publisher reference model now keeps idempotency key/report digest/destination bindings across provider failures and binds consent receipts to the complete operation tuple. Same-operation retry remains supported.
+
+Audit: `docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md`.
+
+This remains Device 2 local/reference evidence. No production publisher, host report provider/storage/UI, host trust/admission, signing or installation is claimed. Diagnostics remains placeholder-signed, untrusted, host-blocked and not host-installable. Matched Gate B remains NOT READY; SM-02 HOLD.
