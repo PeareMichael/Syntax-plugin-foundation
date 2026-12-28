@@ -39,3 +39,14 @@ The test creates an active client with a pending host request, then causes a lif
 ## Scope and acceptance boundary
 
 This is Device 2 SDK/plugin-side hardening and local CI proof. It does not prove Device 1 host lifecycle enforcement, real Android transport behaviour, actual plugin install/run/stop/remove, publisher trust, or cross-device compatibility. Device 1 PR #27 still exposes Host API 1.0.0 and does not implement `diagnostics.report.present@1`; Device 2 remains pinned to API 1.1.0. Device 2 Gate B is prepared locally but not accepted for matched host integration. SM-02 remains HOLD. PR #4 remains open, draft and unmerged.
+
+
+## Follow-up regression — synchronous subscription-time overflow (28 December 2026)
+
+A second edge case was identified in the teardown path: overflow can occur before `transport.subscribe()` has returned its unsubscribe function. Added a regression in `packages/sdk/test/sdk.test.js` that causes re-entry from the protocol-violation callback during subscription, floods 80 nested callbacks, and verifies the returned unsubscribe function is called exactly once after subscription returns.
+
+- Source/test commit: `70c4064a2ad36a1df673a92a314aa363391e504a`.
+- Exact-head CI #329 / run `52193021102`: **SUCCESS — 160 passed, 0 failed, 0 skipped**.
+- All workflow steps succeeded: Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, complete Goal 1 npm suite and package smoke/reproduction.
+- Diagnostics package digest unchanged: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+- The test-only change does not alter the contract, package, host integration, trust state or installability. Signature remains placeholder; publisher trust remains not evaluated; host test remains blocked.
