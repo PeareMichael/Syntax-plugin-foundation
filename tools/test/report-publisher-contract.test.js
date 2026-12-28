@@ -62,11 +62,13 @@ function reportErrors(report) {
 
   const permissionCounts = report.sections?.permissions;
   const visiblePermissionCounts = { granted: 0, denied: 0, revoked: 0, notRequested: 0 };
+  const permissionStateMap = {
+    granted: "granted", denied: "denied", revoked: "revoked", "not-requested": "notRequested"
+  };
   for (const plugin of report.plugins ?? []) {
     for (const capability of plugin.capabilities ?? []) {
-      if (Object.hasOwn(visiblePermissionCounts, capability.grantState)) {
-        visiblePermissionCounts[capability.grantState] += 1;
-      }
+      const aggregateState = permissionStateMap[capability.grantState];
+      if (aggregateState) visiblePermissionCounts[aggregateState] += 1;
     }
   }
   for (const [state, count] of Object.entries(visiblePermissionCounts)) {
