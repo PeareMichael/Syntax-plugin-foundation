@@ -524,7 +524,7 @@ test("hostile host response objects are contained and pending requests are rejec
   h.start();
   const pending = h.client.presentPanel({ title: "A", body: "B" });
   const result = new Proxy({ panelId: "panel-1", presentation: "accepted" }, {
-    get() { throw new Error(secret); }
+    ownKeys() { throw new Error(secret); }
   });
   assert.doesNotThrow(() => h.emit({
     protocol: SYNTAX_PROTOCOL_VERSION, type: "response", id: h.sent[0].id,
@@ -532,12 +532,12 @@ test("hostile host response objects are contained and pending requests are rejec
   }));
   await assert.rejects(pending, error => {
     assert.equal(error.code, "INVALID_MESSAGE");
-    assert.equal(error.message, "The host message could not be processed.");
+    assert.equal(error.message, "The inbound host message could not be safely inspected.");
     assert.equal(error.stack.includes(secret), false);
     return true;
   });
   assert.equal(h.client.outstandingRequestCount, 0);
-  assert.deepEqual(violations, ["malformed-host-message"]);
+  assert.deepEqual(violations, ["invalid-inbound-message"]);
 });
 
 test("malformed response envelopes reject matching requests", async () => {
