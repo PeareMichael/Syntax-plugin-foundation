@@ -1,0 +1,556 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PeareMichael/Syntax-plugin-foundation/blob/device-2/universal-plugin-foundation-2026-12-26/docs/contracts/diagnostics-report-v1.schema.json",
+  "title": "SYNTAX Host-Generated Diagnostics Report v1",
+  "description": "Host-owned, privacy-filtered report. Never returned to plugin code; the plugin receives only an opaque report ID and acknowledgement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "generatedAt",
+    "detailLevel",
+    "overallStatus",
+    "sections",
+    "plugins",
+    "recentErrors",
+    "redaction"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "type": "string",
+      "minLength": 13,
+      "maxLength": 72,
+      "pattern": "^report-[A-Za-z0-9_-]{6,64}$"
+    },
+    "generatedAt": {
+      "$ref": "#/$defs/utcDateTime"
+    },
+    "detailLevel": {
+      "enum": [
+        "overview",
+        "detailed"
+      ]
+    },
+    "overallStatus": {
+      "enum": [
+        "ok",
+        "degraded",
+        "unavailable",
+        "unknown"
+      ]
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "browser",
+        "compatibility",
+        "updates",
+        "pluginRuntime",
+        "permissions",
+        "errors"
+      ],
+      "properties": {
+        "browser": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "appVersion",
+            "engineFamily",
+            "engineVersion",
+            "engineStatus"
+          ],
+          "properties": {
+            "appVersion": {
+              "$ref": "#/$defs/nullableVersion"
+            },
+            "engineFamily": {
+              "enum": [
+                "webview",
+                "geckoview",
+                "unknown"
+              ]
+            },
+            "engineVersion": {
+              "$ref": "#/$defs/nullableVersion"
+            },
+            "engineStatus": {
+              "enum": [
+                "available",
+                "degraded",
+                "unavailable",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "androidApiLevel",
+            "hostApiVersion",
+            "status"
+          ],
+          "properties": {
+            "androidApiLevel": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 21,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "hostApiVersion": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/semver"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "compatible",
+                "limited",
+                "unsupported",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "updates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currentVersion",
+            "state",
+            "lastCheckedAt",
+            "verificationState",
+            "availableVersion"
+          ],
+          "properties": {
+            "currentVersion": {
+              "$ref": "#/$defs/nullableVersion"
+            },
+            "state": {
+              "enum": [
+                "current",
+                "available",
+                "check_failed",
+                "not_checked",
+                "unavailable"
+              ]
+            },
+            "lastCheckedAt": {
+              "$ref": "#/$defs/nullableUtcDateTime"
+            },
+            "verificationState": {
+              "enum": [
+                "verified",
+                "failed",
+                "not_applicable",
+                "unknown"
+              ]
+            },
+            "availableVersion": {
+              "$ref": "#/$defs/nullableVersion"
+            }
+          }
+        },
+        "pluginRuntime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "supportState",
+            "healthState",
+            "counts"
+          ],
+          "properties": {
+            "supportState": {
+              "enum": [
+                "supported",
+                "limited",
+                "unsupported",
+                "unavailable",
+                "unknown"
+              ]
+            },
+            "healthState": {
+              "enum": [
+                "ok",
+                "degraded",
+                "unavailable",
+                "unknown"
+              ]
+            },
+            "counts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "installed",
+                "enabled",
+                "disabled",
+                "failed"
+              ],
+              "properties": {
+                "installed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 256
+                },
+                "enabled": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 256
+                },
+                "disabled": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 256
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 256
+                }
+              }
+            }
+          }
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "granted",
+            "denied",
+            "revoked",
+            "notRequested"
+          ],
+          "properties": {
+            "granted": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "denied": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "revoked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "notRequested": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            }
+          }
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recentCount",
+            "severityCounts"
+          ],
+          "properties": {
+            "recentCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "severityCounts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "info",
+                "warning",
+                "error"
+              ],
+              "properties": {
+                "info": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "warning": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "error": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pluginId",
+          "displayName",
+          "version",
+          "state",
+          "compatibilityState",
+          "publisherTrust",
+          "capabilities",
+          "lastLifecycleOutcome"
+        ],
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 253,
+            "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*){2,}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "version": {
+            "$ref": "#/$defs/semver"
+          },
+          "state": {
+            "enum": [
+              "installed-disabled",
+              "enabled",
+              "starting",
+              "active",
+              "failed",
+              "update-pending",
+              "recovery-required"
+            ]
+          },
+          "compatibilityState": {
+            "enum": [
+              "compatible",
+              "limited",
+              "unsupported",
+              "unknown"
+            ]
+          },
+          "publisherTrust": {
+            "enum": [
+              "trusted",
+              "unknown",
+              "revoked",
+              "invalid",
+              "unavailable"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "version",
+                "grantState"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "ui.panel.present",
+                    "storage.private",
+                    "health.summary.read",
+                    "diagnostics.report.present"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "grantState": {
+                  "enum": [
+                    "granted",
+                    "denied",
+                    "revoked",
+                    "not-requested"
+                  ]
+                }
+              }
+            }
+          },
+          "lastLifecycleOutcome": {
+            "enum": [
+              "started",
+              "stopped",
+              "failed",
+              "unknown",
+              "not-applicable"
+            ]
+          }
+        }
+      }
+    },
+    "recentErrors": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subsystem",
+          "code",
+          "severity",
+          "occurrenceCount",
+          "lastOccurredAt"
+        ],
+        "properties": {
+          "subsystem": {
+            "enum": [
+              "browser",
+              "updates",
+              "plugin_runtime",
+              "plugin_storage",
+              "permissions",
+              "network"
+            ]
+          },
+          "code": {
+            "enum": [
+              "HOST_STARTUP_FAILED",
+              "PLUGIN_START_FAILED",
+              "PLUGIN_REQUEST_TIMEOUT",
+              "PLUGIN_PERMISSION_DENIED",
+              "UPDATE_CHECK_FAILED",
+              "UPDATE_VERIFICATION_FAILED",
+              "BROWSER_RENDERER_RECOVERED",
+              "STORAGE_QUOTA_EXCEEDED",
+              "RUNTIME_RESOURCE_LIMIT",
+              "UNKNOWN"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "occurrenceCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "lastOccurredAt": {
+            "$ref": "#/$defs/utcDateTime"
+          }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyVersion",
+        "applied",
+        "rawLogsIncluded",
+        "rawExceptionTextIncluded",
+        "personalDataIncluded"
+      ],
+      "properties": {
+        "policyVersion": {
+          "const": 1
+        },
+        "applied": {
+          "const": true
+        },
+        "rawLogsIncluded": {
+          "const": false
+        },
+        "rawExceptionTextIncluded": {
+          "const": false
+        },
+        "personalDataIncluded": {
+          "const": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "detailLevel": {
+            "const": "overview"
+          }
+        },
+        "required": [
+          "detailLevel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "plugins": {
+            "maxItems": 0,
+            "type": "array"
+          },
+          "recentErrors": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "maxLength": 64
+    },
+    "nullableVersion": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/semver"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "utcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "nullableUtcDateTime": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/utcDateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

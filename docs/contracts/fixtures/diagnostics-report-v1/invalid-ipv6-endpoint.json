@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "reportId": "report-000002",
+  "generatedAt": "2026-12-26T23:35:00Z",
+  "detailLevel": "detailed",
+  "overallStatus": "degraded",
+  "sections": {
+    "browser": {
+      "appVersion": "2.4.1",
+      "engineFamily": "webview",
+      "engineVersion": null,
+      "engineStatus": "available"
+    },
+    "compatibility": {
+      "androidApiLevel": 35,
+      "hostApiVersion": "1.1.0",
+      "status": "compatible"
+    },
+    "updates": {
+      "currentVersion": "2.4.1",
+      "state": "current",
+      "lastCheckedAt": "2026-12-26T22:00:00Z",
+      "verificationState": "verified",
+      "availableVersion": null
+    },
+    "pluginRuntime": {
+      "supportState": "supported",
+      "healthState": "ok",
+      "counts": {
+        "installed": 2,
+        "enabled": 1,
+        "disabled": 1,
+        "failed": 0
+      }
+    },
+    "permissions": {
+      "granted": 2,
+      "denied": 1,
+      "revoked": 0,
+      "notRequested": 3
+    },
+    "errors": {
+      "recentCount": 1,
+      "severityCounts": {
+        "info": 0,
+        "warning": 1,
+        "error": 0
+      }
+    }
+  },
+  "plugins": [
+    {
+      "pluginId": "org.example.syntax.foundation-demo",
+      "displayName": "Diagnostics endpoint [2001:db8::1]:443",
+      "version": "0.1.0",
+      "state": "enabled",
+      "compatibilityState": "compatible",
+      "publisherTrust": "unknown",
+      "capabilities": [
+        {
+          "id": "ui.panel.present",
+          "version": 1,
+          "grantState": "granted"
+        },
+        {
+          "id": "storage.private",
+          "version": 1,
+          "grantState": "denied"
+        }
+      ],
+      "lastLifecycleOutcome": "started"
+    }
+  ],
+  "recentErrors": [
+    {
+      "subsystem": "plugin_runtime",
+      "code": "PLUGIN_REQUEST_TIMEOUT",
+      "severity": "warning",
+      "occurrenceCount": 2,
+      "lastOccurredAt": "2026-12-26T23:20:00Z"
+    }
+  ],
+  "redaction": {
+    "policyVersion": 1,
+    "applied": true,
+    "rawLogsIncluded": false,
+    "rawExceptionTextIncluded": false,
+    "personalDataIncluded": false
+  }
+}

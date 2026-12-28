@@ -138,6 +138,51 @@ def canonical_payload_path(name: str) -> bool:
     return True
 
 
+def read_project_payload(project: Path, relative: str) -> bytes:
+    """Read a payload through no-follow directory descriptors to prevent path swaps."""
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY") or os.open not in os.supports_dir_fd:
+        fail("this platform does not support race-resistant payload path opening")
+    parts = PurePosixPath(relative).parts
+    if not parts or parts[0] != "plugin" or len(parts) < 2:
+        fail("unsafe payload path: " + relative)
+
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
+    descriptors = []
+    try:
+        current = os.open(project, directory_flags)
+        descriptors.append(current)
+        for part in parts[:-1]:
+            current = os.open(part, directory_flags, dir_fd=current)
+            descriptors.append(current)
+        payload_fd = os.open(parts[-1], file_flags, dir_fd=current)
+        descriptors.append(payload_fd)
+        if not stat.S_ISREG(os.fstat(payload_fd).st_mode):
+            fail("payload is not a regular file: " + relative)
+
+        chunks = []
+        total = 0
+        while True:
+            chunk = os.read(payload_fd, min(65536, MAX_FILE + 1 - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+            if total > MAX_FILE:
+                fail("payload file exceeds 5 MiB: " + relative)
+        return b"".join(chunks)
+    except PackageError:
+        raise
+    except OSError:
+        fail("payload path could not be opened safely: " + relative)
+    finally:
+        for descriptor in reversed(descriptors):
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+
+
 def zip_info(name: str) -> zipfile.ZipInfo:
     info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
     info.compress_type = zipfile.ZIP_STORED
@@ -157,6 +202,8 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
     output = output.resolve()
     if not project.is_dir():
         fail("project directory does not exist")
+    if output.is_relative_to(project):
+        fail("refusing to write a package inside the plugin project")
     if output.exists():
         fail("refusing to overwrite an existing package file")
 
@@ -168,11 +215,8 @@ def build_package(project: Path, output: Path, test_only_placeholder_signature: 
         relative = item["path"]
         if not canonical_payload_path(relative):
             fail("unsafe payload path: " + relative)
-        source = (project / Path(*PurePosixPath(relative).parts)).resolve()
-        if not source.is_relative_to(project) or not source.is_file() or source.is_symlink():
-            fail("missing or unsafe payload file: " + relative)
-        data = source.read_bytes()
-        if len(data) > MAX_FILE or len(data) != item["size"]:
+        data = read_project_payload(project, relative)
+        if len(data) != item["size"]:
             fail("payload size mismatch or per-file limit exceeded: " + relative)
         if hashlib.sha256(data).hexdigest() != item["sha256"]:
             fail("payload SHA-256 mismatch: " + relative)
@@ -300,6 +344,42 @@ def has_zip64_extra(extra: bytes) -> bool:
     return False
 
 
+def validate_local_header(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:
+    """Require local ZIP metadata to agree with the central directory."""
+    if archive.fp is None:
+        fail("ZIP archive file handle is unavailable")
+    archive.fp.seek(info.header_offset)
+    raw = archive.fp.read(30)
+    if len(raw) != 30:
+        fail("truncated ZIP local file header")
+    fields = struct.unpack("<4s2B4HL2L2H", raw)
+    (signature, _version, _reserved, flags, compression, _time, _date,
+     crc, compressed_size, file_size, name_length, extra_length) = fields
+    if signature != b"PK\x03\x04":
+        fail("invalid ZIP local file header signature")
+    if flags != info.flag_bits or compression != info.compress_type:
+        fail("ZIP local and central flags or compression method differ")
+    local_name = archive.fp.read(name_length)
+    local_extra = archive.fp.read(extra_length)
+    if len(local_name) != name_length or len(local_extra) != extra_length:
+        fail("truncated ZIP local filename or extra field")
+    try:
+        decoded_name = local_name.decode("utf-8" if flags & 0x800 else "cp437")
+    except UnicodeDecodeError:
+        fail("invalid ZIP local filename encoding")
+    if decoded_name != info.orig_filename:
+        fail("ZIP local and central filenames differ")
+    if has_zip64_extra(local_extra):
+        fail("ZIP64 local extra fields are not permitted")
+    if (crc, compressed_size, file_size) != (info.CRC, info.compress_size, info.file_size):
+        fail("ZIP local and central size or CRC metadata differ")
+    data_offset = info.header_offset + 30 + name_length + extra_length
+    data_end = data_offset + info.compress_size
+    if data_end > archive.start_dir:
+        fail("ZIP entry data overlaps the central directory")
+    return (info.header_offset, data_end)
+
+
 def inspect_package(package: Path) -> dict:
     package = package.resolve()
     if not package.is_file():
@@ -326,6 +406,7 @@ def inspect_package(package: Path) -> dict:
         if any(info.is_dir() for info in infos):
             fail("explicit ZIP directory entries are not permitted")
 
+        local_ranges = []
         for info in infos:
             if has_zip64_extra(info.extra):
                 fail("ZIP64 extra fields are not permitted")
@@ -342,12 +423,18 @@ def inspect_package(package: Path) -> dict:
                 fail("unsupported ZIP general-purpose flags")
             if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 fail("unsupported ZIP compression method")
+            local_ranges.append(validate_local_header(archive, info))
             if info.file_size > MAX_FILE and name.startswith("plugin/"):
                 fail("payload file exceeds 5 MiB")
             if info.file_size and info.file_size / max(1, info.compress_size) > MAX_RATIO:
                 fail("payload expansion ratio exceeds 100:1")
             mode = info.external_attr >> 16
             kind = stat.S_IFMT(mode)
+            # DOS directory attributes are independent of the Unix mode bits.
+            # A crafted entry can otherwise look like a regular file by name
+            # while carrying the directory flag in the low attribute byte.
+            if info.external_attr & 0x10:
+                fail("ZIP directory attributes are not permitted")
             if kind not in (0, stat.S_IFREG):
                 fail("ZIP special-file entries are not permitted")
             if name.startswith("plugin/") and not canonical_payload_path(name):
@@ -356,6 +443,17 @@ def inspect_package(package: Path) -> dict:
                 fail("undeclared root or metadata entry: " + name)
             if name.startswith("plugin/") and name.lower().endswith(".zip"):
                 fail("nested ZIP payloads are not permitted")
+
+        ordered_ranges = sorted(local_ranges)
+        if ordered_ranges and ordered_ranges[0][0] != 0:
+            fail("ZIP prepended data is not permitted")
+        for previous, current in zip(ordered_ranges, ordered_ranges[1:]):
+            if current[0] < previous[1]:
+                fail("ZIP local entries overlap")
+            if current[0] != previous[1]:
+                fail("unreferenced bytes between ZIP local entries")
+        if ordered_ranges and ordered_ranges[-1][1] != archive.start_dir:
+            fail("unreferenced bytes before ZIP central directory")
 
         if not ROOT_FILES.issubset(set(names)):
             fail("required manifest or publisher metadata file is missing")

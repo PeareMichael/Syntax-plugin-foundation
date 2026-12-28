@@ -11,13 +11,17 @@ on:
       - "schemas/**"
       - "docs/contracts/**"
       - "tools/validate_contracts.py"
+      - "tools/validate_diagnostics_report.py"
       - "tools/validate_contracts-ajv.mjs"
       - "tools/generate_hostile_zip_corpus.py"
       - "tools/validate_generated_packages.py"
       - "tools/zip-parser-probe/**"
       - ".github/workflows/contract-conformance.yml"
       - "packages/sdk/**"
+      - "plugins/**"
       - "templates/**"
+      - "tools/smoke-minimal-host-test.mjs"
+      - "tools/smoke-universal-diagnostics.mjs"
       - "tools/syntax-plugin.mjs"
       - "tools/validate_manifest.py"
       - "tools/package_plugin.py"
@@ -53,6 +57,8 @@ jobs:
         run: python tools/validate_contracts.py .
         env:
           JCS_OUTPUT: ${{ runner.temp }}/syntax-jcs-python.bin
+      - name: Validate Diagnostics report v1 schema and privacy fixtures
+        run: python tools/validate_diagnostics_report.py
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

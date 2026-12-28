@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, unlink, symlink, rm, access } from
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -102,6 +103,18 @@ test("symlink payload entries are rejected", async t => {
   assert.match(result.stderr, /E_PAYLOAD_SYMLINK/);
 });
 
+test("special filesystem entries in the payload tree are rejected", async t => {
+  const { project, temp } = await fixture(t);
+  const fifo = path.join(project, "plugin/untracked.pipe");
+  const created = spawnSync(process.env.PYTHON ?? "python3", [
+    "-c", "import os,sys; os.mkfifo(sys.argv[1])", fifo
+  ], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(created.status, 0, created.stderr || created.stdout);
+  const result = validate(project);
+  assert.notEqual(result.status, 0);
+  assert.ok(result.stderr.includes("E_PAYLOAD_SPECIAL_FILE: plugin/untracked.pipe"), result.stderr);
+});
+
 test("create refuses to overwrite an existing project directory", async t => {
   const temp = await mkdtemp(path.join(os.tmpdir(), "syntax-create-existing-"));
   try {
@@ -186,7 +199,7 @@ test("CLI rejects unknown template names before creating output", async () => {
     const project = path.join(temp, "unknown");
     const result = spawnSync(process.execPath, [CLI, "create", "--template", "canonical-self-test", "--out", project], { cwd: ROOT, encoding: "utf8" });
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Template must be minimal or foundation-demo/);
+    assert.match(result.stderr, /Template must be universal, minimal.*foundation-demo/);
     await assert.rejects(access(project));
   } finally {
     await rm(temp, { recursive: true, force: true });
@@ -208,5 +221,79 @@ test("starter creation removes partial output after an injected post-create fail
     await assert.rejects(access(project));
   } finally {
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test("restored named manifest-negative coverage replaces the nine omitted indexed cases", async t => {
+  const cases = [
+    ["manifest.invalid-runtime-pair", async (project, manifest) => {
+      manifest.runtime.version = "2";
+      await writeManifest(project, manifest);
+      return /E_MANIFEST_SCHEMA/;
+    }],
+    ["manifest.invalid-path-trailing-slash", async (project, manifest) => {
+      manifest.files[0].path = "plugin/main.js/";
+      manifest.entry = "plugin/main.js/";
+      await writeManifest(project, manifest);
+      return /path contains empty or dot segment/;
+    }],
+    ["manifest.invalid-path-trailing-dot", async (project, manifest) => {
+      manifest.files[0].path = "plugin/main.js.";
+      manifest.entry = "plugin/main.js.";
+      await writeManifest(project, manifest);
+      return /trailing dot/;
+    }],
+    ["manifest.invalid-path-reserved-device-name", async (project, manifest) => {
+      manifest.files[0].path = "plugin/CON.txt";
+      manifest.entry = "plugin/CON.txt";
+      await writeManifest(project, manifest);
+      return /path contains reserved device name/;
+    }],
+    ["manifest.invalid-path-case-collision", async (project, manifest) => {
+      const data = Buffer.from("export const collision = true;\\n", "utf8");
+      await writeFile(path.join(project, "plugin/MAIN.js"), data);
+      manifest.files.push({
+        path: "plugin/MAIN.js",
+        size: data.length,
+        sha256: createHash("sha256").update(data).digest("hex")
+      });
+      manifest.files.sort((a, b) => Buffer.compare(Buffer.from(a.path, "ascii"), Buffer.from(b.path, "ascii")));
+      await writeManifest(project, manifest);
+      return /inventory path collision/;
+    }],
+    ["manifest.invalid-host-api-incompatible", async (project, manifest) => {
+      manifest.hostApi.minimum = "2.0.0";
+      manifest.hostApi.maximumExclusive = "3.0.0";
+      await writeManifest(project, manifest);
+      return /host API version is outside declared range/;
+    }],
+    ["manifest.invalid-host-api-maximum-exclusive", async (project, manifest) => {
+      manifest.hostApi.minimum = "1.0.0";
+      manifest.hostApi.maximumExclusive = "1.1.0";
+      await writeManifest(project, manifest);
+      return /host API version is outside declared range/;
+    }],
+    ["manifest.invalid-unknown-capability", async (project, manifest) => {
+      manifest.requestedCapabilities.push({ id: "unknown.capability", version: 1, reason: "negative fixture coverage" });
+      await writeManifest(project, manifest);
+      return /unknown capability ID/;
+    }],
+    ["manifest.invalid-unsupported-capability-version", async (project, manifest) => {
+      manifest.requestedCapabilities[0].version += 1;
+      await writeManifest(project, manifest);
+      return /unsupported capability version:/;
+    }]
+  ];
+
+  for (const [caseName, mutate] of cases) {
+    await t.test(caseName, async t => {
+      const { project } = await fixture(t);
+      const manifest = await readManifest(project);
+      const expected = await mutate(project, manifest);
+      const result = validate(project);
+      assert.notEqual(result.status, 0, caseName + " unexpectedly passed");
+      assert.match(result.stderr, expected, result.stderr || result.stdout);
+    });
   }
 });

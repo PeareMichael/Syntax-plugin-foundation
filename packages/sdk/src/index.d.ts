@@ -37,12 +37,57 @@ export interface PluginResponse {
   error?: { code: ProtocolErrorCode; message: string };
 }
 
-export interface PluginLifecycleEvent {
-  protocol: "syntax.plugin/1";
-  type: "event";
-  event: string;
-  params: Record<string, unknown>;
-}
+type LifecycleEventBase = {
+  readonly protocol: "syntax.plugin/1";
+  readonly type: "event";
+};
+
+export type PluginLifecycleEvent =
+  | (LifecycleEventBase & {
+      readonly event: "lifecycle.start";
+      readonly params: Readonly<{
+        hostApiVersion: string;
+        pluginVersion: string;
+        grantedCapabilities: readonly Readonly<{
+          id: CapabilityId;
+          version: number;
+        }>[];
+        sessionContext: string;
+      }>;
+    })
+  | (LifecycleEventBase & {
+      readonly event: "lifecycle.stop";
+      readonly params: Readonly<{
+        reason:
+          | "user_disabled"
+          | "permission_revoked"
+          | "host_shutdown"
+          | "update"
+          | "uninstall"
+          | "runtime_failure"
+          | "resource_limit";
+      }>;
+    })
+  | (LifecycleEventBase & {
+      readonly event: "lifecycle.permission_changed";
+      readonly params: Readonly<{
+        capabilityId: CapabilityId;
+        version: number;
+        granted: boolean;
+      }>;
+    })
+  | (LifecycleEventBase & {
+      readonly event: "lifecycle.host_state_changed";
+      readonly params: Readonly<{
+        state: "ready" | "degraded" | "offline" | "recovering";
+      }>;
+    })
+  | (LifecycleEventBase & {
+      readonly event: "lifecycle.update_pending";
+      readonly params: Readonly<{
+        targetVersion: string;
+      }>;
+    });
 
 export interface SafeDiagnostic {
   code: ProtocolErrorCode;
@@ -84,6 +129,7 @@ export interface SyntaxPluginClient {
   putStorage(key: string, value: JsonValue): Promise<{ stored: true }>;
   deleteStorage(key: string): Promise<{ deleted: boolean }>;
   presentDiagnosticsReport(detailLevel?: "overview" | "detailed"): Promise<DiagnosticsReportResult>;
+  /** Registers a lifecycle callback; at most 64 distinct listeners may be retained per client. Exceeding the limit throws SyntaxPluginError with code RESOURCE_LIMIT. */
   onLifecycle(listener: (event: PluginLifecycleEvent) => void): () => void;
   dispose(): void;
   readonly isActive: boolean;

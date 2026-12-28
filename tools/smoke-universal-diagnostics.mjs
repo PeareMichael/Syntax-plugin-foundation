@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -8,8 +8,13 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "tools/syntax-plugin.mjs");
-const PROJECT = path.join(ROOT, "plugins/universal-diagnostics");
+const DIAGNOSTICS_SOURCE = path.join(ROOT, "plugins/universal-diagnostics/plugin/main.js");
 const BLOCKER = "Device 1 production host runtime, package trust/admission, consent UI and controlled host test-install route are not accepted.";
+const CAPABILITIES = JSON.stringify([{
+  id: "diagnostics.report.present",
+  version: 1,
+  reason: "Request the host to present its own privacy-filtered diagnostics report."
+}]);
 
 function run(args) {
   const result = spawnSync(process.execPath, [CLI, ...args], {
@@ -26,9 +31,21 @@ function run(args) {
 }
 
 async function buildOnce(directory, label) {
+  const project = path.join(directory, "project");
   const archive = path.join(directory, "syntax-universal-diagnostics.zip");
-  run(["validate", PROJECT]);
-  run(["package", PROJECT, "--out", archive, "--test-only-placeholder-signature"]);
+  run([
+    "create", "--template", "universal",
+    "--id", "org.example.syntax.universal-diagnostics",
+    "--name", "SYNTAX Universal Diagnostics",
+    "--description", "User-initiated host-presented diagnostics request; local development candidate only.",
+    "--publisher-id", "org.example.syntax.development",
+    "--publisher-name", "SYNTAX Development Placeholder",
+    "--entry-source", DIAGNOSTICS_SOURCE,
+    "--capabilities-json", CAPABILITIES,
+    "--out", project
+  ]);
+  run(["validate", project]);
+  run(["package", project, "--out", archive, "--test-only-placeholder-signature"]);
   run(["inspect", archive]);
   run(["report", archive, "--host-test-status", "blocked", "--blocker", BLOCKER]);
   const bytes = await readFile(archive);
@@ -45,7 +62,6 @@ async function main() {
   try {
     const firstDir = path.join(temporary, "first");
     const secondDir = path.join(temporary, "second");
-    const { mkdir } = await import("node:fs/promises");
     await mkdir(firstDir);
     await mkdir(secondDir);
     const first = await buildOnce(firstDir, "first");
@@ -53,7 +69,8 @@ async function main() {
     if (!first.bytes.equals(second.bytes)) {
       throw new Error("Universal Diagnostics package is not byte-for-byte reproducible.");
     }
-    console.log("PASS Universal Diagnostics validate → package → inspect → blocked compatibility report");
+    console.log("PASS Universal Plugin Foundation create → validate → package → inspect → blocked compatibility report");
+    console.log("PASS Universal Diagnostics generated from the shared universal template and existing plugin source");
     console.log("PASS deterministic package reproduction across separate output directories");
     console.log("DIAGNOSTICS_PLUGIN_ID=org.example.syntax.universal-diagnostics");
     console.log("DIAGNOSTICS_PLUGIN_VERSION=0.1.0");

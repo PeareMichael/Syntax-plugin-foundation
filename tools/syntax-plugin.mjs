@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
@@ -20,12 +20,15 @@ Commands:
   node tools/syntax-plugin.mjs report <zip-file> --host-test-status blocked --blocker <reason>
 
 Create options:
-  --template <minimal|foundation-demo>  default: minimal
-  --id <reverse-domain-plugin-id>       default: template-specific
-  --name <display-name>                 default: Sample Plugin
-  --publisher-id <reverse-domain-id>    default: org.example.publisher
-  --publisher-name <display-name>       default: Example Publisher
-  --out <directory>                     default: ./my-syntax-plugin
+  --template <universal|minimal|foundation-demo>  default: universal (minimal is a legacy alias)
+  --id <reverse-domain-plugin-id>                  default: template-specific
+  --name <display-name>                            default: Sample Plugin
+  --description <description>                      default: template-specific
+  --publisher-id <reverse-domain-id>               default: org.example.publisher
+  --publisher-name <display-name>                  default: Example Publisher
+  --entry-source <file>                             optional plugin/main.js source override
+  --capabilities-json <json-array>                  optional pinned-catalogue declarations
+  --out <directory>                                 default: ./my-syntax-plugin
 
 Validation and inspection are local only. Package creation requires an explicit test-only placeholder signature; no signing or trust is performed.`);
 }
@@ -46,28 +49,69 @@ function parseOptions(args, allowed) {
   return (key, fallback) => values.has(key) ? values.get(key) : fallback;
 }
 
+async function resolveCapabilities(raw, defaults) {
+  if (raw === undefined) return defaults;
+  let requested;
+  try {
+    requested = JSON.parse(raw);
+  } catch {
+    throw new Error("--capabilities-json must contain a valid JSON array.");
+  }
+  if (!Array.isArray(requested) || requested.length > 16) {
+    throw new Error("--capabilities-json must be an array with no more than 16 declarations.");
+  }
+
+  const catalogue = JSON.parse(await readFile(path.join(ROOT, "contracts/plugin-capabilities.json"), "utf8"));
+  const known = new Map(catalogue.capabilities.map(item => [item.id + "@" + item.version, item]));
+  const seen = new Set();
+  return requested.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item) ||
+        Object.keys(item).sort().join(",") !== "id,reason,version" ||
+        typeof item.id !== "string" || !Number.isInteger(item.version) ||
+        typeof item.reason !== "string" || item.reason.trim().length === 0 ||
+        item.reason.length > 160) {
+      throw new Error("Invalid capability declaration at index " + index + ".");
+    }
+    if (seen.has(item.id)) throw new Error("duplicate capability ID: " + item.id);
+    seen.add(item.id);
+    if (!known.has(item.id + "@" + item.version)) {
+      throw new Error("Capability " + item.id + "@" + item.version + " is not present in the pinned capability catalogue.");
+    }
+    return { id: item.id, version: item.version, reason: item.reason };
+  });
+}
+
 async function create(args) {
-  const option = parseOptions(args, new Set(["--template", "--id", "--name", "--publisher-id", "--publisher-name", "--out"]));
-  const template = option("--template", "minimal");
-  if (!["minimal", "foundation-demo"].includes(template)) throw new Error("Template must be minimal or foundation-demo.");
+  const option = parseOptions(args, new Set([
+    "--template", "--id", "--name", "--description", "--publisher-id",
+    "--publisher-name", "--entry-source", "--capabilities-json", "--out"
+  ]));
+  const requestedTemplate = option("--template", "universal");
+  if (!["universal", "minimal", "foundation-demo"].includes(requestedTemplate)) {
+    throw new Error("Template must be universal, minimal (legacy alias) or foundation-demo.");
+  }
+  const template = requestedTemplate === "foundation-demo" ? "foundation-demo" : "minimal";
   const defaults = template === "foundation-demo"
     ? { id: "org.example.syntax.foundation-demo", name: "Foundation Demo", description: "A generic local SDK and lifecycle demonstration." }
     : { id: "org.example.syntax.sample", name: "Sample Plugin", description: "A minimal SYNTAX plugin starter." };
   const id = option("--id", defaults.id);
   const name = option("--name", defaults.name);
+  const description = option("--description", defaults.description);
   const publisherId = option("--publisher-id", "org.example.publisher");
   const publisherName = option("--publisher-name", "Example Publisher");
-  const output = path.resolve(option("--out", "./my-syntax-plugin"));
+  let output = path.resolve(option("--out", "./my-syntax-plugin"));
   const templateRoot = path.join(ROOT, "templates", template);
-  const capabilities = template === "foundation-demo"
-    ? [
-        { id: "ui.panel.present", version: 1, reason: "Present a bounded host-rendered test result panel." },
-        { id: "storage.private", version: 1, reason: "Write, read and delete one ephemeral private test record." },
-        { id: "health.summary.read", version: 1, reason: "Read the coarse host health summary for the local demo." }
-      ]
-    : [
-        { id: "ui.panel.present", version: 1, reason: "Display a bounded host-rendered information panel." }
-      ];
+  const sourcePath = path.resolve(option("--entry-source", path.join(templateRoot, "plugin/main.js")));
+  const capabilities = await resolveCapabilities(option("--capabilities-json", undefined),
+    template === "foundation-demo"
+      ? [
+          { id: "ui.panel.present", version: 1, reason: "Present a bounded host-rendered test result panel." },
+          { id: "storage.private", version: 1, reason: "Write, read and delete one ephemeral private test record." },
+          { id: "health.summary.read", version: 1, reason: "Read the coarse host health summary for the local demo." }
+        ]
+      : [
+          { id: "ui.panel.present", version: 1, reason: "Display a bounded host-rendered information panel." }
+        ]);
 
   if (!ID.test(id) || id.length > 253 || !ID.test(publisherId) || publisherId.length > 253) {
     throw new Error("Plugin and publisher IDs must be reverse-domain identifiers no longer than 253 characters.");
@@ -75,14 +119,43 @@ async function create(args) {
   if (!name.trim() || name.length > 80 || !publisherName.trim() || publisherName.length > 80) {
     throw new Error("Display names must contain 1–80 non-whitespace characters.");
   }
-  if (output === ROOT || output === path.dirname(ROOT)) throw new Error("Refusing to use a repository-level output directory.");
+  if (!description.trim() || description.length > 256) {
+    throw new Error("Description must contain 1–256 non-whitespace characters.");
+  }
+  const resolvedRoot = await realpath(ROOT);
+  const resolvedOutputParent = await realpath(path.dirname(output));
+  const resolvedOutput = path.join(resolvedOutputParent, path.basename(output));
+  const outputWithinRoot = path.relative(resolvedRoot, resolvedOutput);
+  const rootWithinOutput = path.relative(resolvedOutput, resolvedRoot);
+  const isContained = relative => relative === "" ||
+    (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+  if (isContained(outputWithinRoot) || isContained(rootWithinOutput)) {
+    throw new Error("Refusing to write generated projects inside or above the repository.");
+  }
 
+  // Continue using the canonical parent path that was checked above. Using the
+  // caller's original path here would re-resolve a replaceable symlink after
+  // the containment check and could redirect creation into the repository.
+  output = resolvedOutput;
+
+  const source = await readFile(sourcePath);
+  // Deterministic race-window seam used only by the adversarial CLI test.
+  if (process.env.SYNTAX_TEST_OUTPUT_CHECK_MARKER && process.env.SYNTAX_TEST_OUTPUT_CHECK_RELEASE) {
+    await writeFile(process.env.SYNTAX_TEST_OUTPUT_CHECK_MARKER, "checked", { flag: "wx" });
+    while (true) {
+      try {
+        await access(process.env.SYNTAX_TEST_OUTPUT_CHECK_RELEASE);
+        break;
+      } catch {
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    }
+  }
   await mkdir(output, { recursive: false });
   try {
     if (process.env.SYNTAX_TEST_FAIL_AFTER_CREATE === "1") {
       throw new Error("test-only injected failure after starter directory creation");
     }
-    const source = await readFile(path.join(templateRoot, "plugin/main.js"));
     const payloadDir = path.join(output, "plugin");
     await mkdir(payloadDir);
     await writeFile(path.join(payloadDir, "main.js"), source, { flag: "wx" });
@@ -92,7 +165,7 @@ async function create(args) {
       id,
       version: "0.1.0",
       name,
-      description: defaults.description,
+      description,
       publisher: { id: publisherId, displayName: publisherName },
       entry: "plugin/main.js",
       runtime: { name: "syntax-js-sandbox", version: "1" },
@@ -110,7 +183,7 @@ async function create(args) {
     await writeFile(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
     const readme = await readFile(path.join(templateRoot, "README.md"), "utf8");
     await writeFile(path.join(output, "README.md"), readme, { flag: "wx" });
-    console.log("Created local starter (" + template + "): " + output);
+    console.log("Created local starter (" + requestedTemplate + "): " + output);
     console.log("Status: unsigned development source; no package, signature, publisher trust or host installation created.");
   } catch (error) {
     await rm(output, { recursive: true, force: true });

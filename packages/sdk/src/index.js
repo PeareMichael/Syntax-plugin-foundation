@@ -1,5 +1,10 @@
 const PROTOCOL = "syntax.plugin/1";
 const MAX_PENDING = 16;
+const MAX_QUEUED_MESSAGES = 64;
+const MAX_LIFECYCLE_LISTENERS = 64;
+const MAX_INBOUND_MESSAGE_BYTES = 64 * 1024;
+const MAX_INBOUND_MESSAGE_NODES = 2048;
+const MAX_INBOUND_MESSAGE_DEPTH = 20;
 const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 const SEMVER_PATTERN = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const ERROR_CODES = new Set([
@@ -8,9 +13,13 @@ const ERROR_CODES = new Set([
   "RESOURCE_LIMIT", "STORAGE_QUOTA_EXCEEDED", "SCHEMA_MISMATCH",
   "HOST_UNAVAILABLE", "INTERNAL_ERROR"
 ]);
-const CAPABILITIES = new Set([
-  "ui.panel.present", "storage.private", "health.summary.read", "diagnostics.report.present"
+const CAPABILITY_VERSIONS = new Map([
+  ["ui.panel.present", 1],
+  ["storage.private", 1],
+  ["health.summary.read", 1],
+  ["diagnostics.report.present", 1]
 ]);
+const CAPABILITIES = new Set(CAPABILITY_VERSIONS.keys());
 const METHOD_CAPABILITY = Object.freeze({
   "ui.panel.present": "ui.panel.present",
   "storage.get": "storage.private",
@@ -53,10 +62,17 @@ export class SyntaxPluginError extends Error {
 }
 
 export function toSafeDiagnostic(error) {
-  const code = error instanceof SyntaxPluginError && ERROR_CODES.has(error.code)
-    ? error.code
-    : "INTERNAL_ERROR";
-  return Object.freeze({ code, message: SAFE_DIAGNOSTIC_MESSAGES[code] });
+  try {
+    const code = error instanceof SyntaxPluginError && ERROR_CODES.has(error.code)
+      ? error.code
+      : "INTERNAL_ERROR";
+    return Object.freeze({ code, message: SAFE_DIAGNOSTIC_MESSAGES[code] });
+  } catch {
+    return Object.freeze({
+      code: "INTERNAL_ERROR",
+      message: SAFE_DIAGNOSTIC_MESSAGES.INTERNAL_ERROR
+    });
+  }
 }
 
 function isRecord(value) {
@@ -74,11 +90,22 @@ function validSemver(value) {
   return typeof value === "string" && SEMVER_PATTERN.test(value);
 }
 
+function validUtcTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$/.exec(value);
+  if (!match) return false;
+  const [, datePart, hour, minute, second] = match;
+  const calendarDate = new Date(datePart + "T00:00:00.000Z");
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== datePart) return false;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function safeError(error) {
   if (isRecord(error) && exactKeys(error, ["code", "message"]) &&
       typeof error.message === "string" && error.message.length >= 1 && error.message.length <= 240) {
-    if (ERROR_CODES.has(error.code)) return new SyntaxPluginError(error.code, error.message);
-    return new SyntaxPluginError("INTERNAL_ERROR", "The host returned an unrecognised error code.");
+    if (ERROR_CODES.has(error.code)) return new SyntaxPluginError(error.code, SAFE_DIAGNOSTIC_MESSAGES[error.code]);
+    return new SyntaxPluginError("INTERNAL_ERROR", SAFE_DIAGNOSTIC_MESSAGES.INTERNAL_ERROR);
   }
   return new SyntaxPluginError("INVALID_MESSAGE", "The host returned a malformed error response.");
 }
@@ -129,9 +156,8 @@ function validStorageValue(value) {
 
 function validHealthSummary(result) {
   if (!exactKeys(result, ["schemaVersion", "checkedAt", "overallStatus", "subsystems"])) return false;
-  if (result.schemaVersion !== 1 || typeof result.checkedAt !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(result.checkedAt) ||
-      !Number.isFinite(Date.parse(result.checkedAt)) || !HEALTH_STATES.has(result.overallStatus)) return false;
+  if (result.schemaVersion !== 1 || !validUtcTimestamp(result.checkedAt) ||
+      !HEALTH_STATES.has(result.overallStatus)) return false;
   if (!Array.isArray(result.subsystems) || result.subsystems.length < 1 || result.subsystems.length > 5) return false;
   const seen = new Set();
   return result.subsystems.every(item => {
@@ -183,7 +209,7 @@ function validLifecycleEvent(message) {
       const seen = new Set();
       return params.grantedCapabilities.every(item => {
         if (!exactKeys(item, ["id", "version"]) || !CAPABILITIES.has(item.id) ||
-            !Number.isInteger(item.version) || item.version < 1 || seen.has(item.id)) return false;
+            item.version !== CAPABILITY_VERSIONS.get(item.id) || seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
       });
@@ -193,8 +219,8 @@ function validLifecycleEvent(message) {
         ["user_disabled", "permission_revoked", "host_shutdown", "update", "uninstall", "runtime_failure", "resource_limit"].includes(params.reason);
     case "lifecycle.permission_changed":
       return exactKeys(params, ["capabilityId", "version", "granted"]) &&
-        CAPABILITIES.has(params.capabilityId) && Number.isInteger(params.version) &&
-        params.version >= 1 && typeof params.granted === "boolean";
+        CAPABILITIES.has(params.capabilityId) && params.version === CAPABILITY_VERSIONS.get(params.capabilityId) &&
+        typeof params.granted === "boolean";
     case "lifecycle.host_state_changed":
       return exactKeys(params, ["state"]) && ["ready", "degraded", "offline", "recovering"].includes(params.state);
     case "lifecycle.update_pending":
@@ -204,10 +230,135 @@ function validLifecycleEvent(message) {
   }
 }
 
+function snapshotLifecycleEvent(message) {
+  let params;
+  switch (message.event) {
+    case "lifecycle.start":
+      params = {
+        hostApiVersion: message.params.hostApiVersion,
+        pluginVersion: message.params.pluginVersion,
+        grantedCapabilities: Object.freeze(message.params.grantedCapabilities.map(item =>
+          Object.freeze({ id: item.id, version: item.version })
+        )),
+        sessionContext: message.params.sessionContext
+      };
+      break;
+    case "lifecycle.stop":
+      params = { reason: message.params.reason };
+      break;
+    case "lifecycle.permission_changed":
+      params = {
+        capabilityId: message.params.capabilityId,
+        version: message.params.version,
+        granted: message.params.granted
+      };
+      break;
+    case "lifecycle.host_state_changed":
+      params = { state: message.params.state };
+      break;
+    case "lifecycle.update_pending":
+      params = { targetVersion: message.params.targetVersion };
+      break;
+    default:
+      throw new TypeError("Unsupported lifecycle event.");
+  }
+  return Object.freeze({
+    protocol: PROTOCOL,
+    type: "event",
+    event: message.event,
+    params: Object.freeze(params)
+  });
+}
+
 function validateStorageValue(value, depth = 1) {
   if (!validJsonValue(value, depth) || !validStorageValue(value)) {
     throw new SyntaxPluginError("INVALID_PARAMS", "Storage value must be strict JSON within the v1 nesting and member limits.");
   }
+}
+
+function snapshotInboundMessage(message) {
+  let bytes = 0;
+  let nodes = 0;
+  const ancestors = new WeakSet();
+  const addBytes = amount => {
+    bytes += amount;
+    if (bytes > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound message byte limit exceeded.");
+  };
+  const clone = (value, depth) => {
+    nodes += 1;
+    if (nodes > MAX_INBOUND_MESSAGE_NODES || depth > MAX_INBOUND_MESSAGE_DEPTH) {
+      throw new RangeError("Inbound message structure limit exceeded.");
+    }
+    if (value === null) { addBytes(4); return null; }
+    if (typeof value === "string") {
+      if (value.length > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound string limit exceeded.");
+      addBytes(utf8ByteLength(value) + 2);
+      return value;
+    }
+    if (typeof value === "boolean") { addBytes(value ? 4 : 5); return value; }
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) throw new TypeError("Inbound message contains a non-finite number.");
+      addBytes(String(value).length);
+      return value;
+    }
+    if (typeof value !== "object") throw new TypeError("Inbound message is not strict JSON.");
+    if (ancestors.has(value)) throw new TypeError("Inbound message contains a cycle.");
+    ancestors.add(value);
+    try {
+      if (Array.isArray(value)) {
+        if (Object.getPrototypeOf(value) !== Array.prototype) throw new TypeError("Inbound array prototype is invalid.");
+        const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+        const length = lengthDescriptor?.value;
+        if (!Number.isSafeInteger(length) || length < 0 || length > 256) {
+          throw new RangeError("Inbound array length is outside the supported bound.");
+        }
+        const keys = Reflect.ownKeys(value);
+        if (keys.length !== length + 1 || keys.some(key =>
+          key !== "length" && (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= length)
+        )) throw new TypeError("Inbound array has unsupported properties.");
+        const output = [];
+        addBytes(2);
+        for (let index = 0; index < length; index += 1) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+          if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+            throw new TypeError("Inbound array contains a hole or accessor.");
+          }
+          output.push(clone(descriptor.value, depth + 1));
+          addBytes(index + 1 < length ? 1 : 1);
+        }
+        addBytes(1);
+        return output;
+      }
+      const prototype = Object.getPrototypeOf(value);
+      if (prototype !== Object.prototype && prototype !== null) {
+        throw new TypeError("Inbound object prototype is invalid.");
+      }
+      const keys = Reflect.ownKeys(value);
+      if (keys.length > 256 || keys.some(key => typeof key !== "string")) {
+        throw new RangeError("Inbound object member limit exceeded.");
+      }
+      const output = {};
+      addBytes(2);
+      for (const key of keys) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+          throw new TypeError("Inbound object contains an accessor.");
+        }
+        if (key.length > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound key limit exceeded.");
+        addBytes(utf8ByteLength(key) + 3);
+        Object.defineProperty(output, key, {
+          value: clone(descriptor.value, depth + 1), enumerable: true, writable: true, configurable: true
+        });
+      }
+      addBytes(1);
+      return output;
+    } finally {
+      ancestors.delete(value);
+    }
+  };
+  // Preserve malformed JSON primitives as bounded snapshots so protocol validation
+  // can report invalid envelopes in order instead of treating them as clone failures.
+  return clone(message, 0);
 }
 
 function validResponseEnvelope(message) {
@@ -218,7 +369,15 @@ function validResponseEnvelope(message) {
 }
 
 export function createPluginClient(transport, options = {}) {
-  if (!transport || typeof transport.send !== "function" || typeof transport.subscribe !== "function") {
+  let sendTransport;
+  let subscribeTransport;
+  try {
+    sendTransport = transport?.send;
+    subscribeTransport = transport?.subscribe;
+  } catch {
+    throw new TypeError("transport must provide send(message) and subscribe(listener).");
+  }
+  if (typeof sendTransport !== "function" || typeof subscribeTransport !== "function") {
     throw new TypeError("transport must provide send(message) and subscribe(listener).");
   }
 
@@ -247,8 +406,25 @@ export function createPluginClient(transport, options = {}) {
     }
   };
 
-  const receive = message => {
-    if (!isRecord(message) || message.protocol !== PROTOCOL) {
+  const processMessage = message => {
+    let processingId;
+    let processingItem;
+    try {
+    if (!isRecord(message)) {
+      reportViolation("invalid-envelope");
+      return;
+    }
+    if (message.protocol !== PROTOCOL) {
+      const mismatchedItem = message.type === "response" && typeof message.id === "string"
+        ? pending.get(message.id)
+        : undefined;
+      if (mismatchedItem) {
+        pending.delete(message.id);
+        mismatchedItem.reject(new SyntaxPluginError(
+          "INVALID_MESSAGE",
+          "The host response protocol is not supported."
+        ));
+      }
       reportViolation("invalid-envelope");
       return;
     }
@@ -267,6 +443,8 @@ export function createPluginClient(transport, options = {}) {
         reportViolation("unknown-or-late-response");
         return;
       }
+      processingId = message.id;
+      processingItem = item;
       pending.delete(message.id);
       if (message.ok === false) {
         item.reject(safeError(message.error));
@@ -276,6 +454,8 @@ export function createPluginClient(transport, options = {}) {
         item.reject(new SyntaxPluginError("INVALID_MESSAGE", "The host response did not match the requested method."));
         reportViolation("method-result-mismatch");
       }
+      processingId = undefined;
+      processingItem = undefined;
       return;
     }
 
@@ -313,16 +493,125 @@ export function createPluginClient(transport, options = {}) {
       }
     }
 
-    for (const listener of lifecycleListeners) {
-      try { listener(message); } catch { reportViolation("lifecycle-listener-error"); }
+    const lifecycleSnapshot = snapshotLifecycleEvent(message);
+    // Listener registration during delivery takes effect on the next event;
+    // removals still take effect immediately for listeners not yet invoked.
+    for (const listener of [...lifecycleListeners]) {
+      if (!lifecycleListeners.has(listener)) continue;
+      try { listener(lifecycleSnapshot); } catch { reportViolation("lifecycle-listener-error"); }
+    }
+    // Deliver the terminal stop event to the current listeners, then release every
+    // retained callback. A stopped client cannot receive another lifecycle event.
+    if (message.event === "lifecycle.stop") lifecycleListeners.clear();
+    } catch {
+      const safeFailure = new SyntaxPluginError("INVALID_MESSAGE", "The host message could not be processed.");
+      if (processingItem) {
+        pending.delete(processingId);
+        processingItem.reject(safeFailure);
+      }
+      rejectPending(null, safeFailure);
+      reportViolation("malformed-host-message");
     }
   };
 
+  // Serialize re-entrant transport delivery. A listener may synchronously cause
+  // the host adapter to emit another event; queue it until every listener has
+  // observed the current event so callbacks cannot see lifecycle order inverted.
+  const incomingMessages = [];
+  let processingMessages = false;
+  let queueOverflowed = false;
   let unsubscribe;
+  const failClosedOnInboundLimit = (violation, message) => {
+    if (queueOverflowed) return;
+    queueOverflowed = true;
+    incomingMessages.length = 0;
+    active = false;
+    ended = true;
+    grants.clear();
+    rejectPending(null, new SyntaxPluginError("RESOURCE_LIMIT", message));
+    lifecycleListeners.clear();
+    reportViolation(violation);
+    if (typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
+  };
+  const failClosedOnInvalidInbound = () => {
+    if (queueOverflowed) return;
+    queueOverflowed = true;
+    incomingMessages.length = 0;
+    active = false;
+    ended = true;
+    grants.clear();
+    rejectPending(null, new SyntaxPluginError(
+      "INVALID_MESSAGE",
+      "The inbound host message could not be safely inspected."
+    ));
+    lifecycleListeners.clear();
+    reportViolation("invalid-inbound-message");
+    if (typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
+  };
+  const receive = message => {
+    if (queueOverflowed) return;
+    let snapshot;
+    try {
+      snapshot = snapshotInboundMessage(message);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        failClosedOnInboundLimit(
+          "inbound-message-resource-limit",
+          "The inbound host message exceeded the SDK resource limit."
+        );
+      } else {
+        failClosedOnInvalidInbound();
+      }
+      return;
+    }
+    if (processingMessages && incomingMessages.length >= MAX_QUEUED_MESSAGES) {
+      failClosedOnInboundLimit(
+        "inbound-message-queue-overflow",
+        "The inbound host message queue exceeded its limit."
+      );
+      return;
+    }
+    incomingMessages.push(snapshot);
+    if (processingMessages) return;
+    processingMessages = true;
+    try {
+      while (incomingMessages.length > 0) processMessage(incomingMessages.shift());
+    } finally {
+      processingMessages = false;
+    }
+  };
+
   try {
-    unsubscribe = transport.subscribe(receive);
+    unsubscribe = subscribeTransport.call(transport, receive);
+    // A transport may synchronously re-enter receive() during subscription.
+    // If that exhausted the bounded queue before subscribe returned, detach now.
+    if (ended && typeof unsubscribe === "function") {
+      const cleanup = unsubscribe;
+      unsubscribe = undefined;
+      try {
+        cleanup();
+      } catch {
+        reportViolation("transport-unsubscribe-error");
+      }
+    }
   } catch (error) {
-    throw new TypeError("transport subscription failed: " + (error instanceof Error ? error.message : "unknown error"));
+    throw new TypeError("transport subscription failed.");
   }
 
   const request = (method, params) => {
@@ -332,7 +621,12 @@ export function createPluginClient(transport, options = {}) {
     if (!grants.has(capability)) return Promise.reject(new SyntaxPluginError("PERMISSION_DENIED", "The plugin has not been granted the required capability."));
     if (pending.size >= MAX_PENDING) return Promise.reject(new SyntaxPluginError("RESOURCE_LIMIT", "The maximum number of outstanding requests has been reached."));
 
-    const id = requestIdFactory();
+    let id;
+    try {
+      id = requestIdFactory();
+    } catch {
+      return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID could not be generated."));
+    }
     if (typeof id !== "string" || !ID_PATTERN.test(id) || pending.has(id)) {
       return Promise.reject(new SyntaxPluginError("INVALID_MESSAGE", "The request ID is invalid or already outstanding."));
     }
@@ -341,7 +635,7 @@ export function createPluginClient(transport, options = {}) {
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject, method, capability });
       try {
-        Promise.resolve(transport.send(message)).catch(() => {
+        Promise.resolve(sendTransport.call(transport, message)).catch(() => {
           const item = pending.get(id);
           if (item) {
             pending.delete(id);
@@ -356,13 +650,21 @@ export function createPluginClient(transport, options = {}) {
   };
 
   const client = {
-    presentPanel({ title, body, severity = "info" }) {
-      if (typeof title !== "string" || title.length < 1 || title.length > 80 ||
-          typeof body !== "string" || body.length > 8192 ||
-          !["info", "success", "warning", "error"].includes(severity)) {
-        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel title, body or severity is invalid."));
+    presentPanel(input) {
+      try {
+        if (!isRecord(input)) {
+          return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input must be an object."));
+        }
+        const { title, body, severity = "info" } = input;
+        if (typeof title !== "string" || title.length < 1 || title.length > 80 ||
+            typeof body !== "string" || body.length > 8192 ||
+            !["info", "success", "warning", "error"].includes(severity)) {
+          return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel title, body or severity is invalid."));
+        }
+        return request("ui.panel.present", { title, body, severity, actions: [] });
+      } catch {
+        return Promise.reject(new SyntaxPluginError("INVALID_PARAMS", "Panel input is invalid."));
       }
-      return request("ui.panel.present", { title, body, severity, actions: [] });
     },
     getHealthSummary() {
       return request("health.summary.read", {});
@@ -395,6 +697,14 @@ export function createPluginClient(transport, options = {}) {
     },
     onLifecycle(listener) {
       if (typeof listener !== "function") throw new TypeError("listener must be a function");
+      // A stopped or disposed client cannot deliver another lifecycle event. Do not retain
+      // callbacks registered after that boundary.
+      if (disposed || ended) return () => false;
+      // Bound plugin-owned callback retention. Re-registering the same function does not
+      // consume another slot because lifecycleListeners is a Set.
+      if (!lifecycleListeners.has(listener) && lifecycleListeners.size >= MAX_LIFECYCLE_LISTENERS) {
+        throw new SyntaxPluginError("RESOURCE_LIMIT", "The maximum number of lifecycle listeners has been reached.");
+      }
       lifecycleListeners.add(listener);
       return () => lifecycleListeners.delete(listener);
     },
@@ -403,9 +713,18 @@ export function createPluginClient(transport, options = {}) {
       disposed = true;
       active = false;
       ended = true;
+      incomingMessages.length = 0;
       grants.clear();
       rejectPending(null, new SyntaxPluginError("SESSION_CLOSED", "The plugin client has been disposed."));
-      if (typeof unsubscribe === "function") unsubscribe();
+      if (typeof unsubscribe === "function") {
+        const cleanup = unsubscribe;
+        unsubscribe = undefined;
+        try {
+          cleanup();
+        } catch {
+          reportViolation("transport-unsubscribe-error");
+        }
+      }
       lifecycleListeners.clear();
     },
     get isActive() { return active && !disposed && !ended; },

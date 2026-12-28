@@ -135,3 +135,38 @@ There are two distinct gates:
 **SYNTAX host test ready:** only after Device 1 supplies the actual runtime, bridge, package admission/trust path and executable host test route. Until then, the plugin-side candidate is prepared for local testing and future host integration, but it is not installable in SYNTAX.
 
 Do not collapse these two gates into one status.
+
+
+## 8. Superseding Device 1 evidence note — 27 December 2026
+
+Section 2 above records the earlier Device 1 handoff review and remains historically accurate for the branch/commit it reviewed. A fresh re-audit now finds a separate Device 1 runtime candidate at `work/diagnostics-host-runtime-v0.1` (`4bd2414f9b4e90d4ccfb4d9887c8e91ce3c19edf`) with a JavaScriptSandbox/MessagePort broker pinned to Host API 1.0.0. This candidate is not yet shown integrated into the newer PMS permission gate and its inspected method allowlist does not include `diagnostics.report.present`.
+
+Device 1 PR #24 adds lifecycle/permission metadata gating but explicitly leaves runtime-session termination and in-flight broker revocation enforcement unproven. The separate `contract/diagnostics-report-v1` branch defines the matching 0.2.0/API 1.1.0 Diagnostics proposal but remains draft.
+
+Therefore the original work-order boundary remains unchanged: continue independent Device 2 source/tests/docs and compatibility mapping only; no adapter against an unconfirmed bridge, no host integration claim, and no weakening/downgrading of the pinned candidate. See the updated `docs/COMPATIBILITY_MATRIX.md` and `docs/V0_7_HOST_INTEGRATION_READINESS.md` for exact refs and Gate B disposition.
+
+
+## 9. Superseding Device 1 runtime and contract recheck — 27 December 2026
+
+The earlier Device 1 runtime note above is historical and is superseded by the newer PR #27 candidate. Exact branch/head: `device-1/personal-pms-browser-updater-followup-2026-12-27` / `1e3e5adffa6072162772dd98fc839c2554fc492c`. PR #27 remains open/draft/unmerged.
+
+The current branch contains a production-path runtime composition root, AndroidX JavaScriptSandbox adapter, bounded broker/host-handler registry, one-shot explicit Run approval, current trust/grant checks, generation-fenced startup and stop/revoke hooks. Its source/CI work is materially advanced; nevertheless the host contract remains `0.1.0-draft` / API `1.0.0`, and the broker/capability catalogue omit `diagnostics.report.present@1`. Device 2 remains pinned to `0.2.0-draft` / API `1.1.0`. PR #20 remains a draft contract proposal, not owner acceptance. No device/emulator acceptance or actual plugin lifecycle test is evidenced.
+
+Therefore continue independent Device 2 hardening only. No speculative adapter, contract downgrade, capability substitution, package-profile relaxation or joint integration is authorized.
+
+## 10. Latest Device 2 security hardening — CI #324
+
+- Exact source/test head: `d219891493b09ff9068f0d19a05aff126292ba55`.
+- Exact-head CI #324 / run `52189348526`: SUCCESS; 158 passed, 0 failed, 0 skipped; complete Goal 1 checks passed.
+- Hardened hostile property access on the Diagnostics options and injected client boundaries; added Proxy/getter regressions for fixed safe errors and secret non-disclosure.
+- Latest Diagnostics package SHA-256: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; provenance record updated to the exact source/test commit and run.
+- Test package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable.
+
+
+## 11. Final local Gate B preparation and SDK queue hardening — 27 December 2026
+
+- Exact source/test head `5c6ed813f8ec757c171920abe4efe6455d2ea5d6`; exact-head CI #328 / run `52190239832`: SUCCESS, 159 passed, 0 failed, 0 skipped; full Goal 1 checks passed.
+- Bounded SDK inbound re-entrant queue to 64 messages. Overflow is fail-closed: session inactive/ended, pending requests rejected with `RESOURCE_LIMIT`, grants and listeners cleared, transport detached. Regression covers 80-message re-entrant flood and no reactivation.
+- Local Device 2 Gate B preparation is complete. The five original cycles are reconciled; security/compatibility audit, handoff and provenance are current.
+- Host-side acceptance is still blocked: Device 1 PR #27 remains draft on API 1.0.0 and lacks `diagnostics.report.present@1`; no accepted common API/package profile or real-device lifecycle test is evidenced. Do not start joint integration, downgrade API or weaken package rules.
+- PR #4 remains open/draft/unmerged. Test package remains placeholder-signed, publisher trust not evaluated and hostInstallable false.

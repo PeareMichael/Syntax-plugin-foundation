@@ -65,6 +65,23 @@ test("SIMULATED / LOCAL ONLY: default invocation sends one overview request and 
   assert.equal(h.sent.length, 1);
 });
 
+test("SIMULATED / LOCAL ONLY: one diagnostics request is allowed per client launch", async () => {
+  const h = harness();
+  const firstPending = runUniversalDiagnostics(h.client);
+  assert.equal(h.sent.length, 1);
+
+  const duplicate = await runUniversalDiagnostics(h.client);
+  assert.equal(duplicate.status, "unavailable");
+  assert.equal(duplicate.diagnostic.code, "RESOURCE_LIMIT");
+  assert.equal(h.sent.length, 1);
+
+  reply(h, h.sent[0], acceptedResponse("opaque-once-only"));
+  assert.deepEqual(await firstPending, { status: "accepted", reportId: "opaque-once-only" });
+  const later = await runUniversalDiagnostics(h.client, { detailLevel: "detailed" });
+  assert.equal(later.diagnostic.code, "RESOURCE_LIMIT");
+  assert.equal(h.sent.length, 1);
+});
+
 test("SIMULATED / LOCAL ONLY: detailed mode is passed through without requesting other capabilities", async () => {
   const h = harness();
   const pending = runUniversalDiagnostics(h.client, { detailLevel: "detailed" });
@@ -176,4 +193,71 @@ test("SIMULATED / LOCAL ONLY: permission revocation rejects an in-flight report 
   assert.equal(result.diagnostic.code, "PERMISSION_DENIED");
   assert.equal(h.client.outstandingRequestCount, 0);
   assert.equal(h.sent.length, 1);
+});
+
+
+test("SIMULATED / LOCAL ONLY: a fresh SDK client for a later launch gets its own single request allowance", async () => {
+  const firstLaunch = harness();
+  const firstPending = runUniversalDiagnostics(firstLaunch.client);
+  reply(firstLaunch, firstLaunch.sent[0], acceptedResponse("first-launch-report"));
+  assert.deepEqual(await firstPending, {
+    status: "accepted",
+    reportId: "first-launch-report"
+  });
+
+  const laterLaunch = harness();
+  const laterPending = runUniversalDiagnostics(laterLaunch.client);
+  assert.equal(laterLaunch.sent.length, 1);
+  assert.equal(laterLaunch.sent[0].method, "diagnostics.report.present");
+  reply(laterLaunch, laterLaunch.sent[0], acceptedResponse("later-launch-report"));
+  assert.deepEqual(await laterPending, {
+    status: "accepted",
+    reportId: "later-launch-report"
+  });
+
+  assert.equal(firstLaunch.sent.length, 1);
+  assert.equal(laterLaunch.sent.length, 1);
+});
+
+test("SIMULATED / LOCAL ONLY: hostile acknowledgement proxies and getters fail closed without leaking host text", async () => {
+  const secret = "Bearer hostile-diagnostics-acknowledgement-secret";
+  const hostileProxy = new Proxy({}, {
+    ownKeys() { throw new Error(secret); }
+  });
+  const hostileGetter = Object.defineProperties({}, {
+    reportId: { enumerable: true, get() { throw new Error(secret); } },
+    presentation: { enumerable: true, value: "accepted" }
+  });
+
+  for (const response of [hostileProxy, hostileGetter]) {
+    const result = await runUniversalDiagnostics({
+      async presentDiagnosticsReport() { return response; }
+    });
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.diagnostic.code, "INTERNAL_ERROR");
+    assert.equal(result.diagnostic.message, "An internal plugin or host error occurred.");
+    assert.equal(JSON.stringify(result).includes(secret), false);
+  }
+});
+
+
+test("SIMULATED / LOCAL ONLY: hostile client and options getters fail closed without dispatch or secret leakage", async () => {
+  const secret = "Bearer hostile-client-property-secret";
+  const hostileClient = new Proxy({}, {
+    get() { throw new Error(secret); }
+  });
+  const hostileOptions = new Proxy({}, {
+    get() { throw new Error(secret); }
+  });
+
+  for (const [client, options] of [
+    [hostileClient, undefined],
+    [{ async presentDiagnosticsReport() { throw new Error("must not dispatch"); } }, hostileOptions]
+  ]) {
+    const result = await runUniversalDiagnostics(client, options);
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.diagnostic.code, "INTERNAL_ERROR");
+    assert.equal(result.diagnostic.message, "An internal plugin or host error occurred.");
+    assert.equal(JSON.stringify(result).includes(secret), false);
+  }
 });

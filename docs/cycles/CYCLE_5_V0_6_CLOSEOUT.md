@@ -113,3 +113,16 @@ Then, after the applicable explicit approval gates:
 - update the compatibility matrix and Goal 1 completion status.
 
 Until that handoff exists, Device 2 should preserve this V0.6 candidate and remain ready for integration. Do not automatically start a new goal.
+
+
+## 7. Phase 1 compatibility follow-up — 27 December 2026
+
+The original V0.6 / Cycle 5 closeout remains a historical record of the completed five local improvement cycles. The following is a bounded compatibility follow-up under the new SM-01 plan, not a restart or redefinition of V0.6.
+
+- Device 2 independently reviewed Device 1's Phase 1 compatibility matrix and published H-0003 consumer review. Both draft contract pins remain unchanged; owner acceptance is pending.
+- Identified and restored the nine omitted negative manifest vectors in a separate candidate-preparation branch `work/phase1-contract-0.2.0-fixture-restoration-2026-12-27`.
+- Exact candidate branch head `eceaa1c5adb5c99cbbd53667995c4ba8f0776f9d`; fixture-set blob `c2fe0572ae35ede5d72c77a12aaf490f4e5ab0f1`.
+- Exact candidate CI [52045976345](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52045976345): SUCCESS — Python **91 checks**, all nine negative vectors rejected for the intended reason, independent Ajv and fixture-index parity, 44 hostile ZIP vectors, Commons Compress structural probe and deferred package/streaming checks all passed.
+- The immutable candidate snapshot remains unchanged at `1f9d3233befd44851fcf4e8e934891b8f6a022ea`; this is candidate preparation only. No production migration or accepted host compatibility is claimed.
+- The prior implementation branch CI #236 retry [52044310190](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52044310190) passed **130/130 Goal 1 tests** on exact source/test commit `612153db22f067ab24b9763bf83e542635768f0e`.
+- Device 1 still owns parser/limit alignment, packageName mapping, host admission/trust/consent/installation/runtime and host-side report handling. Device 2 continues plugin-side compatibility, SDK and reproducible handoff work.
