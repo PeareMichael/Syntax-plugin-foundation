@@ -102,7 +102,8 @@ def semantic_errors(report: dict) -> list[str]:
     visible_permission_counts = {"granted": 0, "denied": 0, "revoked": 0, "notRequested": 0}
     for plugin in report["plugins"]:
         for capability in plugin["capabilities"]:
-            visible_permission_counts[capability["grantState"]] += 1
+            visible_permission_state = {"granted": "granted", "denied": "denied", "revoked": "revoked", "not-requested": "notRequested"}[capability["grantState"]]
+            visible_permission_counts[visible_permission_state] += 1
     for state, visible_count in visible_permission_counts.items():
         if permission_counts[state] < visible_count:
             errors.append(f"{state} permission count cannot be lower than visible capability records")
@@ -158,7 +159,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json", "invalid-ipv6-endpoint.json", "invalid-single-char-uri.json", "invalid-file-uri.json", "invalid-opaque-uri.json", "invalid-plugin-state-counts.json", "invalid-permission-counts.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json", "invalid-ipv6-endpoint.json", "invalid-single-char-uri.json", "invalid-file-uri.json", "invalid-opaque-uri.json", "invalid-plugin-state-counts.json", "invalid-permission-counts.json", "invalid-not-requested-permission-counts.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
