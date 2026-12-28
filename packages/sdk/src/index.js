@@ -289,7 +289,11 @@ function snapshotInboundMessage(message) {
       throw new RangeError("Inbound message structure limit exceeded.");
     }
     if (value === null) { addBytes(4); return null; }
-    if (typeof value === "string") { addBytes(utf8ByteLength(value) + 2); return value; }
+    if (typeof value === "string") {
+      if (value.length > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound string limit exceeded.");
+      addBytes(utf8ByteLength(value) + 2);
+      return value;
+    }
     if (typeof value === "boolean") { addBytes(value ? 4 : 5); return value; }
     if (typeof value === "number") {
       if (!Number.isFinite(value)) throw new TypeError("Inbound message contains a non-finite number.");
@@ -339,6 +343,7 @@ function snapshotInboundMessage(message) {
         if (!descriptor || !Object.hasOwn(descriptor, "value")) {
           throw new TypeError("Inbound object contains an accessor.");
         }
+        if (key.length > MAX_INBOUND_MESSAGE_BYTES) throw new RangeError("Inbound key limit exceeded.");
         addBytes(utf8ByteLength(key) + 3);
         output[key] = clone(descriptor.value, depth + 1);
       }
