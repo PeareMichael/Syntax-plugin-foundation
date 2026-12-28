@@ -50,3 +50,25 @@ A second edge case was identified in the teardown path: overflow can occur befor
 - All workflow steps succeeded: Python Draft 2020-12/semantic validation, Diagnostics schema/privacy fixtures, independent Ajv, hostile ZIP corpus, Commons Compress structural probe, deferred package/streaming checks, complete Goal 1 npm suite and package smoke/reproduction.
 - Diagnostics package digest unchanged: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
 - The test-only change does not alter the contract, package, host integration, trust state or installability. Signature remains placeholder; publisher trust remains not evaluated; host test remains blocked.
+
+
+## Expanded inbound message boundary — exact-head qualification (28 December 2026)
+
+Three SDK changes extended the boundary beyond the queue-count limit:
+
+- `snapshotInboundMessage` now snapshots each inbound transport value before it is queued or processed, preventing mutation-after-delivery races.
+- The snapshot rejects accessors, hostile Proxy structural traps, cycles, non-finite numbers, unsupported prototypes/properties, and excessive nesting/member/node/byte counts. Limits are 64 KiB, 2,048 nodes and depth 20; individual arrays and objects are bounded to 256 entries.
+- Oversized strings and keys are rejected before further traversal. Invalid structural messages terminate the client fail-closed with fixed diagnostics; resource-limit failures use `RESOURCE_LIMIT`.
+
+Regression tests cover mutation after enqueue, oversized messages, hostile Proxy accessors/structural traps, malformed primitive envelope ordering, and the existing queue-flood/subscribe-time teardown paths.
+
+### Iterative CI history and final result
+
+- CI #330 / `52193080761`, #331 / `52193084427`, and #332 / `52193139912` exposed 11 test failures while the first snapshot implementation was being refined (plain-object response compatibility, primitive malformed-envelope ordering and the hostile Proxy fixture).
+- CI #333 / `52193214226` and #334 / `52193275824` exposed remaining follow-up issues; #334 had 162 passed and one failed hostile-Proxy regression.
+- Corrective commits preserved malformed primitives for ordered protocol validation, preserved standard object semantics with safe own-property definition, and changed the hostile Proxy fixture to exercise the structural `ownKeys` trap actually used by the snapshotter.
+- Final exact-head CI #335 / `52193280360`: **SUCCESS — 163 passed, 0 failed, 0 skipped**. All workflow steps passed, including the full Goal 1 verification suite.
+- Exact final source/test head: `6d7e2d6fa4e38102c44038a261e0b815b92b2fac`.
+- Package digest unchanged: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+
+The failed intermediate runs are intentionally recorded rather than hidden. CI #335 supersedes them for the current exact source/test head. This is still SDK/plugin-side local evidence only; it does not prove Android host lifecycle, publisher trust, installation or device acceptance.
