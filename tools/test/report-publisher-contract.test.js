@@ -7,6 +7,7 @@ const REPORT_PATH = new URL("../../docs/contracts/fixtures/diagnostics-report-v1
 const BASE_REPORT = JSON.parse(readFileSync(REPORT_PATH, "utf8"));
 const MAX_REPORT_BYTES = 128 * 1024;
 const DESTINATION = "syntax-diagnostics-primary";
+const OTHER_DESTINATION = "syntax-diagnostics-secondary";
 const NOW = "2026-12-26T23:40:00Z";
 const SECRET = "Bearer host-only-secret-must-never-escape";
 
@@ -59,7 +60,10 @@ function fakeHostPublisher({ provider, now = NOW } = {}) {
   const inFlight = new Map();
   const boundOperations = new Map();
   const usedReceipts = new Map();
-  const destinations = new Map([[DESTINATION, "Configured SYNTAX report destination"]]);
+  const destinations = new Map([
+    [DESTINATION, "Configured SYNTAX report destination"],
+    [OTHER_DESTINATION, "Configured secondary SYNTAX report destination"]
+  ]);
 
   function validate(report) {
     const bytes = Buffer.byteLength(JSON.stringify(report), "utf8");
@@ -401,8 +405,13 @@ test("CONTRACT REFERENCE / SIMULATED: an idempotency key stays bound after provi
   const conflict = await host.publish({
     report: changed, destinationId: DESTINATION, idempotencyKey, approval: approvalFor(changed)
   });
+  const destinationConflict = await host.publish({
+    report: BASE_REPORT, destinationId: OTHER_DESTINATION, idempotencyKey,
+    approval: approvalFor(BASE_REPORT, OTHER_DESTINATION, { receiptId: "different-host-receipt" })
+  });
   assert.deepEqual(first, { status: "failed", code: "PROVIDER_UNAVAILABLE" });
   assert.deepEqual(conflict, { status: "failed", code: "IDEMPOTENCY_CONFLICT" });
+  assert.deepEqual(destinationConflict, { status: "failed", code: "IDEMPOTENCY_CONFLICT" });
   assert.equal(attempts, 1);
 });
 
