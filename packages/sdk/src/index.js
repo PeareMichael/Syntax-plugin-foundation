@@ -500,6 +500,9 @@ export function createPluginClient(transport, options = {}) {
       if (!lifecycleListeners.has(listener)) continue;
       try { listener(lifecycleSnapshot); } catch { reportViolation("lifecycle-listener-error"); }
     }
+    // Deliver the terminal stop event to the current listeners, then release every
+    // retained callback. A stopped client cannot receive another lifecycle event.
+    if (message.event === "lifecycle.stop") lifecycleListeners.clear();
     } catch {
       const safeFailure = new SyntaxPluginError("INVALID_MESSAGE", "The host message could not be processed.");
       if (processingItem) {

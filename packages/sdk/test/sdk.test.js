@@ -1300,3 +1300,24 @@ test("lifecycle listener registration is bounded and releases capacity on unsubs
   assert.equal(calls.includes("replacement"), true);
   h.client.dispose();
 });
+
+
+test("lifecycle.stop delivers the terminal event and releases registered listeners", () => {
+  const h = harness();
+  const received = [];
+  const unsubscribe = h.client.onLifecycle(event => received.push(event.event));
+
+  h.start([]);
+  h.emit({
+    protocol: SYNTAX_PROTOCOL_VERSION,
+    type: "event",
+    event: "lifecycle.stop",
+    params: { reason: "host_shutdown" }
+  });
+
+  assert.deepEqual(received, ["lifecycle.start", "lifecycle.stop"]);
+  assert.equal(unsubscribe(), false);
+  const lateUnsubscribe = h.client.onLifecycle(() => {});
+  assert.equal(lateUnsubscribe(), false);
+  h.client.dispose();
+});
