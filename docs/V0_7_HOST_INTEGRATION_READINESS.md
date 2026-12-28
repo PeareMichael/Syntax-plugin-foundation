@@ -162,3 +162,13 @@ Matched Gate B remains NOT READY: Device 1 still exposes API 1.0.0 and lacks dia
 - CI #338 / run [52197590509](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509): **SUCCESS — 166 passed, 0 failed, 0 skipped**; terminal-stop listener cleanup plus all Goal 1 contract/schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package, template and reproducible package checks passed.
 - Universal Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
 - This is bounded SDK-local evidence only. It does not change Host API 1.1.0, grant host capability, or prove Device 1 runtime/physical-device acceptance.
+
+
+## Latest Device 2 local qualification — CI #350
+
+- Exact source/test head `52e9c9e27738492019c20918807de096bb0ce168`; exact-head CI [52201500704](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704): **SUCCESS — 169 passed, 0 failed, 0 skipped**.
+- Report v1 semantic validation now checks that aggregate plugin-state and permission counts cannot undercount visible detailed records; the `not-requested` wire state is mapped to `notRequested`. Three new schema-valid negative fixtures are rejected.
+- The simulated publisher model now retains idempotency operation binding after provider failure and binds approval receipts to report digest + destination + key. Conflicting retries/replays are rejected before provider invocation.
+- Detailed audit: `docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md`.
+- Device 2 plugin-side validation/reference hardening is green. It does not alter the draft contract or imply host implementation.
+- **Matched Gate B remains NOT READY.** Device 1's current host contract/API, Diagnostics method/provider, report persistence/native UI and real host test route remain unaccepted/unimplemented. No package-profile relaxation or speculative adapter. SM-02 remains HOLD.
