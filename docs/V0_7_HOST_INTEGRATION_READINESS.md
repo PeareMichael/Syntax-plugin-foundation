@@ -142,3 +142,12 @@ This improves source-level host readiness, but does not close the Device 2 compa
 **Matched host Gate B acceptance: OPEN / BLOCKED.** Device 1 must still supply an accepted common API/package contract, `diagnostics.report.present@1` broker/provider/native report path, device-executed runtime lifecycle/revocation proof, and controlled install/run/diagnose/stop/remove evidence. Device 1 PR #27 remains draft; its host descriptor is API 1.0.0 and its broker/catalogue omit the Diagnostics method. Device 2 remains API 1.1.0. Do not downgrade or integrate speculatively.
 
 PR #4 remains open/draft/unmerged; SM-02 joint integration remains HOLD.
+
+## Latest Device 2 qualification — CI #335
+
+- Exact source/test head 6d7e2d6fa4e38102c44038a261e0b815b92b2fac; CI #335 / 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped; full Goal 1 verification passed.
+- SDK hardening now snapshots host messages before queueing/processing and enforces 64 KiB, 2,048-node, depth-20 and 256-member/item limits. Unsafe accessors/Proxy traps and resource-limit violations fail closed; queued messages cannot be altered after enqueue.
+- Existing 64-message re-entrant queue bound and subscription-time teardown regression remain passing.
+- Diagnostics package digest unchanged: 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; placeholder signature, trust not evaluated, host test blocked and not host-installable.
+
+Matched Gate B remains NOT READY: Device 1 still exposes API 1.0.0 and lacks diagnostics.report.present@1; accepted common API 1.1.0 and physical-device lifecycle evidence are absent. SM-02 remains HOLD.
