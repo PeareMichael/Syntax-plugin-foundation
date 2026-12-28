@@ -84,3 +84,13 @@ The failed intermediate runs are intentionally recorded rather than hidden. CI #
 - Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; placeholder signature, trust not evaluated, host test blocked, hostInstallable=false.
 
 **Disposition:** matched Gate B remains NOT READY; SM-02 remains HOLD. No integration, API downgrade, capability substitution or package-profile relaxation.
+
+
+## Prototype-safe inbound snapshot regression — 28 December 2026
+
+Added a regression for a hostile inbound result containing an enumerable own `__proto__` property. The snapshotter uses safe own-property definition rather than assignment, preserving the property as inert data. Exact method-result validation then rejects the unexpected field; the test verifies no prototype mutation and confirms the client remains active after this method-scoped invalid response.
+
+- Exact source/test head: `59eb7e139423a59e6227df21a5bf116bbe206313`.
+- Exact-head CI #336 / run `52193478068`: **SUCCESS — 164 passed, 0 failed, 0 skipped**.
+- Full Goal 1 checks passed, including Python Draft 2020-12/semantic validation, Diagnostics schema/privacy, independent Ajv, hostile ZIP/Commons Compress/deferred package checks, complete npm suite and deterministic package smoke/reproduction.
+- Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; placeholder signature, unevaluated publisher trust and blocked host installability are unchanged.
