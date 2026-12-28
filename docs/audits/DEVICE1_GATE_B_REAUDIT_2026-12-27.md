@@ -61,3 +61,12 @@
 - Exact-head CI #335 / run `52193280360`: **SUCCESS — 163 passed, 0 failed, 0 skipped**. Earlier iterative runs #330–#334 failed during refinement and are documented in the Device 2 queue-hardening audit/provenance; #335 is the passing final revision.
 - The Diagnostics package digest is unchanged and remains placeholder-signed, untrusted, blocked and not host-installable.
 - This improves the plugin-side message boundary but does not close Device 1 host contract, broker/provider/native UI, or physical-device gates. Matched Gate B remains NOT READY.
+
+## Device 2 inbound transport hardening — exact-head CI #335 — 28 December 2026
+
+- Source commit: 5b4a9f9e30959222f342ffe6579c24f3f7282654; test commit / exact tested head: 6d7e2d6fa4e38102c44038a261e0b815b92b2fac.
+- CI #335 / run 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped; full Goal 1 verification, Python/Diagnostics schema/privacy, independent Ajv, hostile ZIP, Commons Compress, deferred package/streaming and package/template smoke/reproduction all passed.
+- SDK now snapshots inbound messages before processing/queueing with 64 KiB, 2,048-node, depth-20 and 256-member/item limits. Accessors and hostile Proxy structural traps are not invoked; invalid structures fail closed. Queue messages cannot be changed by host mutation after enqueue. Existing 64-message re-entrant queue bound remains.
+- Added tests for mutation-after-enqueue, oversized response, hostile accessor and throwing Proxy structural trap. Earlier #331/#332 failures were corrected and are not counted as passing.
+- Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; placeholder signature and untrusted/non-installable state unchanged.
+- Device 1 remains API 1.0.0 and lacks the Diagnostics host method; accepted common API 1.1.0 and device lifecycle evidence remain absent. Matched Gate B and SM-02 remain HOLD.
