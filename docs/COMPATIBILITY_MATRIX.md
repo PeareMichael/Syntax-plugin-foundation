@@ -358,3 +358,12 @@ Re-audit after Device 1's newer PMS runtime work:
 - Detailed audit: `docs/audits/SDK_REENTRANT_MESSAGE_QUEUE_HARDENING_2026-12-27.md`.
 - Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`; signature is a test placeholder and host installability remains false.
 - Device 1 contract/capability mismatch remains; matched Gate B and SM-02 remain HOLD.
+
+## Latest Device 2 qualification — CI #335
+
+- Exact source/test head 6d7e2d6fa4e38102c44038a261e0b815b92b2fac; CI #335 / 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped.
+- SDK hardening now bounds inbound message size and structure (64 KiB, 2,048 nodes, depth 20, 256 members/items per container), snapshots messages before queueing to prevent mutation races, and fails closed on unsafe accessors/Proxy traps or resource-limit violations. The existing 64-message queue cap remains.
+- Regression coverage includes oversized responses, mutation-after-enqueue, hostile accessors/Proxy traps, re-entrant queue overflow and subscription-time overflow.
+- Universal Diagnostics digest unchanged: 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; signature placeholder, publisher trust not evaluated, host test blocked and not host-installable.
+
+**Matched Gate B remains NOT READY.** Device 1 PR #20 is still draft; PR #27's host contract remains API 1.0.0 and its capability catalogue/handler registry still lack diagnostics.report.present@1. No physical-device lifecycle/revocation or install/run/diagnose/stop/remove evidence was found. SM-02 remains HOLD.
