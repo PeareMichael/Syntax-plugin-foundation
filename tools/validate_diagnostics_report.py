@@ -82,6 +82,31 @@ def semantic_errors(report: dict) -> list[str]:
     if runtime_counts["installed"] < sum(runtime_counts[key] for key in ("enabled", "disabled", "failed")):
         errors.append("plugin state counts cannot exceed installed plugin count")
 
+    # Detailed records may be truncated, so aggregate totals can exceed visible
+    # records but must never undercount any state that is explicitly represented.
+    visible_plugin_counts = {"enabled": 0, "disabled": 0, "failed": 0}
+    visible_state_map = {
+        "enabled": "enabled",
+        "installed-disabled": "disabled",
+        "failed": "failed",
+    }
+    for plugin in report["plugins"]:
+        aggregate_state = visible_state_map.get(plugin["state"])
+        if aggregate_state is not None:
+            visible_plugin_counts[aggregate_state] += 1
+    for state, visible_count in visible_plugin_counts.items():
+        if runtime_counts[state] < visible_count:
+            errors.append(f"{state} count cannot be lower than visible plugin records")
+
+    permission_counts = report["sections"]["permissions"]
+    visible_permission_counts = {"granted": 0, "denied": 0, "revoked": 0, "notRequested": 0}
+    for plugin in report["plugins"]:
+        for capability in plugin["capabilities"]:
+            visible_permission_counts[capability["grantState"]] += 1
+    for state, visible_count in visible_permission_counts.items():
+        if permission_counts[state] < visible_count:
+            errors.append(f"{state} permission count cannot be lower than visible capability records")
+
     plugin_ids = [plugin["pluginId"] for plugin in report["plugins"]]
     if len(plugin_ids) != len(set(plugin_ids)):
         errors.append("plugin records must have unique pluginId values")
@@ -133,7 +158,7 @@ def main() -> int:
             return 1
         print(f"PASS rejected report fixture: {name}")
 
-    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json", "invalid-ipv6-endpoint.json", "invalid-single-char-uri.json", "invalid-file-uri.json", "invalid-opaque-uri.json")
+    semantic_names = ("invalid-counts.json", "invalid-unverified-update-version.json", "invalid-sensitive-display-name.json", "invalid-windows-path.json", "invalid-token-display-name.json", "invalid-severity-counts.json", "invalid-ipv4-endpoint.json", "invalid-mac-address.json", "invalid-content-uri.json", "invalid-ftp-url.json", "invalid-unc-path.json", "invalid-network-endpoint.json", "invalid-ipv6-endpoint.json", "invalid-single-char-uri.json", "invalid-file-uri.json", "invalid-opaque-uri.json", "invalid-plugin-state-counts.json", "invalid-permission-counts.json")
     for name in semantic_names:
         semantic_fixture = load_json(FIXTURES / name)
         schema_errors = list(validator.iter_errors(semantic_fixture))
