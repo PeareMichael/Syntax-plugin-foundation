@@ -465,3 +465,16 @@ The original five-cycle evidence has been reconciled in `docs/DEVICE_2_FIVE_CYCL
 - CI #338 / run [52197590509](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52197590509): **SUCCESS — 166 passed, 0 failed, 0 skipped**; terminal-stop listener cleanup plus all Goal 1 contract/schema/privacy/Ajv/hostile ZIP/Commons Compress/deferred package, template and reproducible package checks passed.
 - Universal Diagnostics package digest remains `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`. Signature remains `TEST_PLACEHOLDER_NOT_A_SIGNATURE`, publisher trust `NOT_EVALUATED`, host test `BLOCKED`, and `hostInstallable=false`.
 - This is bounded SDK-local evidence only. It does not change Host API 1.1.0, grant host capability, or prove Device 1 runtime/physical-device acceptance.
+
+
+## Report aggregate consistency and publisher binding hardening — CI #350 — 28 December 2026
+
+- Exact source/test head: `52e9c9e27738492019c20918807de096bb0ce168`.
+- Exact-head CI #350 / run [52201500704](https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704): **SUCCESS — 169 passed, 0 failed, 0 skipped**; full Goal 1 verification passed.
+- D2-07: detailed-report aggregate plugin-state and permission counts now cannot undercount the visible plugin/capability records. The visible list may be truncated, so aggregate totals may exceed visible counts. The wire state `not-requested` is correctly mapped to aggregate field `notRequested`.
+- Added three schema-valid negative fixtures for inconsistent plugin-state counts, permission counts and not-requested permission counts. Python schema/semantic/privacy validation and independent Ajv passed.
+- D2-08: the simulated host publisher now retains idempotency-key binding to report digest + destination across provider failures, and binds each consent receipt to the complete operation tuple. Same-operation retries remain allowed; conflicting reuse is rejected before provider invocation.
+- Diagnostics publisher reference tests cover changed report/destination after failure and consent-receipt replay. All 169 Node tests passed.
+- Audit: `docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md`.
+- Package outputs are unchanged: Foundation Demo `df9658c405aec3ea5c4bf0a7ee041645b6a91bd3802d96658d496f1a0a34165b`; Universal Diagnostics `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
+- This is plugin-side validator/reference-model evidence only. The Diagnostics package remains placeholder-signed, publisher trust not evaluated, host test blocked and not host-installable. Matched Gate B remains NOT READY; SM-02 remains HOLD.
