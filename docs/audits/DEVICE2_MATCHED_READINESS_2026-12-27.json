@@ -1,30 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T03:29:57Z",
+  "generatedAt": "2026-12-28T01:23:12.500Z",
   "status": "NOT_READY",
   "scope": "Device 2 plugin-side evidence compared with Device 1 host baseline; not an acceptance or release record.",
   "device2": {
     "repository": "PeareMichael/Syntax-plugin-foundation",
     "implementationBranch": "device-2/universal-plugin-foundation-2026-12-26",
-    "sourceAndTestHead": "da3bee3f188c778be40fa40b7e1222da2431dea9",
+    "sourceAndTestHead": "52e9c9e27738492019c20918807de096bb0ce168",
     "pullRequest": 4,
     "pullRequestState": "OPEN",
     "pullRequestDraft": true,
     "pullRequestMerged": false,
     "latestCi": {
-      "runNumber": 301,
-      "runId": 52050780409,
+      "runNumber": 350,
+      "runId": 52201500704,
       "conclusion": "SUCCESS",
-      "passed": 143,
+      "passed": 169,
       "failed": 0,
       "skipped": 0,
-      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52050780409"
+      "url": "https://github.com/PeareMichael/Syntax-plugin-foundation/actions/runs/52201500704"
     },
     "contractCandidate": "syntax.plugin-host@0.2.0-draft",
     "contractSourceCommit": "293baa3555d3292b93427fbc203b01d3415c805f",
     "contractOwnerAccepted": false,
     "productionPin": false,
-    "provenanceManifest": "docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json"
+    "provenanceManifest": "docs/handoffs/DEVICE2_PLUGIN_ARTIFACT_PROVENANCE_V1.json",
+    "pullRequestHead": "9d05c091a7a617624388aaffd86a37423b2f1894"
   },
   "dimensions": {
     "universalPluginFoundation": {
@@ -41,15 +42,15 @@
     },
     "diagnosticsReportPrivacy": {
       "status": "PASS_REFERENCE_VALIDATION",
-      "evidence": "Schema-valid semantic-negative fixtures reject sensitive credentials, paths, URI schemes including single-character x:// and file:/, IPv4/IPv6 endpoints, MAC identifiers and named public/internal DNS endpoints; ten fixture blobs pinned in provenance. CI #301."
+      "evidence": "Python Draft 2020-12 and semantic/privacy validator plus independent Ajv. Nineteen schema-valid semantic-negative fixtures rejected, including plugin-state and permission aggregates that undercount visible detailed records and the not-requested → notRequested mapping. Exact-head CI #350."
     },
     "publisherSimulation": {
       "status": "PASS_REFERENCE_ONLY",
-      "evidence": "Exact report digest approval, destination binding, idempotency, receipt reuse, concurrency and pre-provider privacy rejection."
+      "evidence": "Fake host publisher binds idempotency key to report digest + destination across provider failures; approval receipts bind to the complete operation tuple. Same-operation retries remain permitted; conflicting report/destination reuse and receipt replay are rejected before provider invocation. No real provider or credentials."
     },
     "artifactReproducibility": {
       "status": "PASS_CI_REFERENCE_PACKAGES",
-      "evidence": "CI-generated deterministic packages; SHA-256 values pinned in provenance manifest."
+      "evidence": "CI #350 regenerated and inspected both reference packages and verified deterministic byte-for-byte reproduction. Foundation Demo and Universal Diagnostics SHA-256 values remain pinned in the provenance manifest."
     },
     "fiveCycleEvidence": {
       "status": "PARTIAL_HOST_ACCEPTANCE_BLOCKED",
@@ -66,10 +67,14 @@
     },
     "physicalDeviceAcceptance": {
       "status": "NOT_PERFORMED"
+    },
+    "reportAggregateConsistency": {
+      "status": "PASS_REFERENCE_VALIDATION",
+      "evidence": "Aggregate plugin-state and permission totals are lower bounds against visible detailed records; visible inventory may be truncated so aggregate totals may exceed visible counts. Three new schema-valid negative fixtures rejected in CI #350."
     }
   },
   "blockers": [
-    "Device 1 consumer acknowledgement of H-0003/H-0004 and explicit owner acceptance are pending.",
+    "Device 1 consumer acknowledgement of H-0003/H-0004/H-0005 and explicit owner acceptance are pending.",
     "Device 1 has not supplied an accepted final package profile or production contract pin.",
     "packageName/host package identity mapping remains unresolved.",
     "Accepted Diagnostics host API, broker enforcement/revocation semantics and real host test route are not supplied.",
@@ -87,5 +92,6 @@
     "hostIntegrationBeforeAcceptedApiAndTestRoute": false,
     "inferHostAcceptanceFromPluginTests": false,
     "signingInstallationApkPublicationDeploymentOrRelease": false
-  }
+  },
+  "latestFollowUpAudit": "docs/audits/REPORT_PUBLISHER_BINDING_AND_DIAGNOSTICS_AGGREGATES_2026-12-28.md"
 }
