@@ -1141,3 +1141,36 @@ test("re-entrant inbound message queue is bounded, rejects pending work and term
   assert.equal(h.client.isActive, false);
   assert.deepEqual(violations, ["inbound-message-queue-overflow"]);
 });
+
+test("queue overflow during synchronous transport subscription detaches after subscribe returns", () => {
+  let listener;
+  let unsubscribeCalls = 0;
+  const violations = [];
+  const transport = {
+    send() {},
+    subscribe(callback) {
+      listener = callback;
+      // The first malformed message invokes the diagnostic hook while receive()
+      // is still processing. Re-enter there to exercise overflow before the
+      // transport has returned its unsubscribe function.
+      callback({ protocol: "invalid", type: "event" });
+      return () => { unsubscribeCalls += 1; };
+    }
+  };
+  const client = createPluginClient(transport, {
+    onProtocolViolation(reason) {
+      violations.push(reason);
+      if (reason !== "invalid-envelope") return;
+      for (let index = 0; index < 80; index += 1) listener(null);
+    }
+  });
+
+  assert.equal(client.isActive, false);
+  assert.equal(client.outstandingRequestCount, 0);
+  assert.equal(unsubscribeCalls, 1);
+  assert.deepEqual(violations, [
+    "invalid-envelope",
+    "inbound-message-queue-overflow"
+  ]);
+  client.dispose();
+});
