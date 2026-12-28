@@ -52,3 +52,12 @@
 - Exact branch contract, capability catalogue and `PluginHostHandlerRegistry` remain as recorded above: API 1.0.0; no `diagnostics.report.present@1` capability, handler or provider.
 - Device 2 exact source/test head is now `70c4064a2ad36a1df673a92a314aa363391e504a`; CI #329 / run `52193021102` succeeded with **160 passed, 0 failed, 0 skipped**. Added a test-only synchronous-subscription queue-overflow regression. Diagnostics package digest and blocked trust/install status are unchanged.
 - **Gate B decision unchanged:** matched Gate B NOT READY; SM-02 HOLD. No integration or contract weakening.
+
+
+## Device 2 inbound-boundary hardening — 28 December 2026
+
+- Device 2 extended the bounded queue with pre-dispatch message snapshots, strict structural validation, a 64 KiB / 2,048-node / depth-20 bound, early oversized-string/key rejection, and fail-closed handling for hostile accessors/Proxy traps.
+- Exact Device 2 source/test head: `6d7e2d6fa4e38102c44038a261e0b815b92b2fac`.
+- Exact-head CI #335 / run `52193280360`: **SUCCESS — 163 passed, 0 failed, 0 skipped**. Earlier iterative runs #330–#334 failed during refinement and are documented in the Device 2 queue-hardening audit/provenance; #335 is the passing final revision.
+- The Diagnostics package digest is unchanged and remains placeholder-signed, untrusted, blocked and not host-installable.
+- This improves the plugin-side message boundary but does not close Device 1 host contract, broker/provider/native UI, or physical-device gates. Matched Gate B remains NOT READY.
