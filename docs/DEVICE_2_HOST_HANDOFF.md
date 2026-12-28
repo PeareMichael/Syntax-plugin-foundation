@@ -392,3 +392,9 @@ Latest SDK hardening bounds the re-entrant inbound transport queue to 64 and fai
 The five-cycle ledger is complete; compatibility matrix, readiness checklist, handoff and exact artifact provenance are updated. Diagnostics artifact digest: `10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c`.
 
 **Boundary:** Device 2 local Gate B preparation is complete; matched host Gate B acceptance is not. Device 1 PR #27 remains draft and its host contract is API 1.0.0, with no `diagnostics.report.present@1` broker/capability. Device 2 requires API 1.1.0. No physical-device lifecycle/revocation proof or full install/run/diagnose/stop/remove evidence exists. Keep SM-02 on HOLD and do not weaken or downgrade the contract.
+
+## Device 2 SDK inbound-message hardening — CI #335
+
+Latest exact source/test head 6d7e2d6fa4e38102c44038a261e0b815b92b2fac; CI #335 / 52193280360: SUCCESS — 163 passed, 0 failed, 0 skipped. The SDK now snapshots host messages before queueing or processing them and enforces a 64 KiB message budget, 2,048 structural nodes, depth 20 and 256 members/items per container. Accessor/proxy inspection failures and resource-limit violations fail closed; post-enqueue host mutation cannot change a queued message. Existing re-entrant queue bound of 64 remains.
+
+This remains local SDK/CI proof only. Device 1 contract/API, Diagnostics provider/native UI, trusted host admission and physical-device lifecycle evidence remain unresolved. No integration or contract weakening is authorized. Diagnostics package digest remains 10f76edc7c5ac7a302d4f397ee54be6b4e9b3d3806cdb326a289210f52f4ce0c; test placeholder signature, trust not evaluated and hostInstallable=false.
